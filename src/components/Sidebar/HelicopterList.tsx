@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { FaHelicopter } from 'react-icons/fa'
 import { Aircraft } from '../../types/aircraft'
 import { Helipad } from '../../types/helipad'
@@ -12,43 +12,68 @@ interface Props {
   aircrafts:             Aircraft[]
   helipads:              Helipad[]
   trackedIcao:           string | null
-  historyIcao:           string | null
   visibleHelipadIndices: Set<number>
   onSelect:              (icao: string) => void
-  onShowHistory:         (icao: string) => void
   onToggleHelipad:       (idx: number) => void
 }
 
-type Tab = 'live-sp' | 'today' | 'helipads'
+type Tab = 'live' | 'today' | 'helipads'
 
 function todayStr() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
-export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, visibleHelipadIndices, onSelect, onShowHistory, onToggleHelipad }: Props) {
-  const [tab, setTab] = useState<Tab>('live-sp')
+export function HelicopterList({
+  aircrafts, helipads, trackedIcao,
+  visibleHelipadIndices, onSelect, onToggleHelipad,
+}: Props) {
+  const [tab, setTab]               = useState<Tab>('live')
+  const [date, setDate]             = useState(todayStr)
+  const [helipadSearch, setSearch]  = useState('')
+  const [exporting, setExporting]   = useState(false)
+  const [expandedHelipad, setExpanded] = useState<number | null>(null)
 
   const spLive = aircrafts.filter(a => !a.city || a.city === 'SP')
-  const [date, setDate] = useState(todayStr)
-  const [helipadSearch, setHelipadSearch] = useState('')
-  const [exporting, setExporting] = useState(false)
-
-  async function handleExportPdf(city: string, dateStr: string, setExp: (v: boolean) => void) {
-    setExp(true)
-    try {
-      const res  = await fetch(`${API_BASE}/aircrafts/export?date=${dateStr}&city=${city}`)
-      const rows = await res.json() as ExportRow[]
-      exportToPdf(rows, dateStr, city)
-    } catch {
-      // silently ignore — user can retry
-    } finally {
-      setExp(false)
-    }
-  }
 
   const { aircrafts: dateList, loading } = useDateAircrafts(date, 'SP')
 
-  const allHelipads = [...helipads].sort((a, b) => b.pousos_permitidos - a.pousos_permitidos)
+  async function handleExportPdf() {
+    setExporting(true)
+    try {
+      const res  = await fetch(`${API_BASE}/aircrafts/export?date=${date}&city=SP`)
+      const rows = await res.json() as ExportRow[]
+      exportToPdf(rows, date, 'SP')
+    } catch { /* silently ignore */ } finally {
+      setExporting(false)
+    }
+  }
+
+  function fmtTime(iso: string) {
+    return new Date(iso).toLocaleTimeString('pt-BR', {
+      hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo',
+    })
+  }
+
+  function sortWeight(hp: Helipad) {
+    if (hp.ctlu.status === 'Deferido') return 2
+    if (hp.eiv.status === 'Deferido')  return 1
+    return 0
+  }
+  function bestCycles(hp: Helipad): number {
+    if (hp.ctlu.status === 'Deferido')
+      return (hp.ctlu.ciclo_diurno ?? 0) + (hp.ctlu.ciclo_vespertino ?? 0)
+    if (hp.eiv.status === 'Deferido')
+      return (hp.eiv.ciclo_diurno ?? 0) + (hp.eiv.ciclo_vespertino ?? 0)
+    return 0
+  }
+
+  const allHelipads = helipads
+    .map((hp, origIdx) => ({ ...hp, _origIdx: origIdx }))
+    .sort((a, b) => {
+      const wa = sortWeight(a), wb = sortWeight(b)
+      if (wb !== wa) return wb - wa
+      return bestCycles(b) - bestCycles(a)
+    })
 
   const filteredHelipads = helipadSearch.trim() === ''
     ? allHelipads
@@ -57,30 +82,36 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
         hp.address.toLowerCase().includes(helipadSearch.toLowerCase())
       )
 
-  function fmtTime(iso: string) {
-    return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
-  }
-
-  const tabs: { id: Tab; label: string; active: string }[] = [
-    { id: 'live-sp',  label: `🚁 SP${spLive.length > 0 ? ` · ${spLive.length}` : ''}`,  active: 'border-red-500' },
-    { id: 'today',    label: `📋 SP`,                                                     active: 'border-yellow-500' },
-    { id: 'helipads', label: `H ${helipads.length}`,                                      active: 'border-green-500' },
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'live',    label: `Ao Vivo${spLive.length > 0 ? ` · ${spLive.length}` : ''}` },
+    { id: 'today',   label: 'Histórico' },
+    { id: 'helipads', label: `Helipontos${helipads.length > 0 ? ` · ${helipads.length}` : ''}` },
   ]
 
   return (
-    <aside className="w-72 h-screen bg-gray-900 text-white flex flex-col shrink-0 overflow-hidden">
-      <header className="px-4 pt-3 pb-0 border-b border-white/10 bg-gray-950">
-        <div className="flex items-center gap-2 mb-2">
-          <FaHelicopter className="text-red-500" size={16} />
-          <span className="font-semibold text-sm tracking-wide">Radar SP</span>
+    <aside className="h-full bg-gray-950/90 backdrop-blur-md rounded-2xl
+                      border border-white/[0.07] shadow-2xl flex flex-col overflow-hidden">
+
+      {/* Header */}
+      <header className="px-4 pt-4 pb-0 shrink-0">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
+            <FaHelicopter size={12} className="text-red-400" />
+          </div>
+          <span className="font-bold text-sm tracking-wide">Radar SP</span>
+          <span className="ml-auto text-[10px] text-gray-600 tabular-nums">ADS-B · 5s</span>
         </div>
-        <div className="flex text-xs">
+
+        {/* Tabs */}
+        <div className="flex gap-1 pb-3">
           {tabs.map(t => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex-1 pb-2 font-medium transition-colors border-b-2 ${
-                tab === t.id ? `${t.active} text-white` : 'border-transparent text-gray-500 hover:text-gray-300'
+              className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${
+                tab === t.id
+                  ? 'bg-white/10 text-white'
+                  : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
               }`}
             >
               {t.label}
@@ -89,99 +120,124 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
         </div>
       </header>
 
-      {/* Date picker — shown on histórico SP tab */}
+      {/* Date controls — histórico */}
       {tab === 'today' && (
-        <div className="px-3 py-2 bg-gray-950 border-b border-white/10 flex flex-col gap-2">
+        <div className="px-3 py-2 bg-black/20 border-y border-white/[0.05] flex flex-col gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <input
               type="date"
               value={date}
               max={todayStr()}
               onChange={e => setDate(e.target.value)}
-              className="flex-1 bg-gray-800 text-white text-xs rounded px-2 py-1.5 border border-white/10
-                         focus:outline-none focus:border-yellow-500 cursor-pointer"
+              className="flex-1 bg-white/5 text-white text-xs rounded-lg px-2 py-1.5
+                         border border-white/10 focus:outline-none focus:border-yellow-500/60 cursor-pointer"
             />
-            <span className="text-xs text-gray-500 shrink-0 tabular-nums">
+            <span className="text-[11px] text-gray-500 shrink-0 tabular-nums">
               {loading ? '…' : `${dateList.length} voos`}
             </span>
           </div>
           <button
-            onClick={() => handleExportPdf('SP', date, setExporting)}
+            onClick={handleExportPdf}
             disabled={exporting}
-            className="w-full text-center text-xs bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400
-                       border border-yellow-600/40 rounded px-2 py-1.5 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full text-center text-[11px] bg-yellow-500/10 hover:bg-yellow-500/20
+                       text-yellow-400 border border-yellow-500/20 rounded-lg px-2 py-1.5
+                       transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {exporting ? 'Gerando PDF…' : '⬇ Exportar PDF'}
           </button>
-          <p className="text-[10px] text-white/70 leading-snug">
-            ⚠ Apenas voos dentro do perímetro do município de SP são registrados no histórico.
-          </p>
-          <p className="text-[10px] text-white/70 leading-snug">
-            🚔 Aeronaves da polícia são omitidas do mapa e dos registros.
-          </p>
-          <p className="text-[10px] text-white/70 leading-snug">
-            ℹ Cada entrada no perímetro de SP é contabilizada como um sobrevoo independente, mesmo que seja da mesma aeronave.
-          </p>
         </div>
       )}
 
-      <ul className="overflow-y-auto flex-1 divide-y divide-white/5">
+      {/* Helipad search */}
+      {tab === 'helipads' && allHelipads.length > 0 && (
+        <div className="px-3 py-2 bg-black/20 border-b border-white/[0.05] shrink-0">
+          <input
+            type="text"
+            placeholder="Buscar heliponto..."
+            value={helipadSearch}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full bg-white/5 text-white text-xs rounded-lg px-2 py-1.5
+                       border border-white/10 focus:outline-none focus:border-green-500/60
+                       placeholder-gray-600"
+          />
+        </div>
+      )}
 
-        {/* AO VIVO SP */}
-        {tab === 'live-sp' && (
+      {/* List */}
+      <ul className="overflow-y-auto flex-1 divide-y divide-white/[0.04]">
+
+        {/* AO VIVO */}
+        {tab === 'live' && (
           <>
             {spLive.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">Aguardando dados...</li>
+              <li className="px-4 py-10 text-center text-sm text-gray-600">
+                Aguardando dados...
+              </li>
             )}
             {spLive.map(ac => {
               const isTracked = trackedIcao === ac.icao_hex
               return (
                 <li
-                  key={`live-sp-${ac.icao_hex}`}
+                  key={ac.icao_hex}
                   onClick={() => onSelect(ac.icao_hex)}
-                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-l-2 ${
-                    isTracked ? 'bg-blue-700/30 border-blue-400' : 'hover:bg-white/5 border-transparent'
+                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
+                    isTracked ? 'bg-blue-500/10' : 'hover:bg-white/[0.03]'
                   }`}
                 >
-                  <FaHelicopter size={20} className={isTracked ? 'text-blue-400 shrink-0' : 'text-red-500 shrink-0'} />
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                    isTracked
+                      ? 'bg-blue-500/20 ring-1 ring-blue-500/50'
+                      : 'bg-red-500/15 ring-1 ring-red-500/20'
+                  }`}>
+                    <FaHelicopter size={12} className={isTracked ? 'text-blue-400' : 'text-red-400'} />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm truncate">{ac.callsign ?? ac.icao_hex}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      <span>{fmt(ac.altitude, 'ft')}</span>
-                      <span className="mx-1">·</span>
-                      <span>{fmt(ac.ground_speed, 'kt')}</span>
+                    <p className="font-semibold text-sm truncate leading-tight">
+                      {ac.callsign ?? ac.icao_hex}
+                    </p>
+                    <p className="text-[11px] text-gray-500 truncate leading-tight mt-0.5">
+                      {ac.owner ?? ac.icao_hex}
                     </p>
                   </div>
-                  {isTracked && <span className="text-xs text-blue-400 shrink-0">seguindo</span>}
+                  <div className="text-right shrink-0">
+                    <p className="text-xs font-mono text-cyan-400 leading-tight">
+                      {ac.altitude != null ? `${ac.altitude}ft` : '—'}
+                    </p>
+                    <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
+                      {ac.ground_speed != null ? `${ac.ground_speed}kt` : '—'}
+                    </p>
+                  </div>
                 </li>
               )
             })}
           </>
         )}
 
-        {/* HISTÓRICO SP */}
+        {/* HISTÓRICO */}
         {tab === 'today' && (
           <>
             {!loading && dateList.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">
+              <li className="px-4 py-10 text-center text-sm text-gray-600">
                 Nenhum registro nesta data.
               </li>
             )}
             {dateList.map(ac => (
               <li
                 key={`hist-${ac.icao_hex}`}
-                className="flex items-center gap-3 px-4 py-3 border-l-2 border-transparent"
+                className="flex items-center gap-3 px-4 py-3"
               >
-                <FaHelicopter size={16} className="text-yellow-500 shrink-0" />
+                <div className="w-8 h-8 rounded-full bg-yellow-500/10 ring-1 ring-yellow-500/20
+                                flex items-center justify-center shrink-0">
+                  <FaHelicopter size={12} className="text-yellow-500" />
+                </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm truncate">
+                  <p className="font-semibold text-sm truncate leading-tight">
                     {ac.last_callsign ?? ac.icao_hex}
                     {ac.last_callsign && (
-                      <span className="ml-1.5 text-xs text-gray-500 font-normal">{ac.icao_hex}</span>
+                      <span className="ml-1.5 text-[10px] text-gray-600 font-normal">{ac.icao_hex}</span>
                     )}
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
                     {fmtTime(ac.first_seen)} → {fmtTime(ac.last_seen)}
                   </p>
                 </div>
@@ -194,50 +250,189 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
         {tab === 'helipads' && (
           <>
             {allHelipads.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">Carregando helipontos...</li>
-            )}
-            {allHelipads.length > 0 && (
-              <li className="px-3 py-2 bg-gray-950 border-b border-white/10 sticky top-0">
-                <input
-                  type="text"
-                  placeholder="Buscar heliponto..."
-                  value={helipadSearch}
-                  onChange={e => setHelipadSearch(e.target.value)}
-                  className="w-full bg-gray-800 text-white text-xs rounded px-2 py-1.5 border border-white/10
-                             focus:outline-none focus:border-green-500 placeholder-gray-600"
-                />
+              <li className="px-4 py-10 text-center text-sm text-gray-600">
+                Carregando helipontos...
               </li>
             )}
             {filteredHelipads.length === 0 && allHelipads.length > 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">Nenhum resultado.</li>
+              <li className="px-4 py-10 text-center text-sm text-gray-600">Nenhum resultado.</li>
             )}
             {filteredHelipads.map((hp) => {
-              const originalIdx = allHelipads.indexOf(hp)
+              const originalIdx = hp._origIdx
               const isVisible   = visibleHelipadIndices.has(originalIdx)
+              const isExpanded  = expandedHelipad === originalIdx
               return (
                 <li
                   key={`pad-${originalIdx}`}
-                  onClick={() => onToggleHelipad(originalIdx)}
-                  className={`px-4 py-3 cursor-pointer transition-colors border-l-2 ${
-                    isVisible ? 'bg-green-900/20 border-green-500' : 'border-transparent hover:bg-white/5'
-                  }`}
+                  className={`transition-colors ${isVisible ? 'bg-green-900/15' : ''}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                      <span className={`shrink-0 w-4 h-4 rounded-full border flex items-center justify-center text-[9px] font-black ${
-                        isVisible ? 'bg-green-700 border-green-500 text-white' : 'bg-transparent border-gray-600 text-gray-500'
-                      }`}>H</span>
-                      <p className="text-xs font-medium leading-snug truncate text-gray-300">
+                  {/* Main row */}
+                  <div className="flex items-center gap-2 px-4 py-2.5">
+                    {/* Toggle visibility button */}
+                    <button
+                      onClick={() => onToggleHelipad(originalIdx)}
+                      className={`shrink-0 w-4 h-4 rounded-full border flex items-center justify-center
+                                  text-[9px] font-black leading-none transition-colors ${
+                        isVisible
+                          ? 'bg-green-700 border-green-500/80 text-white'
+                          : 'bg-transparent border-gray-700 text-gray-500 hover:border-gray-500'
+                      }`}
+                    >H</button>
+
+                    {/* Name — click expands details */}
+                    <button
+                      onClick={() => setExpanded(isExpanded ? null : originalIdx)}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="text-xs font-medium truncate text-gray-300 leading-tight">
                         {hp.name.replace(/^Heliponto\s+/i, '')}
                       </p>
+                      {hp.address && !isExpanded && (
+                        <p className="text-[10px] text-gray-600 truncate leading-tight mt-0.5">{hp.address}</p>
+                      )}
+                    </button>
+
+                    {/* Right side: ciclos badge + expand arrow */}
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      {hp.ctlu.status === 'Deferido' ? (
+                        <span className="text-xs font-bold tabular-nums text-green-400">
+                          {bestCycles(hp)}
+                        </span>
+                      ) : hp.eiv.status === 'Deferido' ? (
+                        <span className="text-xs font-bold tabular-nums text-cyan-400">
+                          {bestCycles(hp)}
+                        </span>
+                      ) : (
+                        <span className="text-xs font-bold tabular-nums text-gray-600">—</span>
+                      )}
+                      <button
+                        onClick={() => setExpanded(isExpanded ? null : originalIdx)}
+                        className="text-gray-600 hover:text-gray-400 transition-colors"
+                      >
+                        <svg
+                          className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
                     </div>
-                    {hp.pousos_permitidos > 0 && (
-                      <span className="text-xs font-bold shrink-0 tabular-nums text-gray-400">
-                        {hp.pousos_permitidos}
-                      </span>
-                    )}
                   </div>
-                  <p className="text-xs text-gray-600 truncate mt-0.5 pl-5">{hp.address}</p>
+
+                  {/* Expanded details */}
+                  {isExpanded && (
+                    <div className="px-4 pb-3 pt-2 space-y-1.5 border-t border-white/[0.04] bg-black/20">
+                      {hp.address && (
+                        <p className="text-[11px] text-gray-400 leading-snug mb-2">{hp.address}</p>
+                      )}
+
+                      {/* CTLU */}
+                      <div className="rounded-lg border border-white/[0.07] p-2 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">CTLU</span>
+                          {hp.ctlu.status === 'Deferido' ? (
+                            <span className="text-green-400 text-[9px] font-semibold">{hp.ctlu.referencia}</span>
+                          ) : (
+                            <span className="text-gray-600 text-[9px]">Não encontrado</span>
+                          )}
+                        </div>
+                        {hp.ctlu.status === 'Deferido' ? (
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-sm font-bold text-green-400">
+                                {(hp.ctlu.ciclo_diurno ?? 0) + (hp.ctlu.ciclo_vespertino ?? 0)}
+                              </span>
+                              <span className="text-[9px] text-gray-500">
+                                {(hp.ctlu.ciclo_vespertino ?? 0) > 0
+                                  ? `${hp.ctlu.ciclo_diurno}d + ${hp.ctlu.ciclo_vespertino}n`
+                                  : `diurno${(hp.ctlu.ciclo_diurno ?? 0) !== 1 ? 's' : ''}`}
+                              </span>
+                            </div>
+                            {hp.ctlu.link && (
+                              <a href={hp.ctlu.link} target="_blank" rel="noreferrer"
+                                 className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                                Pronunciamento ↗
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-[9px] text-gray-600 leading-snug">
+                            Sem pronunciamento — Decreto 58.094/2018
+                          </p>
+                        )}
+                      </div>
+
+                      {/* EIV/RIV */}
+                      <div className="rounded-lg border border-white/[0.07] p-2 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">EIV/RIV CADES</span>
+                          {hp.eiv.status === 'Deferido' && (
+                            <span className="text-cyan-400 text-[9px] font-semibold">Deferido</span>
+                          )}
+                          {hp.eiv.status === 'Indeferido' && (
+                            <span className="text-orange-400 text-[9px] font-semibold">Indeferido</span>
+                          )}
+                          {hp.eiv.status === 'Não encontrada' && (
+                            <span className="text-gray-600 text-[9px]">Não encontrada</span>
+                          )}
+                        </div>
+                        {hp.eiv.status === 'Deferido' && (
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-sm font-bold text-cyan-400">
+                                {(hp.eiv.ciclo_diurno ?? 0) + (hp.eiv.ciclo_vespertino ?? 0)}
+                              </span>
+                              <span className="text-[9px] text-gray-500">
+                                {(hp.eiv.ciclo_vespertino ?? 0) > 0
+                                  ? `${hp.eiv.ciclo_diurno}d + ${hp.eiv.ciclo_vespertino}n`
+                                  : `diurno${(hp.eiv.ciclo_diurno ?? 0) !== 1 ? 's' : ''}`}
+                              </span>
+                            </div>
+                            {hp.eiv.link && (
+                              <a href={hp.eiv.link} target="_blank" rel="noreferrer"
+                                 className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                                DO ↗
+                              </a>
+                            )}
+                          </div>
+                        )}
+                        {hp.eiv.status === 'Indeferido' && hp.eiv.link && (
+                          <a href={hp.eiv.link} target="_blank" rel="noreferrer"
+                             className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                            Publicação DO ↗
+                          </a>
+                        )}
+                        {hp.eiv.status !== 'Não encontrada' && hp.eiv.processo && (
+                          <p className="text-[9px] text-gray-700 font-mono truncate" title={hp.eiv.processo}>
+                            {hp.eiv.processo}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* ANAC federal */}
+                      {hp.portaria_anac && (
+                        <div className="flex items-center gap-1.5 pt-0.5">
+                          <span className="text-[9px] text-gray-600 uppercase tracking-wider">ANAC:</span>
+                          {hp.portaria_anac_url ? (
+                            <a href={hp.portaria_anac_url} target="_blank" rel="noreferrer"
+                               className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                              {hp.portaria_anac} ↗
+                            </a>
+                          ) : (
+                            <span className="text-[9px] text-gray-600">{hp.portaria_anac}</span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* OACI / CIAD */}
+                      {(hp.oaci || hp.ciad) && (
+                        <div className="flex gap-3 text-[9px] text-gray-700 font-mono">
+                          {hp.oaci && <span>OACI: {hp.oaci}</span>}
+                          {hp.ciad && <span>CIAD: {hp.ciad}</span>}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </li>
               )
             })}
@@ -245,7 +440,7 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
         )}
       </ul>
 
-      <footer className="px-4 py-2 text-xs text-gray-600 border-t border-white/10 text-center">
+      <footer className="px-4 py-2.5 text-[10px] text-gray-700 border-t border-white/[0.04] text-center shrink-0">
         Atualizado a cada 5s · ADS-B
       </footer>
     </aside>

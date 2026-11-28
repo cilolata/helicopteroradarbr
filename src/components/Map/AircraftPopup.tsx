@@ -1,22 +1,64 @@
 import React from 'react'
+import { FaHelicopter } from 'react-icons/fa'
 import { Aircraft } from '../../types/aircraft'
 import { fmt } from '../../utils/format'
 
-export function AircraftPopup({ ac }: { ac: Aircraft }) {
-  const time = new Date(ac.captured_at).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+interface Props {
+  ac:      Aircraft
+  onClose: () => void
+}
+
+export function AircraftCard({ ac, onClose }: Props) {
+  const time = new Date(ac.captured_at).toLocaleTimeString('pt-BR', {
+    hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo',
+  })
+
   return (
-    <div className="text-sm leading-7 min-w-40">
-      <strong className="text-base">{ac.callsign ?? ac.icao_hex}</strong>
-      <span className="ml-1.5 text-xs text-gray-500">🚁 Helicóptero</span><br />
-      {ac.model    && <><b>Modelo:</b> {ac.model}<br /></>}
-      {ac.owner    && <><b>Proprietário:</b> {ac.owner}<br /></>}
-      {ac.operator && <><b>Operador:</b> {ac.operator}<br /></>}
-      <b>ICAO:</b> {ac.icao_hex}<br />
-      <b>Altitude:</b> {fmt(ac.altitude, 'ft')}<br />
-      <b>Velocidade:</b> {fmt(ac.ground_speed, 'kt')}<br />
-      <b>Track:</b> {fmt(ac.track, '°')}<br />
-      <b>Vert. rate:</b> {fmt(ac.vert_rate, 'ft/min')}<br />
-      <b>Último sinal:</b> {time}
+    <div className="absolute bottom-6 left-6 z-20 w-72
+                    bg-gray-950/95 backdrop-blur-md rounded-2xl
+                    border border-white/[0.08] shadow-2xl overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/[0.06]">
+        <div className="w-9 h-9 rounded-full bg-blue-500/15 ring-1 ring-blue-500/50
+                        flex items-center justify-center shrink-0">
+          <FaHelicopter size={13} className="text-blue-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold text-sm truncate leading-tight">
+            {ac.callsign ?? ac.icao_hex}
+          </p>
+          <p className="text-[11px] text-gray-500 truncate">
+            {ac.model ?? ac.icao_hex} · {time}
+          </p>
+        </div>
+        <button
+          onClick={onClose}
+          className="text-gray-600 hover:text-white transition-colors text-lg leading-none shrink-0"
+        >✕</button>
+      </div>
+
+      {/* Stats grid */}
+      <div className="grid grid-cols-2 gap-1.5 p-3">
+        {([
+          ['Altitude',   fmt(ac.altitude,     'ft'),     'text-cyan-300'],
+          ['Velocidade', fmt(ac.ground_speed,  'kt'),     'text-green-300'],
+          ['Heading',    fmt(ac.track,         '°'),      'text-yellow-300'],
+          ['Vert. Rate', fmt(ac.vert_rate,     'ft/min'), 'text-orange-300'],
+        ] as [string, string, string][]).map(([label, value, color]) => (
+          <div key={label} className="bg-white/[0.04] rounded-xl px-3 py-2.5">
+            <p className="text-[9px] text-gray-500 uppercase tracking-widest mb-0.5">{label}</p>
+            <p className={`text-sm font-mono font-semibold ${color}`}>{value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Owner / Operator */}
+      {(ac.owner || ac.operator) && (
+        <div className="px-4 pb-3 space-y-0.5">
+          {ac.owner    && <p className="text-[11px] text-gray-400"><span className="text-gray-600">Proprietário: </span>{ac.owner}</p>}
+          {ac.operator && <p className="text-[11px] text-gray-400"><span className="text-gray-600">Operador: </span>{ac.operator}</p>}
+        </div>
+      )}
     </div>
   )
 }

@@ -1,66 +1,184 @@
-import React, { useRef } from 'react'
-import { Marker, Popup } from 'react-leaflet'
-import L from 'leaflet'
+import React, { useState } from 'react'
+import { Marker } from 'react-map-gl/maplibre'
 import { Helipad } from '../../types/helipad'
 
-function makeHelipadIcon(): L.DivIcon {
-  return L.divIcon({
-    className: '',
-    iconSize:  [20, 20],
-    iconAnchor:[10, 10],
-    html: `<div style="
-      width:20px;height:20px;background:#1b5e20;
-      border:1.5px solid rgba(0,0,0,0.35);border-radius:50%;
-      display:flex;align-items:center;justify-content:center;
-      font-weight:900;font-size:11px;color:#fff;font-family:sans-serif;
-      box-shadow:0 1px 4px rgba(0,0,0,0.45);">H</div>`,
-  })
-}
-
-interface HelipadMarkerProps {
+interface Props {
   hp:     Helipad
   onHide: () => void
 }
 
-export function HelipadMarker({ hp, onHide }: HelipadMarkerProps) {
-  const markerRef = useRef<L.Marker>(null)
+function cycleLabel(diurno: number | null, vesp: number | null): string {
+  const d = diurno ?? 0
+  const v = vesp ?? 0
+  if (d === 0 && v === 0) return '0 ciclos'
+  if (v === 0) return `${d} diurno${d !== 1 ? 's' : ''}`
+  return `${d}d + ${v}n`
+}
 
-  function handleHide() {
-    markerRef.current?.closePopup()
-    onHide()
-  }
+export function HelipadMarker({ hp, onHide }: Props) {
+  const [showInfo, setShowInfo] = useState(false)
+
+  const ctlu = hp.ctlu
+  const eiv  = hp.eiv
+
+  // Marker color: green = CTLU, cyan = EIV only, gray = neither
+  const markerColor =
+    ctlu.status === 'Deferido'
+      ? 'bg-green-700 border-green-500/80'
+      : eiv.status === 'Deferido'
+        ? 'bg-cyan-700 border-cyan-500/80'
+        : 'bg-gray-600 border-gray-500/60'
 
   return (
-    <Marker
-      ref={markerRef}
-      position={[hp.lat, hp.lon]}
-      icon={makeHelipadIcon()}
-    >
-      <Popup minWidth={200}>
-        <div style={{ fontFamily: 'sans-serif', fontSize: '13px', lineHeight: '1.5', paddingRight: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '4px' }}>
-            <strong style={{ fontSize: '14px' }}>{hp.name}</strong>
-            <button
-              onClick={handleHide}
-              title="Fechar e ocultar heliponto"
-              style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: '18px', lineHeight: 1, color: '#666', padding: '0 2px',
-                flexShrink: 0,
-              }}
-            >×</button>
-          </div>
-          <div style={{ color: '#555', fontSize: '12px', marginBottom: '6px' }}>{hp.address}</div>
-          {hp.pousos_permitidos > 0 && (
-            <div style={{ fontSize: '12px' }}>
-              Ciclos permitidos: <strong>{hp.pousos_permitidos}</strong>
+    <Marker latitude={hp.lat} longitude={hp.lon} anchor="center" style={{ zIndex: showInfo ? 1000 : 1 }}>
+      <div className="relative">
+        <button
+          onClick={(e) => { e.stopPropagation(); setShowInfo(s => !s) }}
+          className={`w-5 h-5 rounded-full border text-white text-[10px] font-black
+                      flex items-center justify-center hover:brightness-125 shadow-lg cursor-pointer
+                      ${markerColor}`}
+        >
+          H
+        </button>
+
+        {showInfo && (
+          <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-[9999] w-64
+                          bg-gray-900/95 backdrop-blur-sm border border-white/10
+                          rounded-xl shadow-2xl p-3 text-xs pointer-events-auto">
+
+            {/* Header */}
+            <div className="flex justify-between items-start gap-2 mb-2">
+              <span className="font-semibold text-white leading-tight text-[11px]">{hp.name}</span>
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowInfo(false) }}
+                className="text-gray-500 hover:text-white shrink-0 leading-none text-sm"
+              >✕</button>
             </div>
-          )}
-          {hp.pousos_permitidos === 0 && (
-            <div style={{ fontSize: '12px', color: '#888' }}>Sem limite de ciclos</div>
-          )}
-        </div>
-      </Popup>
+
+            {hp.address && (
+              <p className="text-gray-400 leading-snug mb-2 text-[10px]">{hp.address}</p>
+            )}
+
+            {/* ── CTLU ── */}
+            <div className="border border-white/8 rounded-lg p-2 mb-1.5 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">CTLU</span>
+                {ctlu.status === 'Deferido' ? (
+                  <span className="text-green-400 text-[9px] font-semibold">{ctlu.referencia}</span>
+                ) : (
+                  <span className="text-gray-600 text-[9px]">Não encontrado</span>
+                )}
+              </div>
+
+              {ctlu.status === 'Deferido' ? (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-baseline gap-1">
+                    <strong className="text-green-400 text-sm">
+                      {(ctlu.ciclo_diurno ?? 0) + (ctlu.ciclo_vespertino ?? 0)}
+                    </strong>
+                    <span className="text-gray-500 text-[9px]">
+                      {cycleLabel(ctlu.ciclo_diurno, ctlu.ciclo_vespertino)}
+                    </span>
+                  </div>
+                  {ctlu.link && (
+                    <a
+                      href={ctlu.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-400 hover:text-blue-300 text-[9px] underline"
+                    >Pronunciamento ↗</a>
+                  )}
+                </div>
+              ) : (
+                <p className="text-gray-600 text-[9px] leading-snug">
+                  Sem pronunciamento — Decreto 58.094/2018
+                </p>
+              )}
+            </div>
+
+            {/* ── EIV/RIV ── */}
+            <div className="border border-white/8 rounded-lg p-2 mb-1.5 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">EIV/RIV CADES</span>
+                {eiv.status === 'Deferido' && (
+                  <span className="text-cyan-400 text-[9px] font-semibold">Deferido</span>
+                )}
+                {eiv.status === 'Indeferido' && (
+                  <span className="text-orange-400 text-[9px] font-semibold">Indeferido</span>
+                )}
+                {eiv.status === 'Não encontrada' && (
+                  <span className="text-gray-600 text-[9px]">Não encontrada</span>
+                )}
+              </div>
+
+              {eiv.status === 'Deferido' && (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-baseline gap-1">
+                    <strong className="text-cyan-400 text-sm">
+                      {(eiv.ciclo_diurno ?? 0) + (eiv.ciclo_vespertino ?? 0)}
+                    </strong>
+                    <span className="text-gray-500 text-[9px]">
+                      {cycleLabel(eiv.ciclo_diurno, eiv.ciclo_vespertino)}
+                    </span>
+                  </div>
+                  {eiv.link && (
+                    <a
+                      href={eiv.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-400 hover:text-blue-300 text-[9px] underline"
+                    >DO ↗</a>
+                  )}
+                </div>
+              )}
+
+              {eiv.status === 'Indeferido' && eiv.link && (
+                <a
+                  href={eiv.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-blue-400 hover:text-blue-300 text-[9px] underline"
+                >Publicação DO ↗</a>
+              )}
+
+              {eiv.status !== 'Não encontrada' && eiv.processo && (
+                <p className="text-gray-600 text-[9px] font-mono leading-snug truncate" title={eiv.processo}>
+                  {eiv.processo}
+                </p>
+              )}
+            </div>
+
+            {/* ANAC portaria */}
+            {hp.portaria_anac && (
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="text-gray-500 text-[9px] uppercase tracking-wider">ANAC:</span>
+                {hp.portaria_anac_url ? (
+                  <a
+                    href={hp.portaria_anac_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-blue-400 hover:text-blue-300 text-[9px] underline"
+                  >{hp.portaria_anac} ↗</a>
+                ) : (
+                  <span className="text-gray-500 text-[9px]">{hp.portaria_anac}</span>
+                )}
+              </div>
+            )}
+
+            {/* OACI / CIAD */}
+            {(hp.oaci || hp.ciad) && (
+              <div className="flex gap-3 text-[9px] text-gray-600 font-mono">
+                {hp.oaci && <span>OACI: {hp.oaci}</span>}
+                {hp.ciad && <span>CIAD: {hp.ciad}</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </Marker>
   )
 }

@@ -1,37 +1,35 @@
 import { useEffect, useRef } from 'react'
-import { useMap, useMapEvents } from 'react-leaflet'
-
+import { useMap } from 'react-map-gl/maplibre'
 import { Aircraft } from '../../types/aircraft'
 
 export function MapAutoFit({ aircrafts }: { aircrafts: Aircraft[] }) {
-  const map    = useMap()
+  const { current: map } = useMap()
   const fitted = useRef(false)
 
   useEffect(() => {
-    if (fitted.current || aircrafts.length === 0) return
-    map.fitBounds(
-      aircrafts.map(ac => [ac.lat, ac.lon] as [number, number]),
-      { maxZoom: 11, padding: [60, 60] }
+    if (fitted.current || aircrafts.length === 0 || !map) return
+    const lons = aircrafts.map(a => a.lon)
+    const lats = aircrafts.map(a => a.lat)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(map as any).fitBounds(
+      [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+      { maxZoom: 11, padding: 60 },
     )
     fitted.current = true
-  }, [aircrafts])
+  }, [aircrafts, map])
 
-  return null
-}
-
-export function MapClickDeselect({ onDeselect }: { onDeselect: () => void }) {
-  useMapEvents({ click: onDeselect })
   return null
 }
 
 export function MapTracker({ aircrafts, trackedIcao }: { aircrafts: Aircraft[]; trackedIcao: string | null }) {
-  const map = useMap()
+  const { current: map } = useMap()
 
   useEffect(() => {
-    if (!trackedIcao) return
+    if (!trackedIcao || !map) return
     const ac = aircrafts.find(a => a.icao_hex === trackedIcao)
-    if (ac) map.panTo([ac.lat, ac.lon], { animate: true, duration: 0.8 })
-  }, [aircrafts, trackedIcao])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (ac) (map as any).panTo([ac.lon, ac.lat], { animate: true, duration: 0.8 })
+  }, [aircrafts, trackedIcao, map])
 
   return null
 }

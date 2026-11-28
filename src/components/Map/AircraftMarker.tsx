@@ -1,23 +1,25 @@
 import React, { useEffect, useRef } from 'react'
-import { Marker, Popup } from 'react-leaflet'
-import L from 'leaflet'
+import { useMap } from 'react-map-gl/maplibre'
+import * as maplibregl from 'maplibre-gl'
 import { Aircraft } from '../../types/aircraft'
-import { makeHelicopterIcon } from '../../utils/markerIcon'
+import { makeHelicopterHtml } from '../../utils/markerIcon'
 import { lerp } from '../../utils/format'
-import { AircraftPopup } from './AircraftPopup'
 
 const POLL_MS = 5000
 
 function startLerp(
-  marker: L.Marker,
+  marker: maplibregl.Marker,
   from: [number, number],
-  to: [number, number],
+  to:   [number, number],
   frameRef: React.MutableRefObject<number | undefined>,
 ): void {
   const start = performance.now()
   function step(now: number) {
     const t = Math.min((now - start) / POLL_MS, 1)
-    marker.setLatLng([lerp(from[0], to[0], t), lerp(from[1], to[1], t)])
+    marker.setLngLat([
+      lerp(from[1], to[1], t),
+      lerp(from[0], to[0], t),
+    ])
     if (t < 1) frameRef.current = requestAnimationFrame(step)
   }
   frameRef.current = requestAnimationFrame(step)
@@ -30,11 +32,40 @@ interface Props {
 }
 
 export function AircraftMarker({ ac, tracked, onSelect }: Props) {
-  const markerRef  = useRef<L.Marker>(null)
-  const prevPos    = useRef<[number, number]>([ac.lat, ac.lon])
-  const frameRef   = useRef<number>()
-  // Stable ref so react-leaflet never fights the lerp animation via prop updates
-  const stablePos  = useRef<[number, number]>([ac.lat, ac.lon])
+  const { current: mapRef } = useMap()
+  const markerRef   = useRef<maplibregl.Marker | null>(null)
+  const prevPos     = useRef<[number, number]>([ac.lat, ac.lon])
+  const frameRef    = useRef<number>()
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
+
+  // Create marker on mount
+  useEffect(() => {
+    if (!mapRef) return
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const nativeMap = (mapRef as any).getMap() as maplibregl.Map
+
+    const wrapper = document.createElement('div')
+    wrapper.style.cssText = 'width:42px;height:42px;cursor:pointer;'
+    wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0)
+    wrapper.addEventListener('click', (e) => {
+      e.stopPropagation()
+      onSelectRef.current()
+    })
+
+    const marker = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
+      .setLngLat([ac.lon, ac.lat])
+      .addTo(nativeMap)
+
+    markerRef.current = marker
+    prevPos.current = [ac.lat, ac.lon]
+
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      marker.remove()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapRef])
 
   // Smooth position lerp between polls
   useEffect(() => {
@@ -49,20 +80,12 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current) }
   }, [ac.lat, ac.lon])
 
-  // Recreate icon whenever heading or tracked state changes.
-  // track is baked into the HTML so the heading is correct from the first render.
+  // Update icon when tracked state or heading changes
   useEffect(() => {
-    markerRef.current?.setIcon(makeHelicopterIcon(tracked, ac.track ?? 0))
+    const el = markerRef.current?.getElement()
+    if (!el) return
+    el.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0)
   }, [tracked, ac.track])
 
-  return (
-    <Marker
-      ref={markerRef}
-      position={stablePos.current}
-      icon={makeHelicopterIcon(tracked, ac.track ?? 0)}
-      eventHandlers={{ click: onSelect }}
-    >
-      <Popup><AircraftPopup ac={ac} /></Popup>
-    </Marker>
-  )
+  return null
 }
