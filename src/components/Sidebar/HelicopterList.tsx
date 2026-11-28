@@ -93,8 +93,13 @@ export function HelicopterList({
     <aside className="h-full bg-gray-950/90 backdrop-blur-md rounded-2xl
                       border border-white/[0.07] shadow-2xl flex flex-col overflow-hidden text-white">
 
+      {/* Drag handle — mobile only */}
+      <div className="md:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+        <div className="w-9 h-1 rounded-full bg-white/20" />
+      </div>
+
       {/* Header */}
-      <header className="px-4 pt-4 pb-0 shrink-0">
+      <header className="px-4 pt-2 md:pt-4 pb-0 shrink-0">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-7 h-7 rounded-lg bg-yellow-400/20 flex items-center justify-center shrink-0">
             <FaHelicopter size={12} className="text-yellow-400" />

@@ -85,12 +85,17 @@ export default function App() {
         />
       )}
 
-      {/* Floating panel */}
+      {/* Panel — bottom sheet on mobile, floating panel on desktop */}
       <div className={`
-        absolute top-3 right-3 bottom-36 w-72 z-30
+        fixed md:absolute
+        left-0 right-0 bottom-0
+        md:left-auto md:top-3 md:right-3 md:bottom-36 md:w-72
+        h-[72vh] md:h-auto
+        z-30 overflow-hidden
+        rounded-t-2xl md:rounded-2xl
         transition-transform duration-300 ease-in-out
-        md:translate-x-0
-        ${sidebarOpen ? 'translate-x-0' : 'translate-x-[calc(100%+12px)] md:translate-x-0'}
+        ${sidebarOpen ? 'translate-y-0' : 'translate-y-full'}
+        md:translate-y-0
       `}>
         <HelicopterList
           aircrafts={aircrafts}
@@ -103,9 +108,9 @@ export default function App() {
         />
       </div>
 
-      {/* Notices — bottom right, below sidebar */}
+      {/* Notices — desktop only, bottom right */}
       {showNotices && (
-        <div className="absolute bottom-3 right-3 z-20 w-72 space-y-1.5">
+        <div className="hidden md:block absolute bottom-3 right-3 z-20 w-72 space-y-1.5">
           <div className="relative bg-gray-950/92 backdrop-blur-md rounded-xl
                           border border-white/[0.07] shadow-2xl p-3 pr-7 space-y-1.5">
             <button
@@ -131,9 +136,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Aircraft detail card — bottom left */}
+      {/* Aircraft detail card — hidden on mobile when panel is open */}
       {trackedAircraft && (
-        <AircraftCard ac={trackedAircraft} onClose={clear} />
+        <div className={sidebarOpen ? 'hidden md:block' : undefined}>
+          <AircraftCard ac={trackedAircraft} onClose={clear} />
+        </div>
       )}
     </div>
   )

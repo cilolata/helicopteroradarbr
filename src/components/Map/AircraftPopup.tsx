@@ -14,8 +14,12 @@ export function AircraftCard({ ac, onClose }: Props) {
   })
 
   return (
-    <div className="absolute bottom-6 left-6 z-20 w-72
-                    bg-gray-950/95 backdrop-blur-md rounded-2xl
+    <div className="absolute
+                    bottom-0 left-0 right-0
+                    md:bottom-6 md:left-6 md:right-auto md:w-72
+                    z-20
+                    bg-gray-950/95 backdrop-blur-md
+                    rounded-t-2xl md:rounded-2xl
                     border border-white/[0.08] shadow-2xl overflow-hidden text-white">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/[0.06]">
@@ -55,11 +59,14 @@ export function AircraftCard({ ac, onClose }: Props) {
 
       {/* Owner / Operator */}
       {(ac.owner || ac.operator) && (
-        <div className="px-4 pb-3 space-y-0.5">
+        <div className="px-4 pb-3 md:pb-3 space-y-0.5">
           {ac.owner    && <p className="text-sm text-gray-400"><span className="text-gray-400">Proprietário: </span>{ac.owner}</p>}
           {ac.operator && <p className="text-sm text-gray-400"><span className="text-gray-400">Operador: </span>{ac.operator}</p>}
         </div>
       )}
+
+      {/* Safe-area spacer for iOS home indicator */}
+      <div className="md:hidden h-5" />
     </div>
   )
 }
