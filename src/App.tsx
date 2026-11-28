@@ -16,10 +16,7 @@ export default function App() {
   const [historyIcao, setHistoryIcao] = useState<string | null>(null)
   const historyPath = useHistoryRoute(historyIcao)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeCity, setActiveCity] = useState<'SP' | 'RJ'>('SP')
   const [visibleHelipadIndices, setVisibleHelipadIndices] = useState<Set<number>>(new Set())
-
-  const mapAircrafts = aircrafts.filter(a => !a.city || a.city === activeCity)
 
   function toggleHelipad(idx: number) {
     setVisibleHelipadIndices(prev => {
@@ -66,13 +63,12 @@ export default function App() {
         </button>
 
         <Map
-          aircrafts={mapAircrafts}
+          aircrafts={aircrafts}
           helipads={helipads}
           visibleHelipadIndices={visibleHelipadIndices}
           trackedIcao={trackedIcao}
           trackPath={trackPath}
           historyPath={historyPath}
-          activeCity={activeCity}
           onSelect={toggle}
           onDeselect={clear}
           onToggleHelipad={toggleHelipad}
@@ -101,7 +97,6 @@ export default function App() {
           onSelect={toggle}
           onShowHistory={handleShowHistory}
           onToggleHelipad={toggleHelipad}
-          onCityChange={setActiveCity}
         />
       </div>
     </div>

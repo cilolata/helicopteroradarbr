@@ -12,7 +12,6 @@ function fmtTime(iso: string) {
 
 const CITY_LABELS: Record<string, string> = {
   SP: 'SP',
-  RJ: 'Rio de Janeiro',
 }
 
 export function exportToPdf(rows: ExportRow[], date: string, city = 'SP') {

@@ -17,30 +17,21 @@ interface Props {
   onSelect:              (icao: string) => void
   onShowHistory:         (icao: string) => void
   onToggleHelipad:       (idx: number) => void
-  onCityChange:          (city: 'SP' | 'RJ') => void
 }
 
-type Tab = 'live-sp' | 'live-rj' | 'today' | 'rj' | 'helipads'
+type Tab = 'live-sp' | 'today' | 'helipads'
 
 function todayStr() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
-export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, visibleHelipadIndices, onSelect, onShowHistory, onToggleHelipad, onCityChange }: Props) {
+export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, visibleHelipadIndices, onSelect, onShowHistory, onToggleHelipad }: Props) {
   const [tab, setTab] = useState<Tab>('live-sp')
 
-  function changeTab(t: Tab) {
-    setTab(t)
-    onCityChange(t === 'rj' || t === 'live-rj' ? 'RJ' : 'SP')
-  }
-
   const spLive = aircrafts.filter(a => !a.city || a.city === 'SP')
-  const rjLive = aircrafts.filter(a => a.city === 'RJ')
   const [date, setDate] = useState(todayStr)
-  const [dateRJ, setDateRJ] = useState(todayStr)
   const [helipadSearch, setHelipadSearch] = useState('')
   const [exporting, setExporting] = useState(false)
-  const [exportingRJ, setExportingRJ] = useState(false)
 
   async function handleExportPdf(city: string, dateStr: string, setExp: (v: boolean) => void) {
     setExp(true)
@@ -56,7 +47,6 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
   }
 
   const { aircrafts: dateList, loading } = useDateAircrafts(date, 'SP')
-  const { aircrafts: dateListRJ, loading: loadingRJ } = useDateAircrafts(dateRJ, 'RJ')
 
   const allHelipads = [...helipads].sort((a, b) => b.pousos_permitidos - a.pousos_permitidos)
 
@@ -73,9 +63,7 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
 
   const tabs: { id: Tab; label: string; active: string }[] = [
     { id: 'live-sp',  label: `🚁 SP${spLive.length > 0 ? ` · ${spLive.length}` : ''}`,  active: 'border-red-500' },
-    { id: 'live-rj',  label: `🚁 RJ${rjLive.length > 0 ? ` · ${rjLive.length}` : ''}`,  active: 'border-cyan-400' },
     { id: 'today',    label: `📋 SP`,                                                     active: 'border-yellow-500' },
-    { id: 'rj',       label: `📋 RJ`,                                                     active: 'border-cyan-300' },
     { id: 'helipads', label: `H ${helipads.length}`,                                      active: 'border-green-500' },
   ]
 
@@ -90,7 +78,7 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
           {tabs.map(t => (
             <button
               key={t.id}
-              onClick={() => changeTab(t.id)}
+              onClick={() => setTab(t.id)}
               className={`flex-1 pb-2 font-medium transition-colors border-b-2 ${
                 tab === t.id ? `${t.active} text-white` : 'border-transparent text-gray-500 hover:text-gray-300'
               }`}
@@ -138,43 +126,6 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
         </div>
       )}
 
-      {/* Date picker — shown on histórico RJ tab */}
-      {tab === 'rj' && (
-        <div className="px-3 py-2 bg-gray-950 border-b border-white/10 flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="date"
-              value={dateRJ}
-              max={todayStr()}
-              onChange={e => setDateRJ(e.target.value)}
-              className="flex-1 bg-gray-800 text-white text-xs rounded px-2 py-1.5 border border-white/10
-                         focus:outline-none focus:border-cyan-400 cursor-pointer"
-            />
-            <span className="text-xs text-gray-500 shrink-0 tabular-nums">
-              {loadingRJ ? '…' : `${dateListRJ.length} voos`}
-            </span>
-          </div>
-          <button
-            onClick={() => handleExportPdf('RJ', dateRJ, setExportingRJ)}
-            disabled={exportingRJ}
-            className="w-full text-center text-xs bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-400
-                       border border-cyan-600/40 rounded px-2 py-1.5 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {exportingRJ ? 'Gerando PDF…' : '⬇ Exportar PDF'}
-          </button>
-          <p className="text-[10px] text-white/70 leading-snug">
-            ⚠ Apenas voos dentro do perímetro do município do Rio de Janeiro são registrados no histórico.
-          </p>
-          <p className="text-[10px] text-white/70 leading-snug">
-            🚔 Aeronaves da polícia são omitidas do mapa e dos registros.
-          </p>
-          <p className="text-[10px] text-white/70 leading-snug">
-            ℹ Cada entrada no perímetro do RJ é contabilizada como um sobrevoo independente, mesmo que seja da mesma aeronave.
-          </p>
-        </div>
-      )}
-
       <ul className="overflow-y-auto flex-1 divide-y divide-white/5">
 
         {/* AO VIVO SP */}
@@ -209,38 +160,6 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
           </>
         )}
 
-        {/* AO VIVO RJ */}
-        {tab === 'live-rj' && (
-          <>
-            {rjLive.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">Aguardando dados...</li>
-            )}
-            {rjLive.map(ac => {
-              const isTracked = trackedIcao === ac.icao_hex
-              return (
-                <li
-                  key={`live-rj-${ac.icao_hex}`}
-                  onClick={() => onSelect(ac.icao_hex)}
-                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-l-2 ${
-                    isTracked ? 'bg-blue-700/30 border-blue-400' : 'hover:bg-white/5 border-transparent'
-                  }`}
-                >
-                  <FaHelicopter size={20} className={isTracked ? 'text-blue-400 shrink-0' : 'text-cyan-400 shrink-0'} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm truncate">{ac.callsign ?? ac.icao_hex}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      <span>{fmt(ac.altitude, 'ft')}</span>
-                      <span className="mx-1">·</span>
-                      <span>{fmt(ac.ground_speed, 'kt')}</span>
-                    </p>
-                  </div>
-                  {isTracked && <span className="text-xs text-blue-400 shrink-0">seguindo</span>}
-                </li>
-              )
-            })}
-          </>
-        )}
-
         {/* HISTÓRICO SP */}
         {tab === 'today' && (
           <>
@@ -255,36 +174,6 @@ export function HelicopterList({ aircrafts, helipads, trackedIcao, historyIcao, 
                 className="flex items-center gap-3 px-4 py-3 border-l-2 border-transparent"
               >
                 <FaHelicopter size={16} className="text-yellow-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm truncate">
-                    {ac.last_callsign ?? ac.icao_hex}
-                    {ac.last_callsign && (
-                      <span className="ml-1.5 text-xs text-gray-500 font-normal">{ac.icao_hex}</span>
-                    )}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {fmtTime(ac.first_seen)} → {fmtTime(ac.last_seen)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </>
-        )}
-
-        {/* HISTÓRICO RJ */}
-        {tab === 'rj' && (
-          <>
-            {!loadingRJ && dateListRJ.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-gray-500">
-                Nenhum registro nesta data.
-              </li>
-            )}
-            {dateListRJ.map(ac => (
-              <li
-                key={`rj-${ac.icao_hex}`}
-                className="flex items-center gap-3 px-4 py-3 border-l-2 border-transparent"
-              >
-                <FaHelicopter size={16} className="text-cyan-400 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm truncate">
                     {ac.last_callsign ?? ac.icao_hex}
