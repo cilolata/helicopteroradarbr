@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useRef } from 'react'
 import MapGL, { Source, Layer, NavigationControl, useMap } from 'react-map-gl/maplibre'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import * as maplibregl from 'maplibre-gl'
-import MaplibreWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker'
+import { setWorkerUrl } from 'maplibre-gl'
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore – ?worker&url bundles the worker and returns its asset URL
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
-// Vite production builds need the worker bundled as a separate asset.
-// Without this, the worker URL resolves to a 404 on static hosts.
-;(maplibregl as unknown as { workerClass: unknown }).workerClass = MaplibreWorker
+// Must run before any map instance is created.
+// Vite won't rewrite the internal worker URL inside the maplibre chunk,
+// so we override it explicitly with the bundled asset URL.
+setWorkerUrl(maplibreWorkerUrl)
 import { Aircraft } from '../../types/aircraft'
 import { Helipad } from '../../types/helipad'
 import { AircraftMarker } from './AircraftMarker'
