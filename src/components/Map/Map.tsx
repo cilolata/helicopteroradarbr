@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useRef } from 'react'
 import MapGL, { Source, Layer, NavigationControl, useMap } from 'react-map-gl/maplibre'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import * as maplibregl from 'maplibre-gl'
+import MaplibreWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker'
+
+// Vite production builds need the worker bundled as a separate asset.
+// Without this, the worker URL resolves to a 404 on static hosts.
+;(maplibregl as unknown as { workerClass: unknown }).workerClass = MaplibreWorker
 import { Aircraft } from '../../types/aircraft'
 import { Helipad } from '../../types/helipad'
 import { AircraftMarker } from './AircraftMarker'
