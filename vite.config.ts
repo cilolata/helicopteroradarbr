@@ -7,6 +7,17 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['maplibre-gl'],
   },
+  build: {
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          maplibre: ['maplibre-gl'],
+          pdf:      ['jspdf', 'jspdf-autotable'],
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/aircrafts': 'http://localhost:3000',
