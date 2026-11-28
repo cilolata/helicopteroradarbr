@@ -15,12 +15,7 @@ export default function App() {
 
   const [sidebarOpen, setSidebarOpen]               = useState(false)
   const [visibleHelipadIndices, setVisibleHelipadIndices] = useState<Set<number>>(new Set())
-
-  // Auto-show all helipads when they first load
-  useEffect(() => {
-    if (helipads.length === 0) return
-    setVisibleHelipadIndices(new Set(helipads.map((_, i) => i)))
-  }, [helipads.length])
+  const [showNotices, setShowNotices]               = useState(true)
 
   const trackedAircraft = aircrafts.find(a => a.icao_hex === trackedIcao) ?? null
 
@@ -30,6 +25,14 @@ export default function App() {
       if (next.has(idx)) next.delete(idx); else next.add(idx)
       return next
     })
+  }
+
+  function toggleAllHelipads() {
+    setVisibleHelipadIndices(prev =>
+      prev.size === helipads.length
+        ? new Set()
+        : new Set(helipads.map((_, i) => i))
+    )
   }
 
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function App() {
                    bg-gray-900/90 backdrop-blur-sm text-white p-2.5
                    rounded-xl shadow-lg border border-white/10"
         aria-label="Menu"
+        title={sidebarOpen ? 'Fechar painel lateral' : 'Abrir painel lateral'}
       >
         {sidebarOpen
           ? <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -83,7 +87,7 @@ export default function App() {
 
       {/* Floating panel */}
       <div className={`
-        absolute top-3 right-3 bottom-3 w-72 z-30
+        absolute top-3 right-3 bottom-36 w-72 z-30
         transition-transform duration-300 ease-in-out
         md:translate-x-0
         ${sidebarOpen ? 'translate-x-0' : 'translate-x-[calc(100%+12px)] md:translate-x-0'}
@@ -95,8 +99,37 @@ export default function App() {
           visibleHelipadIndices={visibleHelipadIndices}
           onSelect={toggle}
           onToggleHelipad={toggleHelipad}
+          onToggleAllHelipads={toggleAllHelipads}
         />
       </div>
+
+      {/* Notices — bottom right, below sidebar */}
+      {showNotices && (
+        <div className="absolute bottom-3 right-3 z-20 w-72 space-y-1.5">
+          <div className="relative bg-gray-950/92 backdrop-blur-md rounded-xl
+                          border border-white/[0.07] shadow-2xl p-3 pr-7 space-y-1.5">
+            <button
+              onClick={() => setShowNotices(false)}
+              title="Fechar avisos"
+              className="absolute top-2 right-2 text-gray-500 hover:text-white transition-colors text-base leading-none"
+            >✕</button>
+            <div className="flex gap-1.5 items-start">
+              <span className="text-amber-400 text-sm shrink-0 mt-px">⚠</span>
+              <p className="text-xs text-amber-300/80 leading-snug">
+                Histórico de voos disponível apenas para o município de São Paulo.
+              </p>
+            </div>
+            <div className="flex gap-1.5 items-start">
+              <span className="text-gray-500 text-sm shrink-0 mt-px">ℹ</span>
+              <p className="text-xs text-gray-400 leading-snug">
+                Dados abertos:{' '}
+                <span className="text-gray-300">ANAC</span> (registro de aeronaves) e{' '}
+                <span className="text-gray-300">Prefeitura de SP</span> (helipontos).
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Aircraft detail card — bottom left */}
       {trackedAircraft && (

@@ -42,7 +42,7 @@ export function exportToPdf(rows: ExportRow[], date: string, city = 'SP') {
     alternateRowStyles: { fillColor: [245, 245, 245] },
     head: [[
       'ICAO', 'Matrícula', 'Modelo', 'Owner', 'Operador',
-      'Entrada', 'Saída', 'Lat', 'Lon', 'Alt (ft)',
+      `Entrada em ${cityLabel}`, `Saída de ${cityLabel}`, 'Lat', 'Lon', 'Alt (ft)',
     ]],
     body: rows.map(r => [
       r.icao_hex,

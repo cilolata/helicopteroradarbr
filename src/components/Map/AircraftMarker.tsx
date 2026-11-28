@@ -46,7 +46,7 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     const nativeMap = (mapRef as any).getMap() as maplibregl.Map
 
     const wrapper = document.createElement('div')
-    wrapper.style.cssText = 'width:42px;height:42px;cursor:pointer;'
+    wrapper.style.cssText = 'width:24px;height:24px;cursor:pointer;'
     wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0)
     wrapper.addEventListener('click', (e) => {
       e.stopPropagation()
@@ -56,6 +56,8 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     const marker = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
       .setLngLat([ac.lon, ac.lat])
       .addTo(nativeMap)
+
+    marker.getElement().style.zIndex = '10'
 
     markerRef.current = marker
     prevPos.current = [ac.lat, ac.lon]

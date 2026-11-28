@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function StatusBar({ aircrafts, error, trackedIcao }: Props) {
-  const base = 'fixed top-3 right-3 z-[1000] rounded-lg px-4 py-2 text-sm text-white font-sans pointer-events-none leading-7'
+  const base = 'fixed top-3 right-3 z-[1000] rounded-lg px-4 py-2 text-base text-white font-sans pointer-events-none leading-7'
 
   if (error) return (
     <div className={`${base} bg-red-700/90`}>{error}</div>
@@ -23,7 +23,7 @@ export function StatusBar({ aircrafts, error, trackedIcao }: Props) {
         : <div>🚁 {aircrafts.length} helicóptero{aircrafts.length > 1 ? 's' : ''}</div>
       }
       {tracked && (
-        <div className="mt-1.5 pt-1.5 border-t border-white/25 text-xs">
+        <div className="mt-1.5 pt-1.5 border-t border-white/25 text-sm">
           📍 Seguindo <b>{tracked.callsign ?? tracked.icao_hex}</b><br />
           {tracked.model && <>{tracked.model} · </>}
           {tracked.altitude     != null && <>{tracked.altitude} ft · </>}

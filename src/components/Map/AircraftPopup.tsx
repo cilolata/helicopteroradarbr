@@ -16,7 +16,7 @@ export function AircraftCard({ ac, onClose }: Props) {
   return (
     <div className="absolute bottom-6 left-6 z-20 w-72
                     bg-gray-950/95 backdrop-blur-md rounded-2xl
-                    border border-white/[0.08] shadow-2xl overflow-hidden">
+                    border border-white/[0.08] shadow-2xl overflow-hidden text-white">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/[0.06]">
         <div className="w-9 h-9 rounded-full bg-blue-500/15 ring-1 ring-blue-500/50
@@ -24,16 +24,17 @@ export function AircraftCard({ ac, onClose }: Props) {
           <FaHelicopter size={13} className="text-blue-400" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-bold text-sm truncate leading-tight">
+          <p className="font-bold text-base truncate leading-tight">
             {ac.callsign ?? ac.icao_hex}
           </p>
-          <p className="text-[11px] text-gray-500 truncate">
+          <p className="text-sm text-gray-500 truncate">
             {ac.model ?? ac.icao_hex} · {time}
           </p>
         </div>
         <button
           onClick={onClose}
-          className="text-gray-600 hover:text-white transition-colors text-lg leading-none shrink-0"
+          title="Fechar painel e parar de rastrear"
+          className="text-gray-400 hover:text-white transition-colors text-lg leading-none shrink-0"
         >✕</button>
       </div>
 
@@ -46,8 +47,8 @@ export function AircraftCard({ ac, onClose }: Props) {
           ['Vert. Rate', fmt(ac.vert_rate,     'ft/min'), 'text-orange-300'],
         ] as [string, string, string][]).map(([label, value, color]) => (
           <div key={label} className="bg-white/[0.04] rounded-xl px-3 py-2.5">
-            <p className="text-[9px] text-gray-500 uppercase tracking-widest mb-0.5">{label}</p>
-            <p className={`text-sm font-mono font-semibold ${color}`}>{value}</p>
+            <p className="text-[11px] text-gray-500 uppercase tracking-widest mb-0.5">{label}</p>
+            <p className={`text-base font-mono font-semibold ${color}`}>{value}</p>
           </div>
         ))}
       </div>
@@ -55,8 +56,8 @@ export function AircraftCard({ ac, onClose }: Props) {
       {/* Owner / Operator */}
       {(ac.owner || ac.operator) && (
         <div className="px-4 pb-3 space-y-0.5">
-          {ac.owner    && <p className="text-[11px] text-gray-400"><span className="text-gray-600">Proprietário: </span>{ac.owner}</p>}
-          {ac.operator && <p className="text-[11px] text-gray-400"><span className="text-gray-600">Operador: </span>{ac.operator}</p>}
+          {ac.owner    && <p className="text-sm text-gray-400"><span className="text-gray-400">Proprietário: </span>{ac.owner}</p>}
+          {ac.operator && <p className="text-sm text-gray-400"><span className="text-gray-400">Operador: </span>{ac.operator}</p>}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FaHelicopter } from 'react-icons/fa'
+import { FaHelicopter, FaEye, FaEyeSlash } from 'react-icons/fa'
 import { Aircraft } from '../../types/aircraft'
 import { Helipad } from '../../types/helipad'
 import { fmt } from '../../utils/format'
@@ -15,6 +15,7 @@ interface Props {
   visibleHelipadIndices: Set<number>
   onSelect:              (icao: string) => void
   onToggleHelipad:       (idx: number) => void
+  onToggleAllHelipads:   () => void
 }
 
 type Tab = 'live' | 'today' | 'helipads'
@@ -25,7 +26,7 @@ function todayStr() {
 
 export function HelicopterList({
   aircrafts, helipads, trackedIcao,
-  visibleHelipadIndices, onSelect, onToggleHelipad,
+  visibleHelipadIndices, onSelect, onToggleHelipad, onToggleAllHelipads,
 }: Props) {
   const [tab, setTab]               = useState<Tab>('live')
   const [date, setDate]             = useState(todayStr)
@@ -33,7 +34,7 @@ export function HelicopterList({
   const [exporting, setExporting]   = useState(false)
   const [expandedHelipad, setExpanded] = useState<number | null>(null)
 
-  const spLive = aircrafts.filter(a => !a.city || a.city === 'SP')
+  const livelist = aircrafts
 
   const { aircrafts: dateList, loading } = useDateAircrafts(date, 'SP')
 
@@ -82,24 +83,24 @@ export function HelicopterList({
         hp.address.toLowerCase().includes(helipadSearch.toLowerCase())
       )
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'live',    label: `Ao Vivo${spLive.length > 0 ? ` · ${spLive.length}` : ''}` },
-    { id: 'today',   label: 'Histórico' },
-    { id: 'helipads', label: `Helipontos${helipads.length > 0 ? ` · ${helipads.length}` : ''}` },
+  const tabs: { id: Tab; label: string; title: string }[] = [
+    { id: 'live',    label: `Ao Vivo${livelist.length > 0 ? ` · ${livelist.length}` : ''}`,             title: 'Helicópteros voando agora no Brasil (atualiza a cada 30s)' },
+    { id: 'today',   label: 'Histórico',                                                             title: 'Histórico de voos por data — clique para mudar o dia' },
+    { id: 'helipads', label: `Helipontos${helipads.length > 0 ? ` · ${helipads.length}` : ''}`,    title: 'Helipontos cadastrados na cidade de SP' },
   ]
 
   return (
     <aside className="h-full bg-gray-950/90 backdrop-blur-md rounded-2xl
-                      border border-white/[0.07] shadow-2xl flex flex-col overflow-hidden">
+                      border border-white/[0.07] shadow-2xl flex flex-col overflow-hidden text-white">
 
       {/* Header */}
       <header className="px-4 pt-4 pb-0 shrink-0">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
-            <FaHelicopter size={12} className="text-red-400" />
+          <div className="w-7 h-7 rounded-lg bg-yellow-400/20 flex items-center justify-center shrink-0">
+            <FaHelicopter size={12} className="text-yellow-400" />
           </div>
-          <span className="font-bold text-sm tracking-wide">Radar SP</span>
-          <span className="ml-auto text-[10px] text-gray-600 tabular-nums">ADS-B · 5s</span>
+          <span className="font-bold text-base tracking-wide text-white">Radar</span>
+          <span className="ml-auto text-sm text-gray-400 tabular-nums">ADS-B · 5s</span>
         </div>
 
         {/* Tabs */}
@@ -108,7 +109,8 @@ export function HelicopterList({
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${
+              title={t.title}
+              className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-all ${
                 tab === t.id
                   ? 'bg-white/10 text-white'
                   : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
@@ -129,17 +131,18 @@ export function HelicopterList({
               value={date}
               max={todayStr()}
               onChange={e => setDate(e.target.value)}
-              className="flex-1 bg-white/5 text-white text-xs rounded-lg px-2 py-1.5
+              className="flex-1 bg-white/5 text-white text-sm rounded-lg px-2 py-1.5
                          border border-white/10 focus:outline-none focus:border-yellow-500/60 cursor-pointer"
             />
-            <span className="text-[11px] text-gray-500 shrink-0 tabular-nums">
+            <span className="text-sm text-gray-500 shrink-0 tabular-nums">
               {loading ? '…' : `${dateList.length} voos`}
             </span>
           </div>
           <button
             onClick={handleExportPdf}
             disabled={exporting}
-            className="w-full text-center text-[11px] bg-yellow-500/10 hover:bg-yellow-500/20
+            title="Exportar lista de voos do dia selecionado em PDF"
+            className="w-full text-center text-sm bg-yellow-500/10 hover:bg-yellow-500/20
                        text-yellow-400 border border-yellow-500/20 rounded-lg px-2 py-1.5
                        transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -148,18 +151,32 @@ export function HelicopterList({
         </div>
       )}
 
-      {/* Helipad search */}
+      {/* Helipad search + toggle all */}
       {tab === 'helipads' && allHelipads.length > 0 && (
-        <div className="px-3 py-2 bg-black/20 border-b border-white/[0.05] shrink-0">
+        <div className="px-3 py-2 bg-black/20 border-b border-white/[0.05] shrink-0 flex gap-2">
           <input
             type="text"
             placeholder="Buscar heliponto..."
             value={helipadSearch}
             onChange={e => setSearch(e.target.value)}
-            className="w-full bg-white/5 text-white text-xs rounded-lg px-2 py-1.5
-                       border border-white/10 focus:outline-none focus:border-green-500/60
+            className="flex-1 bg-white/5 text-white text-sm rounded-lg px-2 py-1.5
+                       border border-white/10 focus:outline-none focus:border-emerald-500/60
                        placeholder-gray-600"
           />
+          <button
+            onClick={onToggleAllHelipads}
+            title={visibleHelipadIndices.size === helipads.length ? 'Ocultar todos' : 'Mostrar todos'}
+            className={`shrink-0 flex items-center justify-center w-8 h-7 rounded-lg border transition-colors ${
+              visibleHelipadIndices.size === helipads.length
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30'
+                : 'bg-white/5 border-white/10 text-gray-500 hover:border-gray-500 hover:text-gray-300'
+            }`}
+          >
+            {visibleHelipadIndices.size === helipads.length
+              ? <FaEyeSlash size={11} />
+              : <FaEye size={11} />
+            }
+          </button>
         </div>
       )}
 
@@ -169,12 +186,12 @@ export function HelicopterList({
         {/* AO VIVO */}
         {tab === 'live' && (
           <>
-            {spLive.length === 0 && (
-              <li className="px-4 py-10 text-center text-sm text-gray-600">
+            {livelist.length === 0 && (
+              <li className="px-4 py-10 text-center text-base text-gray-400">
                 Aguardando dados...
               </li>
             )}
-            {spLive.map(ac => {
+            {livelist.map(ac => {
               const isTracked = trackedIcao === ac.icao_hex
               return (
                 <li
@@ -187,23 +204,23 @@ export function HelicopterList({
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                     isTracked
                       ? 'bg-blue-500/20 ring-1 ring-blue-500/50'
-                      : 'bg-red-500/15 ring-1 ring-red-500/20'
+                      : 'bg-yellow-400/15 ring-1 ring-yellow-400/20'
                   }`}>
-                    <FaHelicopter size={12} className={isTracked ? 'text-blue-400' : 'text-red-400'} />
+                    <FaHelicopter size={12} className={isTracked ? 'text-blue-400' : 'text-yellow-400'} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm truncate leading-tight">
+                    <p className="font-semibold text-base truncate leading-tight">
                       {ac.callsign ?? ac.icao_hex}
                     </p>
-                    <p className="text-[11px] text-gray-500 truncate leading-tight mt-0.5">
+                    <p className="text-sm text-gray-500 truncate leading-tight mt-0.5">
                       {ac.owner ?? ac.icao_hex}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-xs font-mono text-cyan-400 leading-tight">
+                    <p className="text-sm font-mono text-sky-400 leading-tight">
                       {ac.altitude != null ? `${ac.altitude}ft` : '—'}
                     </p>
-                    <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
+                    <p className="text-sm text-gray-500 leading-tight mt-0.5">
                       {ac.ground_speed != null ? `${ac.ground_speed}kt` : '—'}
                     </p>
                   </div>
@@ -217,7 +234,7 @@ export function HelicopterList({
         {tab === 'today' && (
           <>
             {!loading && dateList.length === 0 && (
-              <li className="px-4 py-10 text-center text-sm text-gray-600">
+              <li className="px-4 py-10 text-center text-base text-gray-400">
                 Nenhum registro nesta data.
               </li>
             )}
@@ -231,13 +248,13 @@ export function HelicopterList({
                   <FaHelicopter size={12} className="text-yellow-500" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-sm truncate leading-tight">
+                  <p className="font-semibold text-base truncate leading-tight">
                     {ac.last_callsign ?? ac.icao_hex}
                     {ac.last_callsign && (
-                      <span className="ml-1.5 text-[10px] text-gray-600 font-normal">{ac.icao_hex}</span>
+                      <span className="ml-1.5 text-sm text-gray-400 font-normal">{ac.icao_hex}</span>
                     )}
                   </p>
-                  <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
+                  <p className="text-sm text-gray-500 leading-tight mt-0.5">
                     {fmtTime(ac.first_seen)} → {fmtTime(ac.last_seen)}
                   </p>
                 </div>
@@ -250,12 +267,12 @@ export function HelicopterList({
         {tab === 'helipads' && (
           <>
             {allHelipads.length === 0 && (
-              <li className="px-4 py-10 text-center text-sm text-gray-600">
+              <li className="px-4 py-10 text-center text-base text-gray-400">
                 Carregando helipontos...
               </li>
             )}
             {filteredHelipads.length === 0 && allHelipads.length > 0 && (
-              <li className="px-4 py-10 text-center text-sm text-gray-600">Nenhum resultado.</li>
+              <li className="px-4 py-10 text-center text-base text-gray-400">Nenhum resultado.</li>
             )}
             {filteredHelipads.map((hp) => {
               const originalIdx = hp._origIdx
@@ -271,43 +288,46 @@ export function HelicopterList({
                     {/* Toggle visibility button */}
                     <button
                       onClick={() => onToggleHelipad(originalIdx)}
+                      title={isVisible ? 'Ocultar ícone no mapa' : 'Mostrar ícone no mapa'}
                       className={`shrink-0 w-4 h-4 rounded-full border flex items-center justify-center
-                                  text-[9px] font-black leading-none transition-colors ${
+                                  text-[11px] font-black leading-none transition-colors ${
                         isVisible
-                          ? 'bg-green-700 border-green-500/80 text-white'
-                          : 'bg-transparent border-gray-700 text-gray-500 hover:border-gray-500'
+                          ? 'bg-emerald-500 border-emerald-300 text-white'
+                          : 'bg-transparent border-gray-600 text-gray-500 hover:border-gray-400'
                       }`}
                     >H</button>
 
-                    {/* Name — click expands details */}
+                    {/* Name — click toggles map visibility */}
                     <button
-                      onClick={() => setExpanded(isExpanded ? null : originalIdx)}
+                      onClick={() => onToggleHelipad(originalIdx)}
+                      title={isVisible ? 'Ocultar ícone no mapa' : 'Mostrar ícone no mapa'}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="text-xs font-medium truncate text-gray-300 leading-tight">
+                      <p className={`text-sm font-medium truncate leading-tight ${isVisible ? 'text-white' : 'text-gray-400'}`}>
                         {hp.name.replace(/^Heliponto\s+/i, '')}
                       </p>
                       {hp.address && !isExpanded && (
-                        <p className="text-[10px] text-gray-600 truncate leading-tight mt-0.5">{hp.address}</p>
+                        <p className="text-sm text-gray-400 truncate leading-tight mt-0.5">{hp.address}</p>
                       )}
                     </button>
 
                     {/* Right side: ciclos badge + expand arrow */}
                     <div className="shrink-0 flex items-center gap-1.5">
                       {hp.ctlu.status === 'Deferido' ? (
-                        <span className="text-xs font-bold tabular-nums text-green-400">
+                        <span className="text-sm font-bold tabular-nums text-emerald-400">
                           {bestCycles(hp)}
                         </span>
                       ) : hp.eiv.status === 'Deferido' ? (
-                        <span className="text-xs font-bold tabular-nums text-cyan-400">
+                        <span className="text-sm font-bold tabular-nums text-sky-400">
                           {bestCycles(hp)}
                         </span>
                       ) : (
-                        <span className="text-xs font-bold tabular-nums text-gray-600">—</span>
+                        <span className="text-sm font-bold tabular-nums text-gray-500">—</span>
                       )}
                       <button
-                        onClick={() => setExpanded(isExpanded ? null : originalIdx)}
-                        className="text-gray-600 hover:text-gray-400 transition-colors"
+                        onClick={(e) => { e.stopPropagation(); setExpanded(isExpanded ? null : originalIdx) }}
+                        title={isExpanded ? 'Recolher detalhes' : 'Ver CTLU, EIV/RIV e ANAC'}
+                        className="text-white/60 hover:text-white transition-colors"
                       >
                         <svg
                           className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
@@ -323,26 +343,26 @@ export function HelicopterList({
                   {isExpanded && (
                     <div className="px-4 pb-3 pt-2 space-y-1.5 border-t border-white/[0.04] bg-black/20">
                       {hp.address && (
-                        <p className="text-[11px] text-gray-400 leading-snug mb-2">{hp.address}</p>
+                        <p className="text-sm text-gray-400 leading-snug mb-2">{hp.address}</p>
                       )}
 
                       {/* CTLU */}
                       <div className="rounded-lg border border-white/[0.07] p-2 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">CTLU</span>
+                          <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">CTLU</span>
                           {hp.ctlu.status === 'Deferido' ? (
-                            <span className="text-green-400 text-[9px] font-semibold">{hp.ctlu.referencia}</span>
+                            <span className="text-emerald-400 text-[11px] font-semibold">{hp.ctlu.referencia}</span>
                           ) : (
-                            <span className="text-gray-600 text-[9px]">Não encontrado</span>
+                            <span className="text-gray-400 text-[11px]">Não encontrado</span>
                           )}
                         </div>
                         {hp.ctlu.status === 'Deferido' ? (
                           <div className="flex items-center justify-between">
                             <div className="flex items-baseline gap-1">
-                              <span className="text-sm font-bold text-green-400">
+                              <span className="text-base font-bold text-emerald-400">
                                 {(hp.ctlu.ciclo_diurno ?? 0) + (hp.ctlu.ciclo_vespertino ?? 0)}
                               </span>
-                              <span className="text-[9px] text-gray-500">
+                              <span className="text-[11px] text-gray-500">
                                 {(hp.ctlu.ciclo_vespertino ?? 0) > 0
                                   ? `${hp.ctlu.ciclo_diurno}d + ${hp.ctlu.ciclo_vespertino}n`
                                   : `diurno${(hp.ctlu.ciclo_diurno ?? 0) !== 1 ? 's' : ''}`}
@@ -350,13 +370,13 @@ export function HelicopterList({
                             </div>
                             {hp.ctlu.link && (
                               <a href={hp.ctlu.link} target="_blank" rel="noreferrer"
-                                 className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                                 className="text-[11px] text-blue-400 hover:text-blue-300 underline">
                                 Pronunciamento ↗
                               </a>
                             )}
                           </div>
                         ) : (
-                          <p className="text-[9px] text-gray-600 leading-snug">
+                          <p className="text-[11px] text-gray-400 leading-snug">
                             Sem pronunciamento — Decreto 58.094/2018
                           </p>
                         )}
@@ -365,24 +385,24 @@ export function HelicopterList({
                       {/* EIV/RIV */}
                       <div className="rounded-lg border border-white/[0.07] p-2 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-[9px] uppercase tracking-wider text-gray-500 font-semibold">EIV/RIV CADES</span>
+                          <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">EIV/RIV CADES</span>
                           {hp.eiv.status === 'Deferido' && (
-                            <span className="text-cyan-400 text-[9px] font-semibold">Deferido</span>
+                            <span className="text-sky-400 text-[11px] font-semibold">Deferido</span>
                           )}
                           {hp.eiv.status === 'Indeferido' && (
-                            <span className="text-orange-400 text-[9px] font-semibold">Indeferido</span>
+                            <span className="text-orange-400 text-[11px] font-semibold">Indeferido</span>
                           )}
                           {hp.eiv.status === 'Não encontrada' && (
-                            <span className="text-gray-600 text-[9px]">Não encontrada</span>
+                            <span className="text-gray-400 text-[11px]">Não encontrada</span>
                           )}
                         </div>
                         {hp.eiv.status === 'Deferido' && (
                           <div className="flex items-center justify-between">
                             <div className="flex items-baseline gap-1">
-                              <span className="text-sm font-bold text-cyan-400">
+                              <span className="text-base font-bold text-sky-400">
                                 {(hp.eiv.ciclo_diurno ?? 0) + (hp.eiv.ciclo_vespertino ?? 0)}
                               </span>
-                              <span className="text-[9px] text-gray-500">
+                              <span className="text-[11px] text-gray-500">
                                 {(hp.eiv.ciclo_vespertino ?? 0) > 0
                                   ? `${hp.eiv.ciclo_diurno}d + ${hp.eiv.ciclo_vespertino}n`
                                   : `diurno${(hp.eiv.ciclo_diurno ?? 0) !== 1 ? 's' : ''}`}
@@ -390,7 +410,7 @@ export function HelicopterList({
                             </div>
                             {hp.eiv.link && (
                               <a href={hp.eiv.link} target="_blank" rel="noreferrer"
-                                 className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                                 className="text-[11px] text-blue-400 hover:text-blue-300 underline">
                                 DO ↗
                               </a>
                             )}
@@ -398,12 +418,12 @@ export function HelicopterList({
                         )}
                         {hp.eiv.status === 'Indeferido' && hp.eiv.link && (
                           <a href={hp.eiv.link} target="_blank" rel="noreferrer"
-                             className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                             className="text-[11px] text-blue-400 hover:text-blue-300 underline">
                             Publicação DO ↗
                           </a>
                         )}
                         {hp.eiv.status !== 'Não encontrada' && hp.eiv.processo && (
-                          <p className="text-[9px] text-gray-700 font-mono truncate" title={hp.eiv.processo}>
+                          <p className="text-[11px] text-gray-400 font-mono truncate" title={hp.eiv.processo}>
                             {hp.eiv.processo}
                           </p>
                         )}
@@ -412,21 +432,21 @@ export function HelicopterList({
                       {/* ANAC federal */}
                       {hp.portaria_anac && (
                         <div className="flex items-center gap-1.5 pt-0.5">
-                          <span className="text-[9px] text-gray-600 uppercase tracking-wider">ANAC:</span>
+                          <span className="text-[11px] text-gray-400 uppercase tracking-wider">ANAC:</span>
                           {hp.portaria_anac_url ? (
                             <a href={hp.portaria_anac_url} target="_blank" rel="noreferrer"
-                               className="text-[9px] text-blue-400 hover:text-blue-300 underline">
+                               className="text-[11px] text-blue-400 hover:text-blue-300 underline">
                               {hp.portaria_anac} ↗
                             </a>
                           ) : (
-                            <span className="text-[9px] text-gray-600">{hp.portaria_anac}</span>
+                            <span className="text-[11px] text-gray-400">{hp.portaria_anac}</span>
                           )}
                         </div>
                       )}
 
                       {/* OACI / CIAD */}
                       {(hp.oaci || hp.ciad) && (
-                        <div className="flex gap-3 text-[9px] text-gray-700 font-mono">
+                        <div className="flex gap-3 text-[11px] text-gray-400 font-mono">
                           {hp.oaci && <span>OACI: {hp.oaci}</span>}
                           {hp.ciad && <span>CIAD: {hp.ciad}</span>}
                         </div>
@@ -440,8 +460,8 @@ export function HelicopterList({
         )}
       </ul>
 
-      <footer className="px-4 py-2.5 text-[10px] text-gray-700 border-t border-white/[0.04] text-center shrink-0">
-        Atualizado a cada 5s · ADS-B
+      <footer className="px-4 py-2 text-sm text-gray-400 border-t border-white/[0.04] text-center shrink-0">
+        Atualizado a cada 30s · ADS-B · Brasil
       </footer>
     </aside>
   )
