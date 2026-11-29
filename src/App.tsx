@@ -1,53 +1,43 @@
-import React, { useEffect, useState } from "react";
-import { Map } from "./components/Map/Map";
-import { Sidebar } from "./components/Sidebar/Sidebar";
-import { AircraftCard } from "./components/Map/AircraftPopup";
-import { ErrorBanner } from "./components/common/ErrorBanner";
-import { NoticePanel } from "./components/common/NoticePanel";
-import { HamburgerButton } from "./components/common/HamburgerButton";
-import {
-  AircraftProvider,
-  useAircraftContext,
-} from "./contexts/AircraftContext";
-import {
-  TrackingProvider,
-  useTrackingContext,
-} from "./contexts/TrackingContext";
-import { HelipadProvider, useHelipadContext } from "./contexts/HelipadContext";
-import { useTrackPath } from "./hooks/useTrackPath";
+import React, { useEffect, useState } from 'react'
+import { Map } from './components/Map/Map'
+import { Sidebar } from './components/Sidebar/Sidebar'
+import { AircraftCard } from './components/Map/AircraftPopup'
+import { ErrorBanner } from './components/common/ErrorBanner'
+import { HamburgerButton } from './components/common/HamburgerButton'
+import { useAircraftsQuery } from './queries/useAircraftsQuery'
+import { useHelipadsQuery } from './queries/useHelipadsQuery'
+import { useTrackingStore } from './stores/trackingStore'
+import { useHelipadUiStore } from './stores/helipadUiStore'
+import { useTrackPath } from './hooks/useTrackPath'
+import { useLandings } from './hooks/useLandings'
+import { HelipadPanel } from './components/Map/HelipadPanel'
 
 export default function App() {
-  return (
-    <AircraftProvider>
-      <TrackingProvider>
-        <HelipadProvider>
-          <AppLayout />
-        </HelipadProvider>
-      </TrackingProvider>
-    </AircraftProvider>
-  );
+  return <AppLayout />
 }
 
 function AppLayout() {
-  const { aircrafts, error } = useAircraftContext();
-  const { trackedIcao, toggle, clear } = useTrackingContext();
-  const { helipads, visibleIndices, toggleHelipad } = useHelipadContext();
-  const trackPath = useTrackPath(aircrafts, trackedIcao);
+  const { data: aircrafts = [], error, refetch } = useAircraftsQuery()
+  const { data: helipads = [] }         = useHelipadsQuery()
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showNotices, setShowNotices] = useState(true);
+  const { trackedIcao, toggle: trackToggle, clear: trackClear } = useTrackingStore()
+  const { visibleIndices, toggle: helipadToggle }                = useHelipadUiStore()
 
-  const trackedAircraft =
-    aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null;
+  const trackPath = useTrackPath(aircrafts, trackedIcao)
+  useLandings(helipads, aircrafts)
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const trackedAircraft = aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null
 
   useEffect(() => {
-    if (!trackedIcao) return;
-    if (!aircrafts.some((a) => a.icao_hex === trackedIcao)) clear();
-  }, [aircrafts, trackedIcao, clear]);
+    if (!trackedIcao) return
+    if (!aircrafts.some((a) => a.icao_hex === trackedIcao)) trackClear()
+  }, [aircrafts, trackedIcao, trackClear])
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-gray-950">
-      {error && <ErrorBanner message={error} />}
+      {error && <ErrorBanner message="Sem conexão com o servidor" onRetry={refetch} />}
 
       <Map
         aircrafts={aircrafts}
@@ -55,10 +45,12 @@ function AppLayout() {
         visibleHelipadIndices={visibleIndices}
         trackedIcao={trackedIcao}
         trackPath={trackPath}
-        onSelect={toggle}
-        onDeselect={clear}
-        onToggleHelipad={toggleHelipad}
+        onSelect={trackToggle}
+        onDeselect={trackClear}
+        onToggleHelipad={helipadToggle}
       />
+
+      <HelipadPanel />
 
       <HamburgerButton
         open={sidebarOpen}
@@ -74,27 +66,25 @@ function AppLayout() {
 
       <div
         className={`
-        fixed md:absolute
-        left-0 right-0 bottom-0
-        md:left-auto md:top-3 md:right-3 md:bottom-36 md:w-72
-        h-[72vh] md:h-auto
-        z-30 overflow-hidden
-        rounded-t-2xl md:rounded-2xl
-        transition-transform duration-300 ease-in-out
-        ${sidebarOpen ? "translate-y-0" : "translate-y-full"}
-        md:translate-y-0
-      `}
+          fixed md:absolute
+          left-0 right-0 bottom-0
+          md:left-auto md:top-3 md:right-3 md:bottom-36 md:w-72
+          h-[72vh] md:h-auto
+          z-30 overflow-hidden
+          rounded-t-2xl md:rounded-2xl
+          transition-transform duration-300 ease-in-out
+          ${sidebarOpen ? 'translate-y-0' : 'translate-y-full'}
+          md:translate-y-0
+        `}
       >
         <Sidebar />
       </div>
 
-      {showNotices && <NoticePanel onClose={() => setShowNotices(false)} />}
-
       {trackedAircraft && (
-        <div className={sidebarOpen ? "hidden md:block" : undefined}>
-          <AircraftCard ac={trackedAircraft} onClose={clear} />
+        <div className={sidebarOpen ? 'hidden md:block' : undefined}>
+          <AircraftCard ac={trackedAircraft} onClose={trackClear} />
         </div>
       )}
     </div>
-  );
+  )
 }

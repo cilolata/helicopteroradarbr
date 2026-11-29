@@ -1,8 +1,14 @@
 import React from 'react'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { LiveTab } from '../components/Sidebar/LiveTab'
 import { Aircraft } from '../interfaces/aircraft'
+
+vi.mock('../queries/useAircraftsQuery')
+vi.mock('../stores/trackingStore')
+
+import { useAircraftsQuery } from '../queries/useAircraftsQuery'
+import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
   icao_hex: 'E48832', callsign: 'PPAIS', owner: 'TEST OWNER',
@@ -12,30 +18,40 @@ const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
   ...overrides,
 })
 
+beforeEach(() => {
+  vi.mocked(useAircraftsQuery).mockReturnValue({ data: [], error: null } as any)
+  vi.mocked(useTrackingStore).mockReturnValue({ trackedIcao: null, toggle: vi.fn(), clear: vi.fn() })
+})
+
 describe('LiveTab', () => {
   it('shows waiting message when list is empty', () => {
-    render(<LiveTab aircrafts={[]} trackedIcao={null} onSelect={() => {}} />)
+    render(<LiveTab />)
     expect(screen.getByText('Aguardando dados...')).toBeInTheDocument()
   })
 
   it('renders an aircraft row for each item', () => {
-    const list = [makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-ABC' }), makeAircraft({ icao_hex: 'BBB222', callsign: 'PT-XYZ' })]
-    render(<LiveTab aircrafts={list} trackedIcao={null} onSelect={() => {}} />)
+    const list = [
+      makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-ABC' }),
+      makeAircraft({ icao_hex: 'BBB222', callsign: 'PT-XYZ' }),
+    ]
+    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    render(<LiveTab />)
     expect(screen.getByText('PP-ABC')).toBeInTheDocument()
     expect(screen.getByText('PT-XYZ')).toBeInTheDocument()
   })
 
   it('does not render any helipad content', () => {
-    const list = [makeAircraft()]
-    render(<LiveTab aircrafts={list} trackedIcao={null} onSelect={() => {}} />)
+    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [makeAircraft()], error: null } as any)
+    render(<LiveTab />)
     expect(screen.queryByText(/ciclos\/dia/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/CTLU/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Heliponto/i)).not.toBeInTheDocument()
   })
 
-  it('shows callsign as icao_hex when callsign is null', () => {
+  it('shows icao_hex when callsign is null', () => {
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: null })
-    render(<LiveTab aircrafts={[ac]} trackedIcao={null} onSelect={() => {}} />)
+    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    render(<LiveTab />)
     expect(screen.getByText('E48832')).toBeInTheDocument()
   })
 })

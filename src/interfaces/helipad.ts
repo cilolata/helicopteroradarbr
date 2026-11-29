@@ -33,5 +33,4 @@ export interface Helipad {
   portaria_anac?:   string
   portaria_anac_url?: string
   indeferimento?:   IndeferimentoInfo
-  landings:         number
 }

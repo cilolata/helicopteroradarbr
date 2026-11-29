@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FaHelicopter } from "react-icons/fa";
-import { useDateAircrafts } from "../../hooks/useDateAircrafts";
+import { useDateAircraftsQuery } from "../../queries/useDateAircraftsQuery";
 import { exportToPdf } from "../../utils/exportPdf";
 import { ExportRow } from "../../interfaces/export";
 import { API_BASE } from "../../config";
@@ -22,7 +22,7 @@ function fmtTime(iso: string) {
 export function HistoryTab() {
   const [date, setDate] = useState(todayStr);
   const [exporting, setExporting] = useState(false);
-  const { aircrafts: dateList, loading } = useDateAircrafts(date, "SP");
+  const { data: dateList = [], isFetching: loading } = useDateAircraftsQuery(date, "SP");
 
   async function handleExportPdf() {
     setExporting(true);
@@ -41,6 +41,14 @@ export function HistoryTab() {
 
   return (
     <>
+      {/* SP-scope notice */}
+      <div className="px-4 py-2 flex items-center gap-1.5 border-b border-white/[0.04] bg-black/10">
+        <span className="text-gray-600 text-xs shrink-0">ℹ</span>
+        <p className="text-xs text-gray-500 leading-snug">
+          Registros do município de São Paulo
+        </p>
+      </div>
+
       {/* Date controls */}
       <div className="px-3 py-2 bg-black/20 border-b border-white/[0.05] flex flex-col gap-2 shrink-0">
         <div className="flex items-center gap-2">

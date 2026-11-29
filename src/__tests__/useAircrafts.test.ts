@@ -1,90 +1,58 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { useAircrafts } from '../hooks/useAircrafts';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { renderHook, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import React from 'react'
+import { useAircraftsQuery } from '../queries/useAircraftsQuery'
 
 const mockAircrafts = [
   {
     icao_hex: 'E48832', callsign: 'PPAIS', owner: 'LUCAS MARTINS CARDOSO',
-    model: 'R44', altitude: 800, ground_speed: 60, track: 90,
+    model: 'R44', operator: null, altitude: 800, ground_speed: 60, track: 90,
     vert_rate: 0, lat: -23.55, lon: -46.63, on_ground: 0,
     captured_at: new Date().toISOString(), type: 'helicopter' as const, city: 'SP',
   },
-];
+]
 
-// Avança o tempo e drena microtasks — não roda todos os timers de uma vez
-async function flush(ms = 0) {
-  await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+function makeWrapper() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client: qc }, children)
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-    ok: true, json: async () => mockAircrafts,
-  }));
-});
+    ok: true,
+    json: async () => mockAircrafts,
+  }))
+})
 
 afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
+  vi.unstubAllGlobals()
+})
 
-describe('useAircrafts', () => {
-  it('busca helicópteros ao montar', async () => {
-    const { result } = renderHook(() => useAircrafts());
-    await flush(); // drena a Promise do fetch inicial sem avançar o setInterval
-    expect(result.current.aircrafts).toHaveLength(1);
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
+describe('useAircraftsQuery', () => {
+  it('fetches helicopters on mount and returns data', async () => {
+    const { result } = renderHook(() => useAircraftsQuery(), { wrapper: makeWrapper() })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toHaveLength(1)
+    expect(result.current.data?.[0].callsign).toBe('PPAIS')
+  })
 
-  it('retorna callsign, owner e model corretos', async () => {
-    const { result } = renderHook(() => useAircrafts());
-    await flush();
-    const ac = result.current.aircrafts[0];
-    expect(ac.callsign).toBe('PPAIS');
-    expect(ac.owner).toBe('LUCAS MARTINS CARDOSO');
-    expect(ac.model).toBe('R44');
-  });
+  it('filters out non-SP aircraft', async () => {
+    const mixed = [
+      ...mockAircrafts,
+      { ...mockAircrafts[0], icao_hex: 'XXXXXX', city: 'RJ' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => mixed }))
+    const { result } = renderHook(() => useAircraftsQuery(), { wrapper: makeWrapper() })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toHaveLength(1)
+  })
 
-  it('faz novo fetch a cada 5 segundos (polling real-time)', async () => {
-    renderHook(() => useAircrafts());
-    await flush();                // poll inicial
-    expect(fetch).toHaveBeenCalledTimes(1);
-
-    await flush(5000);            // +5s → dispara setInterval
-    expect(fetch).toHaveBeenCalledTimes(2);
-
-    await flush(5000);            // +5s → dispara novamente
-    expect(fetch).toHaveBeenCalledTimes(3);
-  });
-
-  it('cancela o intervalo ao desmontar (sem memory leak)', async () => {
-    const { unmount } = renderHook(() => useAircrafts());
-    await flush();
-    const callsBefore = (fetch as ReturnType<typeof vi.fn>).mock.calls.length;
-
-    unmount();
-
-    await flush(15000); // 3 ciclos que NÃO devem ocorrer
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callsBefore);
-  });
-
-  it('define mensagem de erro quando a API falha', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network error')));
-    const { result } = renderHook(() => useAircrafts());
-    await flush();
-    expect(result.current.error).toBeTruthy();
-    expect(result.current.aircrafts).toHaveLength(0);
-  });
-
-  it('limpa o erro quando a API volta a funcionar', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('falha')));
-    const { result } = renderHook(() => useAircrafts());
-    await flush();
-    expect(result.current.error).toBeTruthy();
-
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => mockAircrafts }));
-    await flush(5000);
-    expect(result.current.error).toBeNull();
-    expect(result.current.aircrafts).toHaveLength(1);
-  });
-});
+  it('exposes error state when API fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+    const { result } = renderHook(() => useAircraftsQuery(), { wrapper: makeWrapper() })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.data).toBeUndefined()
+  })
+})
