@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aircraft } from '../types/aircraft'
+import { Aircraft } from '../interfaces/aircraft'
 import { fetchHelicopters } from '../services/aircraft.service'
 import { isBlockedCallsign } from '../utils/blocklist'
 
@@ -19,7 +19,7 @@ export function useAircrafts() {
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT)
     try {
       const data = await fetchHelicopters(controller.signal)
-      const visible = data.filter(ac => !isBlockedCallsign(ac.callsign))
+      const visible = data.filter(ac => ac.city === 'SP' && !isBlockedCallsign(ac.callsign))
       if (!cancelledRef.current) { setAircrafts(visible); setError(null) }
     } catch (err: any) {
       if (!cancelledRef.current && err?.name !== 'AbortError') setError('Erro ao carregar dados')

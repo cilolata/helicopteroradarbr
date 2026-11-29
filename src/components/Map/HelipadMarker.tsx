@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Marker } from 'react-map-gl/maplibre'
-import { Helipad } from '../../types/helipad'
+import { Helipad } from '../../interfaces/helipad'
 import { helipadsWithinRadius, fmtDist } from '../../utils/helipadUtils'
 
 interface Props {

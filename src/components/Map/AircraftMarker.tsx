@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
-import { Aircraft } from '../../types/aircraft'
+import { Aircraft } from '../../interfaces/aircraft'
 import { makeHelicopterHtml } from '../../utils/markerIcon'
 import { lerp } from '../../utils/format'
 

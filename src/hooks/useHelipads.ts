@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Helipad } from '../types/helipad'
-import { Aircraft } from '../types/aircraft'
+import { Helipad } from '../interfaces/helipad'
+import { Aircraft } from '../interfaces/aircraft'
 
 const RADIUS_M  = 350
 const MAX_ALT_M = 300

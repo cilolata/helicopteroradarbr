@@ -7,7 +7,7 @@ const mockAircrafts = [
     icao_hex: 'E48832', callsign: 'PPAIS', owner: 'LUCAS MARTINS CARDOSO',
     model: 'R44', altitude: 800, ground_speed: 60, track: 90,
     vert_rate: 0, lat: -23.55, lon: -46.63, on_ground: 0,
-    captured_at: new Date().toISOString(), type: 'helicopter' as const,
+    captured_at: new Date().toISOString(), type: 'helicopter' as const, city: 'SP',
   },
 ];
 

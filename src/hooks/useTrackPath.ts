@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aircraft } from '../types/aircraft'
+import { Aircraft } from '../interfaces/aircraft'
 import { API_BASE } from '../config'
 
 function appendPosition(prev: [number, number][], lat: number, lon: number): [number, number][] {

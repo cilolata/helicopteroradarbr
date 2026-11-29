@@ -1,4 +1,4 @@
-import { Aircraft } from '../types/aircraft'
+import { Aircraft } from '../interfaces/aircraft'
 import { API_BASE } from '../config'
 
 export async function fetchHelicopters(signal?: AbortSignal): Promise<Aircraft[]> {

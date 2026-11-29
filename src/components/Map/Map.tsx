@@ -11,8 +11,8 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 // Vite won't rewrite the internal worker URL inside the maplibre chunk,
 // so we override it explicitly with the bundled asset URL.
 setWorkerUrl(maplibreWorkerUrl)
-import { Aircraft } from '../../types/aircraft'
-import { Helipad } from '../../types/helipad'
+import { Aircraft } from '../../interfaces/aircraft'
+import { Helipad } from '../../interfaces/helipad'
 import { AircraftMarker } from './AircraftMarker'
 import { HelipadMarker } from './HelipadMarker'
 import { MapAutoFit, MapTracker } from './MapControls'

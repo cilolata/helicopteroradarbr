@@ -1,6 +1,6 @@
 // Polígono do município de São Paulo — IBGE cod. 3550308, resolução 5
 // Fonte: servicodados.ibge.gov.br/api/v3/malhas/municipios/3550308
-// Coordenadas em formato Leaflet [lat, lon]
+// Coordenadas [lat, lon]
 export const SP_POLYGON: [number, number][] = [
   [-23.96781,-46.6119],[-23.96781,-46.61801],[-23.97119,-46.6242],[-23.97419,-46.63051],
   [-23.98381,-46.6333],[-23.9923,-46.63139],[-23.9954,-46.63891],[-23.99871,-46.64372],
@@ -76,3 +76,24 @@ export const SP_POLYGON: [number, number][] = [
   [-23.93789,-46.6114],[-23.94059,-46.6079],[-23.9485,-46.6078],[-23.95369,-46.6073],
   [-23.9603,-46.60972],[-23.96781,-46.6119],
 ]
+
+// Bounding box do município — guard rápido antes do ray-casting
+const SP_BBOX = { minLat: -24.01, maxLat: -23.356, minLon: -46.826, maxLon: -46.365 }
+
+// Ray-casting: retorna true se [lat, lon] está dentro do SP_POLYGON
+export function isInsideSP(lat: number, lon: number): boolean {
+  if (
+    lat < SP_BBOX.minLat || lat > SP_BBOX.maxLat ||
+    lon < SP_BBOX.minLon || lon > SP_BBOX.maxLon
+  ) return false
+
+  let inside = false
+  const poly = SP_POLYGON
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [yi, xi] = poly[i]
+    const [yj, xj] = poly[j]
+    const intersects = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
+    if (intersects) inside = !inside
+  }
+  return inside
+}

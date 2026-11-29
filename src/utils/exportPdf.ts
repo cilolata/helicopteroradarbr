@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { ExportRow } from '../types/export'
+import { ExportRow } from '../interfaces/export'
 import { isBlockedCallsign } from './blocklist'
 
 function fmtTime(iso: string) {

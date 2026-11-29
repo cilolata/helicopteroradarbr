@@ -1,6 +1,6 @@
 import React from 'react'
 import { FaHelicopter } from 'react-icons/fa'
-import { Aircraft } from '../../types/aircraft'
+import { Aircraft } from '../../interfaces/aircraft'
 import { fmt } from '../../utils/format'
 
 interface Props {

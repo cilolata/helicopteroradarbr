@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
-import { Aircraft } from '../../types/aircraft'
+import { Aircraft } from '../../interfaces/aircraft'
 
 export function MapAutoFit({ aircrafts }: { aircrafts: Aircraft[] }) {
   const { current: map } = useMap()

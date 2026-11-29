@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DailyAircraft } from '../types/aircraft'
+import { DailyAircraft } from '../interfaces/aircraft'
 import { API_BASE } from '../config'
 import { isBlockedCallsign } from '../utils/blocklist'
 
