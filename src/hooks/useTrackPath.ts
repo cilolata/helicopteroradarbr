@@ -10,17 +10,20 @@ function appendPosition(prev: [number, number][], lat: number, lon: number): [nu
 }
 
 export function useTrackPath(aircrafts: Aircraft[], trackedIcao: string | null) {
-  const [path, setPath]  = useState<[number, number][]>([])
-  const prevTracked      = useRef<string | null>(null)
-  const cancelledRef     = useRef(false)
+  const [path, setPath]    = useState<[number, number][]>([])
+  const prevTracked        = useRef<string | null>(null)
+  const cancelledRef       = useRef(false)
+  const loadingIcaoRef     = useRef<string | null>(null)
 
-  async function loadRoute(signal: AbortSignal) {
+  async function loadRoute(icao: string, signal: AbortSignal) {
     try {
-      const r = await fetch(`${API_BASE}/aircrafts/${trackedIcao}/route`, { signal })
+      const r = await fetch(`${API_BASE}/aircrafts/${icao}/route`, { signal })
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const data: { lat: number; lon: number }[] = await r.json()
-      if (!cancelledRef.current) setPath(data.map(p => [p.lat, p.lon] as [number, number]))
+      if (!cancelledRef.current && loadingIcaoRef.current === icao)
+        setPath(data.map(p => [p.lat, p.lon] as [number, number]))
     } catch {
-      if (!cancelledRef.current) setPath([])
+      if (!cancelledRef.current && loadingIcaoRef.current === icao) setPath([])
     }
   }
 
@@ -29,15 +32,18 @@ export function useTrackPath(aircrafts: Aircraft[], trackedIcao: string | null) 
     if (!trackedIcao) {
       setPath([])
       prevTracked.current = null
+      loadingIcaoRef.current = null
       return
     }
     if (prevTracked.current === trackedIcao) return
     prevTracked.current = trackedIcao
 
+    setPath([])
     cancelledRef.current = false
+    loadingIcaoRef.current = trackedIcao
     const controller = new AbortController()
 
-    loadRoute(controller.signal)
+    loadRoute(trackedIcao, controller.signal)
     return () => { cancelledRef.current = true; controller.abort() }
   }, [trackedIcao])
 
