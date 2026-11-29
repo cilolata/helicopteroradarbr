@@ -7,7 +7,7 @@ async function fetchHelicopters({ signal }: { signal: AbortSignal }): Promise<Ai
   const res = await fetch(`${API_BASE}/aircrafts`, { signal })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data: Aircraft[] = await res.json()
-  return data.filter((ac) => ac.city === 'SP' && !isBlockedCallsign(ac.callsign))
+  return data.filter((ac) => !isBlockedCallsign(ac.callsign))
 }
 
 export function useAircraftsQuery() {

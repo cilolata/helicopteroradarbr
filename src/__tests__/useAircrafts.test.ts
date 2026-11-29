@@ -38,15 +38,16 @@ describe('useAircraftsQuery', () => {
     expect(result.current.data?.[0].callsign).toBe('PPAIS')
   })
 
-  it('filters out non-SP aircraft', async () => {
+  it('retorna todos os aviões da resposta (filtro de cidade é responsabilidade do backend)', async () => {
+    // Backend entrega SP city + SP state; frontend não filtra por city
     const mixed = [
       ...mockAircrafts,
-      { ...mockAircrafts[0], icao_hex: 'XXXXXX', city: 'RJ' },
+      { ...mockAircrafts[0], icao_hex: 'XXXXXX', city: 'SP_STATE' },
     ]
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => mixed }))
     const { result } = renderHook(() => useAircraftsQuery(), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toHaveLength(1)
+    expect(result.current.data).toHaveLength(2)
   })
 
   it('exposes error state when API fails', async () => {
