@@ -1,9 +1,9 @@
-import React from 'react'
+import React from "react";
 
 interface Props {
-  label:    string
-  badge:    React.ReactNode
-  children?: React.ReactNode
+  label: string;
+  badge: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export function PermitSection({ label, badge, children }: Props) {
@@ -17,5 +17,5 @@ export function PermitSection({ label, badge, children }: Props) {
       </div>
       {children}
     </div>
-  )
+  );
 }
