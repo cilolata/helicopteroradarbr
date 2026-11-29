@@ -3,10 +3,14 @@ import { Marker } from 'react-map-gl/maplibre'
 import { Helipad } from '../../types/helipad'
 import { nearestHelipad, fmtDist } from '../../utils/helipadUtils'
 
+type Line = [[number, number], [number, number]]
+
 interface Props {
   hp:          Helipad
   allHelipads: Helipad[]
   onHide:      () => void
+  onShowLine:  (line: Line | null) => void
+  activeLine:  Line | null
 }
 
 
@@ -18,12 +22,27 @@ function cycleLabel(diurno: number | null, vesp: number | null): string {
   return `${d}d + ${v}n`
 }
 
-export function HelipadMarker({ hp, allHelipads, onHide }: Props) {
+export function HelipadMarker({ hp, allHelipads, onHide, onShowLine, activeLine }: Props) {
   const [showInfo, setShowInfo] = useState(false)
 
   const ctlu    = hp.ctlu
   const eiv     = hp.eiv
   const nearest = nearestHelipad(hp, allHelipads)
+
+  const thisLine: [[number,number],[number,number]] | null = nearest
+    ? [[hp.lat, hp.lon], [nearest.lat, nearest.lon]]
+    : null
+
+  const lineIsActive = !!(
+    activeLine && thisLine &&
+    activeLine[0][0] === thisLine[0][0] && activeLine[0][1] === thisLine[0][1] &&
+    activeLine[1][0] === thisLine[1][0] && activeLine[1][1] === thisLine[1][1]
+  )
+
+  function toggleLine(e: React.MouseEvent) {
+    e.stopPropagation()
+    onShowLine(lineIsActive ? null : thisLine)
+  }
 
   // Marker color: green = CTLU, cyan = EIV only, gray = neither
   const markerColor =
@@ -189,14 +208,22 @@ export function HelipadMarker({ hp, allHelipads, onHide }: Props) {
                 <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold block mb-0.5">
                   Heliponto mais próximo
                 </span>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-white text-[11px] leading-snug truncate" title={nearest.name}>
+                <button
+                  onClick={toggleLine}
+                  title={lineIsActive ? 'Remover traçado' : 'Traçar linha até este heliponto'}
+                  className={`w-full flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors ${
+                    lineIsActive
+                      ? 'bg-yellow-400/15 border border-yellow-400/40'
+                      : 'bg-white/5 border border-white/8 hover:bg-white/10'
+                  }`}
+                >
+                  <span className="text-white text-[11px] leading-snug truncate text-left" title={nearest.name}>
                     {nearest.name}
                   </span>
                   <span className="text-yellow-400 text-[11px] font-semibold shrink-0">
                     {fmtDist(nearest.dist)}
                   </span>
-                </div>
+                </button>
               </div>
             )}
           </div>

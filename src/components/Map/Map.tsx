@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import MapGL, { Source, Layer, NavigationControl, useMap } from 'react-map-gl/maplibre'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -19,8 +19,9 @@ import { MapAutoFit, MapTracker } from './MapControls'
 const STADIA_KEY = import.meta.env.VITE_STADIA_KEY ?? ''
 const MAP_STYLE  = `https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=${STADIA_KEY}`
 
-const trackDark: LayerProps = { id: 'track-dark', type: 'line', paint: { 'line-color': '#000',    'line-width': 8, 'line-opacity': 0.55 } }
-const trackLine: LayerProps = { id: 'track-line', type: 'line', paint: { 'line-color': '#39ff14', 'line-width': 4, 'line-opacity': 1   } }
+const trackDark:    LayerProps = { id: 'track-dark',    type: 'line', paint: { 'line-color': '#000',    'line-width': 8, 'line-opacity': 0.55 } }
+const trackLine:    LayerProps = { id: 'track-line',    type: 'line', paint: { 'line-color': '#39ff14', 'line-width': 4, 'line-opacity': 1   } }
+const helipadLineL: LayerProps = { id: 'helipad-line', type: 'line', paint: { 'line-color': '#fbbf24', 'line-width': 2, 'line-dasharray': [6, 3] } }
 
 function CanvasClickDeselect({ onDeselect }: { onDeselect: () => void }) {
   const { current: map } = useMap()
@@ -61,10 +62,11 @@ export function Map({
   trackedIcao, trackPath,
   onSelect, onDeselect, onToggleHelipad,
 }: Props) {
-  const trackGeoJson = useMemo(
-    () => trackPath.length > 1 ? toLineGeoJson(trackPath) : null,
-    [trackPath],
-  )
+  type Line = [[number,number],[number,number]]
+  const [helipadLine, setHelipadLine] = useState<Line | null>(null)
+
+  const trackGeoJson    = useMemo(() => trackPath.length > 1 ? toLineGeoJson(trackPath) : null, [trackPath])
+  const helipadLineJson = useMemo(() => helipadLine ? toLineGeoJson(helipadLine) : null, [helipadLine])
 
   return (
     <MapGL
@@ -73,7 +75,7 @@ export function Map({
       style={{ width: '100%', height: '100%' }}
     >
       <NavigationControl position="bottom-right" />
-      <CanvasClickDeselect onDeselect={onDeselect} />
+      <CanvasClickDeselect onDeselect={() => { onDeselect(); setHelipadLine(null) }} />
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
 
@@ -85,10 +87,24 @@ export function Map({
         </Source>
       )}
 
+      {/* Helipad–helipad line */}
+      {helipadLineJson && (
+        <Source id="helipad-line" type="geojson" data={helipadLineJson}>
+          <Layer {...helipadLineL} />
+        </Source>
+      )}
+
       {/* Helipads */}
       {helipads.map((hp, i) =>
         visibleHelipadIndices.has(i)
-          ? <HelipadMarker key={i} hp={hp} allHelipads={helipads} onHide={() => onToggleHelipad(i)} />
+          ? <HelipadMarker
+              key={i}
+              hp={hp}
+              allHelipads={helipads}
+              onHide={() => onToggleHelipad(i)}
+              onShowLine={setHelipadLine}
+              activeLine={helipadLine}
+            />
           : null
       )}
 

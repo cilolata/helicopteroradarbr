@@ -12,12 +12,19 @@ export function distanceM(lat1: number, lon1: number, lat2: number, lon2: number
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-export function nearestHelipad(hp: Helipad, all: Helipad[]): { name: string; dist: number } | null {
-  let best: { name: string; dist: number } | null = null
+export interface NearestHelipad {
+  name: string
+  dist: number
+  lat:  number
+  lon:  number
+}
+
+export function nearestHelipad(hp: Helipad, all: Helipad[]): NearestHelipad | null {
+  let best: NearestHelipad | null = null
   for (const other of all) {
     if (other === hp) continue
     const d = distanceM(hp.lat, hp.lon, other.lat, other.lon)
-    if (!best || d < best.dist) best = { name: other.name, dist: d }
+    if (!best || d < best.dist) best = { name: other.name, dist: d, lat: other.lat, lon: other.lon }
   }
   return best
 }
