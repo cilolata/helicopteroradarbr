@@ -3,14 +3,12 @@ import { Marker } from 'react-map-gl/maplibre'
 import { Helipad } from '../../types/helipad'
 import { helipadsWithinRadius, fmtDist } from '../../utils/helipadUtils'
 
-type Line = [[number, number], [number, number]]
-
 interface Props {
-  hp:          Helipad
-  allHelipads: Helipad[]
-  onHide:      () => void
-  onShowLine:  (line: Line | null) => void
-  activeLine:  Line | null
+  hp:             Helipad
+  allHelipads:    Helipad[]
+  onHide:         () => void
+  onToggleLine:   (line: [[number,number],[number,number]]) => void
+  activeLineKeys: Set<string>
 }
 
 
@@ -22,32 +20,28 @@ function cycleLabel(diurno: number | null, vesp: number | null): string {
   return `${d}d + ${v}n`
 }
 
-export function HelipadMarker({ hp, allHelipads, onHide, onShowLine, activeLine }: Props) {
+export function HelipadMarker({ hp, allHelipads, onHide, onToggleLine, activeLineKeys }: Props) {
   const [showInfo, setShowInfo] = useState(false)
 
   const ctlu    = hp.ctlu
   const eiv     = hp.eiv
   const nearest = helipadsWithinRadius(hp, allHelipads, 200)
 
+  function toKey(lat1: number, lon1: number, lat2: number, lon2: number) {
+    return `${lat1},${lon1},${lat2},${lon2}`
+  }
+
   function makeToggle(n: { lat: number; lon: number }) {
     return (e: React.MouseEvent) => {
       e.stopPropagation()
       e.nativeEvent.stopPropagation()
       e.nativeEvent.stopImmediatePropagation()
-      const line: [[number,number],[number,number]] = [[hp.lat, hp.lon], [n.lat, n.lon]]
-      const isActive =
-        activeLine?.[0][0] === line[0][0] && activeLine?.[0][1] === line[0][1] &&
-        activeLine?.[1][0] === line[1][0] && activeLine?.[1][1] === line[1][1]
-      onShowLine(isActive ? null : line)
+      onToggleLine([[hp.lat, hp.lon], [n.lat, n.lon]])
     }
   }
 
   function lineActive(n: { lat: number; lon: number }) {
-    return !!(
-      activeLine &&
-      activeLine[0][0] === hp.lat && activeLine[0][1] === hp.lon &&
-      activeLine[1][0] === n.lat  && activeLine[1][1] === n.lon
-    )
+    return activeLineKeys.has(toKey(hp.lat, hp.lon, n.lat, n.lon))
   }
 
   // Marker color: green = CTLU, cyan = EIV only, gray = neither

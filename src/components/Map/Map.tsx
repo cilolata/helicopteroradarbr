@@ -62,11 +62,35 @@ export function Map({
   trackedIcao, trackPath,
   onSelect, onDeselect, onToggleHelipad,
 }: Props) {
-  type Line = [[number,number],[number,number]]
-  const [helipadLine, setHelipadLine] = useState<Line | null>(null)
+  const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(new Set())
 
-  const trackGeoJson    = useMemo(() => trackPath.length > 1 ? toLineGeoJson(trackPath) : null, [trackPath])
-  const helipadLineJson = useMemo(() => helipadLine ? toLineGeoJson(helipadLine) : null, [helipadLine])
+  function lineKey(a: [number,number], b: [number,number]) {
+    return `${a[0]},${a[1]},${b[0]},${b[1]}`
+  }
+
+  function toggleLine(line: [[number,number],[number,number]]) {
+    const k = lineKey(line[0], line[1])
+    setHelipadLineKeys(prev => {
+      const next = new Set(prev)
+      next.has(k) ? next.delete(k) : next.add(k)
+      return next
+    })
+  }
+
+  const trackGeoJson = useMemo(() => trackPath.length > 1 ? toLineGeoJson(trackPath) : null, [trackPath])
+
+  const helipadLinesJson = useMemo(() => {
+    if (helipadLineKeys.size === 0) return null
+    const features = Array.from(helipadLineKeys).map(k => {
+      const [lat1, lon1, lat2, lon2] = k.split(',').map(Number)
+      return {
+        type: 'Feature' as const,
+        geometry: { type: 'LineString' as const, coordinates: [[lon1, lat1], [lon2, lat2]] },
+        properties: {},
+      }
+    })
+    return { type: 'FeatureCollection' as const, features }
+  }, [helipadLineKeys])
 
   return (
     <MapGL
@@ -75,7 +99,7 @@ export function Map({
       style={{ width: '100%', height: '100%' }}
     >
       <NavigationControl position="bottom-right" />
-      <CanvasClickDeselect onDeselect={() => { onDeselect(); setHelipadLine(null) }} />
+      <CanvasClickDeselect onDeselect={() => { onDeselect(); setHelipadLineKeys(new Set()) }} />
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
 
@@ -87,9 +111,9 @@ export function Map({
         </Source>
       )}
 
-      {/* Helipad–helipad line */}
-      {helipadLineJson && (
-        <Source id="helipad-line" type="geojson" data={helipadLineJson}>
+      {/* Helipad–helipad lines */}
+      {helipadLinesJson && (
+        <Source id="helipad-lines" type="geojson" data={helipadLinesJson}>
           <Layer {...helipadLineL} />
         </Source>
       )}
@@ -102,8 +126,8 @@ export function Map({
               hp={hp}
               allHelipads={helipads}
               onHide={() => onToggleHelipad(i)}
-              onShowLine={setHelipadLine}
-              activeLine={helipadLine}
+              onToggleLine={toggleLine}
+              activeLineKeys={helipadLineKeys}
             />
           : null
       )}
