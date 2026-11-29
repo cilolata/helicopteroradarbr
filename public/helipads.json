@@ -3750,7 +3750,11 @@
     },
     "portaria_anac": "",
     "portaria_anac_url": "",
-    "landings": 0
+    "landings": 0,
+    "indeferimento": {
+      "link": "https://sei.prefeitura.sp.gov.br/sei/documento_consulta_externa.php?id_acesso_externo=1556780&id_documento=151096687&infra_hash=323cd045bf71a5e9d4c3edf393d6d3ef",
+      "processo": ""
+    }
   },
   {
     "name": "Heliponto Privado “São Luiz\"",

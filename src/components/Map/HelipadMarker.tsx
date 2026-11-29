@@ -176,6 +176,27 @@ export function HelipadMarker({ hp, allHelipads, onHide, onToggleLine, activeLin
               )}
             </div>
 
+            {/* Indeferimento */}
+            {hp.indeferimento?.link && (
+              <div className="border border-red-500/20 rounded-lg p-2 mb-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-red-400/80 font-semibold">Indeferimento</span>
+                  <a
+                    href={hp.indeferimento.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-blue-400 hover:text-blue-300 text-[11px] underline"
+                  >Documento ↗</a>
+                </div>
+                {hp.indeferimento.processo && (
+                  <p className="text-gray-400 text-[11px] font-mono leading-snug truncate mt-1" title={hp.indeferimento.processo}>
+                    {hp.indeferimento.processo}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* ANAC portaria */}
             {hp.portaria_anac && (
               <div className="flex items-center gap-1.5 mb-1">

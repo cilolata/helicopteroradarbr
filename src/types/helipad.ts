@@ -16,6 +16,11 @@ export interface EivInfo {
   parecer:         string
 }
 
+export interface IndeferimentoInfo {
+  link:      string
+  processo?: string
+}
+
 export interface Helipad {
   name:             string
   address:          string
@@ -27,5 +32,6 @@ export interface Helipad {
   eiv:              EivInfo
   portaria_anac?:   string
   portaria_anac_url?: string
+  indeferimento?:   IndeferimentoInfo
   landings:         number
 }
