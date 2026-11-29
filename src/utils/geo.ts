@@ -97,3 +97,12 @@ export function isInsideSP(lat: number, lon: number): boolean {
   }
   return inside
 }
+
+
+export function toLineGeoJson(path: [number, number][]) {
+  return {
+    type: 'Feature' as const,
+    geometry: { type: 'LineString' as const, coordinates: path.map(([lat, lon]) => [lon, lat]) },
+    properties: {},
+  }
+}

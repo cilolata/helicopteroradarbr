@@ -41,3 +41,15 @@ export function helipadsWithinRadius(hp: Helipad, all: Helipad[], radiusM: numbe
 export function fmtDist(m: number): string {
   return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`
 }
+
+export function helipadLineKey(lat1: number, lon1: number, lat2: number, lon2: number): string {
+  return `${lat1},${lon1},${lat2},${lon2}`
+}
+
+export function cycleLabel(diurno: number | null, vesp: number | null): string {
+  const d = diurno ?? 0
+  const v = vesp ?? 0
+  if (d === 0 && v === 0) return '0 ciclos'
+  if (v === 0) return `${d} diurno${d !== 1 ? 's' : ''}`
+  return `${d}d + ${v}n`
+}
