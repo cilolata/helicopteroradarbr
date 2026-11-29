@@ -77,6 +77,27 @@ export function Map({
     })
   }
 
+  // Remove lines whose origin or destination helipad has been hidden
+  useEffect(() => {
+    if (helipadLineKeys.size === 0) return
+    const visibleCoords = new Set(
+      helipads
+        .filter((_, i) => visibleHelipadIndices.has(i))
+        .map(hp => `${hp.lat},${hp.lon}`)
+    )
+    setHelipadLineKeys(prev => {
+      const next = new Set<string>()
+      for (const key of prev) {
+        const [lat1, lon1, lat2, lon2] = key.split(',')
+        if (visibleCoords.has(`${lat1},${lon1}`) && visibleCoords.has(`${lat2},${lon2}`)) {
+          next.add(key)
+        }
+      }
+      return next.size === prev.size ? prev : next
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleHelipadIndices])
+
   const trackGeoJson = useMemo(() => trackPath.length > 1 ? toLineGeoJson(trackPath) : null, [trackPath])
 
   const helipadLinesJson = useMemo(() => {
