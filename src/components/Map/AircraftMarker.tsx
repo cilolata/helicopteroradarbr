@@ -4,8 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import { Aircraft } from "../../interfaces/aircraft";
 import { makeHelicopterHtml } from "../../utils/markerIcon";
 import { lerp } from "../../utils/format";
-
-const POLL_MS = 5000;
+import { POLL_MS } from "../../constants/AircraftMarker";
 
 function startLerp(
   marker: maplibregl.Marker,

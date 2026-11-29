@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Aircraft } from '../interfaces/aircraft'
 import { fetchHelicopters } from '../services/aircraft.service'
 import { isBlockedCallsign } from '../utils/blocklist'
-
-const POLL_INTERVAL = 5000
-const FETCH_TIMEOUT = 8000
+import { POLL_INTERVAL, FETCH_TIMEOUT } from '../constants/useAircrafts'
 
 export function useAircrafts() {
   const [aircrafts, setAircrafts] = useState<Aircraft[]>([])

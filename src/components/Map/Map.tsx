@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import MapGL, { Source, Layer, NavigationControl } from "react-map-gl/maplibre";
-import type { LayerProps } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -19,25 +18,7 @@ import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
-
-const STADIA_KEY = import.meta.env.VITE_STADIA_KEY ?? "";
-const MAP_STYLE = `https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=${STADIA_KEY}`;
-
-const trackDark: LayerProps = {
-  id: "track-dark",
-  type: "line",
-  paint: { "line-color": "#000", "line-width": 8, "line-opacity": 0.55 },
-};
-const trackLine: LayerProps = {
-  id: "track-line",
-  type: "line",
-  paint: { "line-color": "#39ff14", "line-width": 4, "line-opacity": 1 },
-};
-const helipadLineL: LayerProps = {
-  id: "helipad-line",
-  type: "line",
-  paint: { "line-color": "#fbbf24", "line-width": 2, "line-dasharray": [6, 3] },
-};
+import { MAP_STYLE, trackDark, trackLine, helipadLineL } from "../../constants/Map";
 
 interface Props {
   aircrafts: Aircraft[];

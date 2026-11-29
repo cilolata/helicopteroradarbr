@@ -3,6 +3,7 @@ import { Helipad } from '../../interfaces/helipad'
 import { NearestHelipad, cycleLabel, helipadLineKey, fmtDist } from '../../utils/helipadUtils'
 import { ExternalLink } from '../common/ExternalLink'
 import { PermitSection } from '../helipad/PermitSection'
+import { EIV_BADGE } from '../../constants/HelipadPopup'
 
 interface Props {
   hp:             Helipad
@@ -10,12 +11,6 @@ interface Props {
   activeLineKeys: Set<string>
   onClose:        () => void
   onToggleLine:   (line: [[number, number], [number, number]]) => void
-}
-
-const EIV_BADGE: Record<string, string> = {
-  'Deferido':       'text-cyan-400 font-semibold',
-  'Indeferido':     'text-orange-400 font-semibold',
-  'Não encontrada': 'text-gray-400',
 }
 
 export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLine }: Props) {

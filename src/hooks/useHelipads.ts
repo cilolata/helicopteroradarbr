@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Helipad } from '../interfaces/helipad'
 import { Aircraft } from '../interfaces/aircraft'
-
-const RADIUS_M  = 350
-const MAX_ALT_M = 300
+import { RADIUS_M, MAX_ALT_M } from '../constants/useHelipads'
 
 function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R  = 6371000

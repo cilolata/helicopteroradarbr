@@ -6,14 +6,7 @@ import { useHelipadContext } from "../../contexts/HelipadContext";
 import { LiveTab } from "./LiveTab";
 import { HistoryTab } from "./HistoryTab";
 import { HelipadTab } from "./HelipadTab";
-
-type Tab = "live" | "today" | "helipads";
-
-const FOOTERS: Record<Tab, string> = {
-  live: "Atualizado a cada 5s · ADS-B · município de SP",
-  today: "Histórico por data · município de SP",
-  helipads: "Fonte: Prefeitura SP · CTLU/EIV",
-};
+import { Tab, FOOTERS } from "../../constants/Sidebar";
 
 export function Sidebar() {
   const [tab, setTab] = useState<Tab>("live");
@@ -104,7 +97,7 @@ export function Sidebar() {
         )}
       </ul>
 
-      <footer className="px-4 py-2 text-sm text-gray-400 border-t border-white/4 text-center shrink-0">
+      <footer className="px-4 py-2 text-sm text-gray-400 border-t border-white/[0.04] text-center shrink-0">
         {FOOTERS[tab]}
       </footer>
     </aside>
