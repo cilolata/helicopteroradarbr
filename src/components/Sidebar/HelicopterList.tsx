@@ -178,8 +178,8 @@ export function HelicopterList({
             }`}
           >
             {visibleHelipadIndices.size === helipads.length
-              ? <FaEyeSlash size={11} />
-              : <FaEye size={11} />
+              ? <FaEye size={11} />
+              : <FaEyeSlash size={11} />
             }
           </button>
         </div>
