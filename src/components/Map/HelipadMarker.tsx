@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Marker } from 'react-map-gl/maplibre'
 import { Helipad } from '../../types/helipad'
-import { nearestHelipad, fmtDist } from '../../utils/helipadUtils'
+import { helipadsWithinRadius, fmtDist } from '../../utils/helipadUtils'
 
 type Line = [[number, number], [number, number]]
 
@@ -27,21 +27,27 @@ export function HelipadMarker({ hp, allHelipads, onHide, onShowLine, activeLine 
 
   const ctlu    = hp.ctlu
   const eiv     = hp.eiv
-  const nearest = nearestHelipad(hp, allHelipads)
+  const nearest = helipadsWithinRadius(hp, allHelipads, 200)
 
-  const thisLine: [[number,number],[number,number]] | null = nearest
-    ? [[hp.lat, hp.lon], [nearest.lat, nearest.lon]]
-    : null
+  function makeToggle(n: { lat: number; lon: number }) {
+    return (e: React.MouseEvent) => {
+      e.stopPropagation()
+      e.nativeEvent.stopPropagation()
+      e.nativeEvent.stopImmediatePropagation()
+      const line: [[number,number],[number,number]] = [[hp.lat, hp.lon], [n.lat, n.lon]]
+      const isActive =
+        activeLine?.[0][0] === line[0][0] && activeLine?.[0][1] === line[0][1] &&
+        activeLine?.[1][0] === line[1][0] && activeLine?.[1][1] === line[1][1]
+      onShowLine(isActive ? null : line)
+    }
+  }
 
-  const lineIsActive = !!(
-    activeLine && thisLine &&
-    activeLine[0][0] === thisLine[0][0] && activeLine[0][1] === thisLine[0][1] &&
-    activeLine[1][0] === thisLine[1][0] && activeLine[1][1] === thisLine[1][1]
-  )
-
-  function toggleLine(e: React.MouseEvent) {
-    e.stopPropagation()
-    onShowLine(lineIsActive ? null : thisLine)
+  function lineActive(n: { lat: number; lon: number }) {
+    return !!(
+      activeLine &&
+      activeLine[0][0] === hp.lat && activeLine[0][1] === hp.lon &&
+      activeLine[1][0] === n.lat  && activeLine[1][1] === n.lon
+    )
   }
 
   // Marker color: green = CTLU, cyan = EIV only, gray = neither
@@ -202,28 +208,34 @@ export function HelipadMarker({ hp, allHelipads, onHide, onShowLine, activeLine 
               </div>
             )}
 
-            {/* Heliponto mais próximo */}
-            {nearest && (
-              <div className="mt-2 pt-2 border-t border-white/8">
-                <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold block mb-0.5">
-                  Heliponto mais próximo
+            {/* Helipontos mais próximos */}
+            {nearest.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-white/8 space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold block mb-1">
+                  Helipontos em raio de 200 m
                 </span>
-                <button
-                  onClick={toggleLine}
-                  title={lineIsActive ? 'Remover traçado' : 'Traçar linha até este heliponto'}
-                  className={`w-full flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors ${
-                    lineIsActive
-                      ? 'bg-yellow-400/15 border border-yellow-400/40'
-                      : 'bg-white/5 border border-white/8 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="text-white text-[11px] leading-snug truncate text-left" title={nearest.name}>
-                    {nearest.name}
-                  </span>
-                  <span className="text-yellow-400 text-[11px] font-semibold shrink-0">
-                    {fmtDist(nearest.dist)}
-                  </span>
-                </button>
+                {nearest.map((n, idx) => {
+                  const active = lineActive(n)
+                  return (
+                    <button
+                      key={idx}
+                      onClick={makeToggle(n)}
+                      title={active ? 'Remover traçado' : 'Traçar linha até este heliponto'}
+                      className={`w-full flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors ${
+                        active
+                          ? 'bg-yellow-400/15 border border-yellow-400/40'
+                          : 'bg-white/5 border border-white/8 hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="text-white text-[11px] leading-snug truncate text-left" title={n.name}>
+                        {n.name}
+                      </span>
+                      <span className="text-yellow-400 text-[11px] font-semibold shrink-0">
+                        {fmtDist(n.dist)}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             )}
           </div>

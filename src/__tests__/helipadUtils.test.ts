@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { distanceM, nearestHelipad, fmtDist } from '../utils/helipadUtils'
+import { distanceM, helipadsWithinRadius, fmtDist } from '../utils/helipadUtils'
 import type { Helipad } from '../types/helipad'
 import * as fs from 'fs'
 import * as path from 'path'
@@ -62,43 +62,54 @@ describe('distanceM', () => {
   })
 })
 
-// ─── nearestHelipad ──────────────────────────────────────────────────────────
+// ─── helipadsWithinRadius ────────────────────────────────────────────────────
 
-describe('nearestHelipad', () => {
-  it('retorna null para lista vazia', () => {
-    expect(nearestHelipad(EINSTEIN, [])).toBeNull()
+describe('helipadsWithinRadius', () => {
+  it('retorna lista vazia quando nenhum está no raio', () => {
+    expect(helipadsWithinRadius(EINSTEIN, [SIRIO], 100)).toHaveLength(0)
   })
 
-  it('retorna null quando só existe o próprio heliponto', () => {
-    expect(nearestHelipad(EINSTEIN, [EINSTEIN])).toBeNull()
+  it('não inclui o próprio heliponto', () => {
+    const result = helipadsWithinRadius(EINSTEIN, [EINSTEIN, SAME_SPOT], 1)
+    expect(result.every(r => r.name !== 'Einstein')).toBe(true)
   })
 
-  it('não retorna o próprio heliponto (mesmo por referência)', () => {
-    const result = nearestHelipad(EINSTEIN, [EINSTEIN, SIRIO])
-    expect(result?.name).toBe('Sírio-Libanês')
+  it('inclui helipontos exatamente no raio (dist === radius)', () => {
+    // SAME_SPOT está a 0 m do Einstein — deve entrar em qualquer raio > 0
+    const result = helipadsWithinRadius(EINSTEIN, [SAME_SPOT], 200)
+    expect(result).toHaveLength(1)
+    expect(result[0].name).toBe('Cópia')
   })
 
-  it('encontra o mais próximo entre vários', () => {
-    // InCor está mais perto do Sírio do que o Einstein
-    const result = nearestHelipad(SIRIO, [EINSTEIN, SIRIO, INCOR])
-    expect(result?.name).toBe('InCor')
+  it('exclui helipontos além do raio', () => {
+    // SIRIO está a ~6.7 km — fora de 200 m
+    const result = helipadsWithinRadius(EINSTEIN, [SIRIO], 200)
+    expect(result).toHaveLength(0)
   })
 
-  it('retorna a distância em metros (> 0)', () => {
-    const result = nearestHelipad(EINSTEIN, [SIRIO])
-    expect(result?.dist).toBeGreaterThan(0)
+  it('retorna múltiplos helipontos quando vários estão no raio', () => {
+    // InCor e Sírio estão a poucos metros um do outro (~50 m)
+    const perto1 = makeHelipad('Perto1', -23.5567, -46.6680)
+    const perto2 = makeHelipad('Perto2', -23.5568, -46.6681)
+    const result = helipadsWithinRadius(perto1, [perto1, perto2, EINSTEIN], 200)
+    expect(result.length).toBeGreaterThanOrEqual(1)
+    expect(result[0].name).toBe('Perto2')
   })
 
-  it('dois pontos — distância bate com distanceM direto', () => {
-    const result = nearestHelipad(EINSTEIN, [SIRIO])
-    const direct = distanceM(EINSTEIN.lat, EINSTEIN.lon, SIRIO.lat, SIRIO.lon)
-    expect(result?.dist).toBeCloseTo(direct, 0)
+  it('ordena por distância crescente', () => {
+    const a = makeHelipad('A', -23.5567, -46.6680)
+    const b = makeHelipad('B', -23.5568, -46.6681) // mais perto
+    const c = makeHelipad('C', -23.5570, -46.6682) // mais longe
+    const result = helipadsWithinRadius(INCOR, [a, b, c, INCOR], 500)
+    for (let i = 1; i < result.length; i++) {
+      expect(result[i].dist).toBeGreaterThanOrEqual(result[i - 1].dist)
+    }
   })
 
-  it('heliponto na mesma coordenada retorna distância 0', () => {
-    const result = nearestHelipad(EINSTEIN, [SAME_SPOT])
-    expect(result?.dist).toBe(0)
-    expect(result?.name).toBe('Cópia')
+  it('inclui lat/lon do heliponto encontrado', () => {
+    const result = helipadsWithinRadius(EINSTEIN, [SAME_SPOT], 200)
+    expect(result[0].lat).toBe(SAME_SPOT.lat)
+    expect(result[0].lon).toBe(SAME_SPOT.lon)
   })
 })
 

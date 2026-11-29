@@ -19,14 +19,23 @@ export interface NearestHelipad {
   lon:  number
 }
 
-export function nearestHelipad(hp: Helipad, all: Helipad[]): NearestHelipad | null {
-  let best: NearestHelipad | null = null
+export function nearestHelipads(hp: Helipad, all: Helipad[], n = 2): NearestHelipad[] {
+  const results: NearestHelipad[] = []
+  for (const other of all) {
+    if (other === hp) continue
+    results.push({ name: other.name, dist: distanceM(hp.lat, hp.lon, other.lat, other.lon), lat: other.lat, lon: other.lon })
+  }
+  return results.sort((a, b) => a.dist - b.dist).slice(0, n)
+}
+
+export function helipadsWithinRadius(hp: Helipad, all: Helipad[], radiusM: number): NearestHelipad[] {
+  const results: NearestHelipad[] = []
   for (const other of all) {
     if (other === hp) continue
     const d = distanceM(hp.lat, hp.lon, other.lat, other.lon)
-    if (!best || d < best.dist) best = { name: other.name, dist: d, lat: other.lat, lon: other.lon }
+    if (d <= radiusM) results.push({ name: other.name, dist: d, lat: other.lat, lon: other.lon })
   }
-  return best
+  return results.sort((a, b) => a.dist - b.dist)
 }
 
 export function fmtDist(m: number): string {
