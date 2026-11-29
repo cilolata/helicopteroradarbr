@@ -449,6 +449,17 @@ export function HelicopterList({
                         </div>
                       )}
 
+                      {/* Indeferimento */}
+                      {hp.indeferimento?.link && (
+                        <div className="rounded-lg border border-red-500/20 p-2 flex items-center justify-between">
+                          <span className="text-[11px] uppercase tracking-wider text-red-400/80 font-semibold">Indeferimento</span>
+                          <a href={hp.indeferimento.link} target="_blank" rel="noreferrer"
+                             className="text-[11px] text-blue-400 hover:text-blue-300 underline">
+                            Documento ↗
+                          </a>
+                        </div>
+                      )}
+
                       {/* OACI / CIAD */}
                       {(hp.oaci || hp.ciad) && (
                         <div className="flex gap-3 text-[11px] text-gray-400 font-mono">
