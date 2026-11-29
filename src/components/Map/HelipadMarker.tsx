@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
 import { Marker } from 'react-map-gl/maplibre'
 import { Helipad } from '../../types/helipad'
+import { nearestHelipad, fmtDist } from '../../utils/helipadUtils'
 
 interface Props {
-  hp:     Helipad
-  onHide: () => void
+  hp:          Helipad
+  allHelipads: Helipad[]
+  onHide:      () => void
 }
+
 
 function cycleLabel(diurno: number | null, vesp: number | null): string {
   const d = diurno ?? 0
@@ -15,11 +18,12 @@ function cycleLabel(diurno: number | null, vesp: number | null): string {
   return `${d}d + ${v}n`
 }
 
-export function HelipadMarker({ hp, onHide }: Props) {
+export function HelipadMarker({ hp, allHelipads, onHide }: Props) {
   const [showInfo, setShowInfo] = useState(false)
 
-  const ctlu = hp.ctlu
-  const eiv  = hp.eiv
+  const ctlu    = hp.ctlu
+  const eiv     = hp.eiv
+  const nearest = nearestHelipad(hp, allHelipads)
 
   // Marker color: green = CTLU, cyan = EIV only, gray = neither
   const markerColor =
@@ -176,6 +180,23 @@ export function HelipadMarker({ hp, onHide }: Props) {
               <div className="flex gap-3 text-[11px] text-gray-400 font-mono">
                 {hp.oaci && <span>OACI: {hp.oaci}</span>}
                 {hp.ciad && <span>CIAD: {hp.ciad}</span>}
+              </div>
+            )}
+
+            {/* Heliponto mais próximo */}
+            {nearest && (
+              <div className="mt-2 pt-2 border-t border-white/8">
+                <span className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold block mb-0.5">
+                  Heliponto mais próximo
+                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-white text-[11px] leading-snug truncate" title={nearest.name}>
+                    {nearest.name}
+                  </span>
+                  <span className="text-yellow-400 text-[11px] font-semibold shrink-0">
+                    {fmtDist(nearest.dist)}
+                  </span>
+                </div>
               </div>
             )}
           </div>

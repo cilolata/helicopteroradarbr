@@ -88,7 +88,7 @@ export function Map({
       {/* Helipads */}
       {helipads.map((hp, i) =>
         visibleHelipadIndices.has(i)
-          ? <HelipadMarker key={i} hp={hp} onHide={() => onToggleHelipad(i)} />
+          ? <HelipadMarker key={i} hp={hp} allHelipads={helipads} onHide={() => onToggleHelipad(i)} />
           : null
       )}
 
