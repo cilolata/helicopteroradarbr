@@ -105,7 +105,7 @@ export function HelicopterList({
             <FaHelicopter size={12} className="text-yellow-400" />
           </div>
           <span className="font-bold text-base tracking-wide text-white">Radar</span>
-          <span className="ml-auto text-sm text-gray-400 tabular-nums">ADS-B · 5s</span>
+          <span className="ml-auto text-sm text-gray-400 tabular-nums">FR24 · 30s</span>
         </div>
 
         {/* Tabs */}
