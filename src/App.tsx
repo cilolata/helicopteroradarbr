@@ -68,7 +68,7 @@ function AppLayout() {
         className={`
           fixed md:absolute
           left-0 right-0 bottom-0
-          md:left-auto md:top-3 md:right-3 md:bottom-36 md:w-72
+          md:left-auto md:top-3 md:right-3 md:w-72
           h-[72vh] md:h-auto
           z-30 overflow-hidden
           rounded-t-2xl md:rounded-2xl

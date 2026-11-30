@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useTrackingStore } from '../stores/trackingStore'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
+import { useRoutesUiStore } from '../stores/routesUiStore'
 
 // ─── trackingStore ────────────────────────────────────────────────────────────
 
@@ -119,5 +120,34 @@ describe('helipadUiStore', () => {
     useHelipadUiStore.getState().toggle(0)
     const after = useHelipadUiStore.getState().visibleIndices
     expect(before).not.toBe(after)
+  })
+})
+
+// ─── routesUiStore ────────────────────────────────────────────────────────────
+
+describe('routesUiStore', () => {
+  beforeEach(() => {
+    useRoutesUiStore.setState({ showRoutes: true })
+  })
+
+  it('estado inicial: showRoutes é true', () => {
+    expect(useRoutesUiStore.getState().showRoutes).toBe(true)
+  })
+
+  it('toggle() muda showRoutes de true para false', () => {
+    useRoutesUiStore.getState().toggle()
+    expect(useRoutesUiStore.getState().showRoutes).toBe(false)
+  })
+
+  it('toggle() muda showRoutes de false para true', () => {
+    useRoutesUiStore.setState({ showRoutes: false })
+    useRoutesUiStore.getState().toggle()
+    expect(useRoutesUiStore.getState().showRoutes).toBe(true)
+  })
+
+  it('dois toggles consecutivos restauram o estado original', () => {
+    useRoutesUiStore.getState().toggle()
+    useRoutesUiStore.getState().toggle()
+    expect(useRoutesUiStore.getState().showRoutes).toBe(true)
   })
 })

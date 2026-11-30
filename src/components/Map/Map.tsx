@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import MapGL, { Source, Layer, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
@@ -18,7 +18,8 @@ import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
-import { MAP_STYLE, trackDark, trackLine, helipadLineL } from "../../constants/Map";
+import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeRecom, routeLabel } from "../../constants/Map";
+import { useRoutesUiStore } from "../../stores/routesUiStore";
 
 interface Props {
   aircrafts: Aircraft[];
@@ -44,6 +45,16 @@ export function Map({
   const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(
     new Set(),
   );
+
+  const showRoutes = useRoutesUiStore((s) => s.showRoutes);
+  const routesGeoJson = useRef<object | null>(null);
+  const [routesLoaded, setRoutesLoaded] = useState(false);
+  useEffect(() => {
+    fetch("/decea_routes.json")
+      .then((r) => r.json())
+      .then((data) => { routesGeoJson.current = data; setRoutesLoaded(true); })
+      .catch(() => {});
+  }, []);
 
   function toggleLine(line: [[number, number], [number, number]]) {
     const k = helipadLineKey(line[0][0], line[0][1], line[1][0], line[1][1]);
@@ -122,6 +133,15 @@ export function Map({
         <Source id="track" type="geojson" data={trackGeoJson}>
           <Layer {...trackDark} />
           <Layer {...trackLine} />
+        </Source>
+      )}
+
+      {showRoutes && routesLoaded && routesGeoJson.current && (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        <Source id="decea-routes" type="geojson" data={routesGeoJson.current as any}>
+          <Layer {...routeRecom} />
+          <Layer {...routeObrig} />
+          <Layer {...routeLabel} />
         </Source>
       )}
 

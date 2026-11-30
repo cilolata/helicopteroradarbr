@@ -18,3 +18,33 @@ export const helipadLineL: LayerProps = {
   type: 'line',
   paint: { 'line-color': '#fbbf24', 'line-width': 2, 'line-dasharray': [6, 3] },
 }
+
+// DECEA helicopter route layers
+export const routeObrig: LayerProps = {
+  id: 'decea-obrig',
+  type: 'line',
+  filter: ['==', ['get', 'tipo'], 'Obrig'],
+  paint: { 'line-color': '#f97316', 'line-width': 2.5, 'line-opacity': 0.9 },
+}
+export const routeRecom: LayerProps = {
+  id: 'decea-recom',
+  type: 'line',
+  filter: ['==', ['get', 'tipo'], 'Recom'],
+  paint: { 'line-color': '#22d3ee', 'line-width': 1.8, 'line-opacity': 0.8, 'line-dasharray': [5, 2] },
+}
+export const routeLabel: LayerProps = {
+  id: 'decea-label',
+  type: 'symbol',
+  layout: {
+    'text-field': ['get', 'nome'],
+    'symbol-placement': 'line',
+    'text-size': 10,
+    'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+    'text-max-angle': 30,
+  },
+  paint: {
+    'text-color': '#ffffff',
+    'text-halo-color': '#000000',
+    'text-halo-width': 1.2,
+  },
+}

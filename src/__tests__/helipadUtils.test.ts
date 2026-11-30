@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { distanceM, helipadsWithinRadius, fmtDist } from '../utils/helipadUtils'
+import { distanceM, helipadsWithinRadius, fmtDist, nearestHelipads, cycleLabel } from '../utils/helipadUtils'
 import type { Helipad } from '../types/helipad'
 import * as fs from 'fs'
 import * as path from 'path'
@@ -140,6 +140,88 @@ describe('fmtDist', () => {
 
   it('km tem uma casa decimal', () => {
     expect(fmtDist(12_345)).toMatch(/^\d+\.\d km$/)
+  })
+})
+
+// ─── nearestHelipads ──────────────────────────────────────────────────────────
+
+describe('nearestHelipads', () => {
+  it('retorna os n helipontos mais próximos (n=2 por padrão)', () => {
+    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT])
+    expect(result).toHaveLength(2)
+  })
+
+  it('exclui o próprio heliponto da lista', () => {
+    const result = nearestHelipads(EINSTEIN, [EINSTEIN, SIRIO, INCOR])
+    expect(result.every(r => r.name !== 'Einstein')).toBe(true)
+  })
+
+  it('ordena por distância crescente', () => {
+    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT])
+    for (let i = 1; i < result.length; i++) {
+      expect(result[i].dist).toBeGreaterThanOrEqual(result[i - 1].dist)
+    }
+  })
+
+  it('heliponto no mesmo ponto aparece como distância 0', () => {
+    const result = nearestHelipads(EINSTEIN, [SAME_SPOT, SIRIO])
+    expect(result[0].dist).toBe(0)
+    expect(result[0].name).toBe('Cópia')
+  })
+
+  it('retorna n=1 quando solicitado', () => {
+    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT], 1)
+    expect(result).toHaveLength(1)
+  })
+
+  it('inclui lat/lon do heliponto encontrado', () => {
+    const result = nearestHelipads(EINSTEIN, [SIRIO])
+    expect(result[0].lat).toBe(SIRIO.lat)
+    expect(result[0].lon).toBe(SIRIO.lon)
+  })
+
+  it('lista de outros helipontos vazia retorna array vazio', () => {
+    expect(nearestHelipads(EINSTEIN, [])).toHaveLength(0)
+  })
+
+  it('lista só com o próprio heliponto retorna vazio', () => {
+    expect(nearestHelipads(EINSTEIN, [EINSTEIN])).toHaveLength(0)
+  })
+})
+
+// ─── cycleLabel ───────────────────────────────────────────────────────────────
+
+describe('cycleLabel', () => {
+  it('ambos null retorna "0 ciclos"', () => {
+    expect(cycleLabel(null, null)).toBe('0 ciclos')
+  })
+
+  it('ambos zero retorna "0 ciclos"', () => {
+    expect(cycleLabel(0, 0)).toBe('0 ciclos')
+  })
+
+  it('só diurno=1 retorna "1 diurno"', () => {
+    expect(cycleLabel(1, 0)).toBe('1 diurno')
+  })
+
+  it('só diurno=1 sem vespertino null retorna singular', () => {
+    expect(cycleLabel(1, null)).toBe('1 diurno')
+  })
+
+  it('diurno=5 retorna plural "5 diurnos"', () => {
+    expect(cycleLabel(5, 0)).toBe('5 diurnos')
+  })
+
+  it('diurno=5 e vespertino=2 retorna "5d + 2n"', () => {
+    expect(cycleLabel(5, 2)).toBe('5d + 2n')
+  })
+
+  it('diurno=10 e vespertino=4 retorna "10d + 4n"', () => {
+    expect(cycleLabel(10, 4)).toBe('10d + 4n')
+  })
+
+  it('diurno=0 e vespertino=3 retorna "0d + 3n"', () => {
+    expect(cycleLabel(0, 3)).toBe('0d + 3n')
   })
 })
 

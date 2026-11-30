@@ -1,0 +1,1169 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.65083333,
+            -23.5916666699999
+          ],
+          [
+            -46.63833333,
+            -23.58194444
+          ],
+          [
+            -46.62861111,
+            -23.57444444
+          ],
+          [
+            -46.61555556,
+            -23.55777778
+          ],
+          [
+            -46.6113888899999,
+            -23.5527777799999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ACLIMAÇÃO",
+        "tipo": "Obrig",
+        "trechos": 4,
+        "fixo_inicio": "Cebolinha",
+        "fixo_fim": "Alcântara Machado",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.60055556,
+            -23.60361111
+          ],
+          [
+            -46.57333333,
+            -23.66611111
+          ],
+          [
+            -46.5341666699999,
+            -23.7636111099999
+          ],
+          [
+            -46.5197222199999,
+            -23.7891666699999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ANCHIETA",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Entroncamento",
+        "fixo_fim": "Pedágio Anchieta",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -47.07388889,
+            -22.93277778
+          ],
+          [
+            -47.19638889,
+            -22.82083333
+          ],
+          [
+            -47.2388888899999,
+            -22.77083333
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ANHANGUERA NORTE",
+        "tipo": "Obrig",
+        "trechos": 2,
+        "fixo_inicio": "Santos Dumont",
+        "fixo_fim": "Pedágio Americana",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.72611111,
+            -23.51444444
+          ],
+          [
+            -46.76944444,
+            -23.48555556
+          ],
+          [
+            -46.78694444,
+            -23.45194444
+          ],
+          [
+            -46.8663888899999,
+            -23.26194444
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ANHANGUERA SUL",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Marco Zero",
+        "fixo_fim": "Trevo Anhanguera Bandeirantes",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.55833333,
+            -23.5230555599999
+          ],
+          [
+            -46.5483333299999,
+            -23.535
+          ],
+          [
+            -46.46583333,
+            -23.59444444
+          ],
+          [
+            -46.46583333,
+            -23.59444444
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ARICANDUVA",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Ponte Aricanduva",
+        "fixo_fim": "Parque do Carmo",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.30805556,
+            -23.5341666699999
+          ],
+          [
+            -46.25722222,
+            -23.44083333
+          ],
+          [
+            -46.20583333,
+            -23.32277778
+          ],
+          [
+            -46.1591666699999,
+            -23.20583333
+          ],
+          [
+            -45.92361111,
+            -23.07833333
+          ],
+          [
+            -45.8386111099999,
+            -22.95527778
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "CAMPOS",
+        "tipo": "Recom",
+        "trechos": 5,
+        "fixo_inicio": "Suzano",
+        "fixo_fim": "Lobato",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.87666667,
+            -23.5049999999999
+          ],
+          [
+            -46.82138889,
+            -23.50888889
+          ],
+          [
+            -46.75027778,
+            -23.5261111099999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "CASTELO",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Barueri",
+        "fixo_fim": "Cebolão",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.6708333299999,
+            -23.5247222199999
+          ],
+          [
+            -46.65083333,
+            -23.5916666699999
+          ],
+          [
+            -46.65277778,
+            -23.6077777799999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "CONGONHAS",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Viaduto Antártica",
+        "fixo_fim": "Clube Sírio",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.57632054,
+            -23.538972004
+          ],
+          [
+            -46.55833333,
+            -23.5230555599999
+          ],
+          [
+            -46.54194444,
+            -23.50222222
+          ],
+          [
+            -46.4691666699999,
+            -23.4802777799999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ECOLÓGICO",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Shopping Tatuapé",
+        "fixo_fim": "Dumont",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.69944444,
+            -23.6127777799999
+          ],
+          [
+            -46.66916667,
+            -23.6336111099999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ESPRAIADA",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Ponte Estaiada",
+        "fixo_fim": "Washington Luís",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.60388889,
+            -23.56722222
+          ],
+          [
+            -46.59805556,
+            -23.5866666699999
+          ],
+          [
+            -46.56055556,
+            -23.61055556
+          ],
+          [
+            -46.54138889,
+            -23.62416667
+          ],
+          [
+            -46.535,
+            -23.6374999999999
+          ],
+          [
+            -46.50055556,
+            -23.65638889
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ESTADO",
+        "tipo": "Recom",
+        "trechos": 5,
+        "fixo_inicio": "Vd São Carlos",
+        "fixo_fim": "Maxxi",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.71277778,
+            -23.61166667
+          ],
+          [
+            -46.7474999999999,
+            -23.55722222
+          ],
+          [
+            -46.75527778,
+            -23.54805556
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "ESTÁDIO",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Avenida Morumbi",
+        "fixo_fim": "Shopping Continental",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.7474999999999,
+            -23.55722222
+          ],
+          [
+            -46.73472222,
+            -23.5458333299999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "EXTERNO",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Extra Jaguaré",
+        "fixo_fim": "Ponte Jaguaré",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.55833333,
+            -23.5230555599999
+          ],
+          [
+            -46.5594444399999,
+            -23.49833333
+          ],
+          [
+            -46.56888889,
+            -23.4455555599999
+          ],
+          [
+            -46.57277778,
+            -23.42611111
+          ],
+          [
+            -46.5813307989999,
+            -23.4101353779999
+          ],
+          [
+            -46.54916667,
+            -23.3569444399999
+          ],
+          [
+            -46.5825,
+            -23.3199999999999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "FERNÃO",
+        "tipo": "Recom",
+        "trechos": 6,
+        "fixo_inicio": "Ponte Aricanduva",
+        "fixo_fim": "Mairiporã",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.50055556,
+            -23.65638889
+          ],
+          [
+            -46.414603972,
+            -23.7137283779999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "FERROVIA",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Maxxi",
+        "fixo_fim": "Ribeirão Pires",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.6744444399999,
+            -23.7030555599999
+          ],
+          [
+            -46.6077777799999,
+            -23.7222222199999
+          ],
+          [
+            -46.57333333,
+            -23.66611111
+          ],
+          [
+            -46.535,
+            -23.6374999999999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "FÁBRICA",
+        "tipo": "Obrig",
+        "trechos": 3,
+        "fixo_inicio": "Piratininga",
+        "fixo_fim": "Estação Saladino",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.7344444399999,
+            -23.80305556
+          ],
+          [
+            -46.7233333299999,
+            -23.6525
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "GUARAPIRANGA",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Parelheiros",
+        "fixo_fim": "Empresarial",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.6077777799999,
+            -23.7222222199999
+          ],
+          [
+            -46.59111111,
+            -23.76333333
+          ],
+          [
+            -46.58277778,
+            -23.82083333
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "IMIGRANTES",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Kentinha",
+        "fixo_fim": "Pedágio Imigrantes",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.8663888899999,
+            -23.26194444
+          ],
+          [
+            -46.86416667,
+            -23.235
+          ],
+          [
+            -46.87222222,
+            -23.1949999999999
+          ],
+          [
+            -46.8936111099999,
+            -23.1744444399999
+          ],
+          [
+            -46.949651444,
+            -23.089960102
+          ],
+          [
+            -46.9621833049999,
+            -23.0508050249999
+          ],
+          [
+            -46.9522222219999,
+            -23.031388889
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "JUNDIAÍ",
+        "tipo": "Obrig",
+        "trechos": 6,
+        "fixo_inicio": "Trevo Anhanguera Bandeirantes",
+        "fixo_fim": "Represa Vinhedo",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.75027778,
+            -23.5261111099999
+          ],
+          [
+            -46.72611111,
+            -23.51444444
+          ],
+          [
+            -46.6708333299999,
+            -23.5247222199999
+          ],
+          [
+            -46.6352777779999,
+            -23.535
+          ],
+          [
+            -46.617222222,
+            -23.543888889
+          ],
+          [
+            -46.6113888899999,
+            -23.5527777799999
+          ],
+          [
+            -46.60388889,
+            -23.56722222
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "MARTE",
+        "tipo": "Recom",
+        "trechos": 6,
+        "fixo_inicio": "Cebolão",
+        "fixo_fim": "Vd São Carlos",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.69944444,
+            -23.6127777799999
+          ],
+          [
+            -46.71277778,
+            -23.61166667
+          ],
+          [
+            -46.75166667,
+            -23.60861111
+          ],
+          [
+            -46.81027778,
+            -23.5922222199999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "MORUMBI",
+        "tipo": "Obrig",
+        "trechos": 3,
+        "fixo_inicio": "Ponte Estaiada",
+        "fixo_fim": "Rodoanel Raposo",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.75027778,
+            -23.5261111099999
+          ],
+          [
+            -46.75527778,
+            -23.54805556
+          ],
+          [
+            -46.75166667,
+            -23.60861111
+          ],
+          [
+            -46.7233333299999,
+            -23.6525
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "OESTE",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Cebolão",
+        "fixo_fim": "Empresarial",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.75027778,
+            -23.5261111099999
+          ],
+          [
+            -46.73472222,
+            -23.5458333299999
+          ],
+          [
+            -46.69944444,
+            -23.6127777799999
+          ],
+          [
+            -46.71194444,
+            -23.6269444399999
+          ],
+          [
+            -46.7233333299999,
+            -23.6525
+          ],
+          [
+            -46.6744444399999,
+            -23.7030555599999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PINHEIROS",
+        "tipo": "Recom",
+        "trechos": 5,
+        "fixo_inicio": "Cebolão",
+        "fixo_fim": "Piratininga",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.617222222,
+            -23.543888889
+          ],
+          [
+            -46.618611111,
+            -23.520555556
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO BRÁS",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Brás",
+        "fixo_fim": "Portuguesa",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -47.13138889,
+            -23.3063888899999
+          ],
+          [
+            -47.1428,
+            -23.3468999999999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO CABREÚVA",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Cabreúva",
+        "fixo_fim": null,
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.4691666699999,
+            -23.4802777799999
+          ],
+          [
+            -46.469222599,
+            -23.466085896
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO DUMONT",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Dumont",
+        "fixo_fim": null,
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.6352777779999,
+            -23.535
+          ],
+          [
+            -46.634731915,
+            -23.5226998279999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO LUZ",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Luz",
+        "fixo_fim": null,
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -47.07222222,
+            -23.5669444399999
+          ],
+          [
+            -47.0843,
+            -23.5414999999999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO MAILASQUI",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Mailasqui",
+        "fixo_fim": null,
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.664444444,
+            -23.526666667
+          ],
+          [
+            -46.658064404,
+            -23.518099056
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "PORTÃO MEMORIAL",
+        "tipo": "Obrig",
+        "trechos": 1,
+        "fixo_inicio": "Memorial",
+        "fixo_fim": null,
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.617222222,
+            -23.543888889
+          ],
+          [
+            -46.57632054,
+            -23.538972004
+          ],
+          [
+            -46.5483333299999,
+            -23.535
+          ],
+          [
+            -46.46555556,
+            -23.5422222199999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "RADIAL",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Brás",
+        "fixo_fim": "Itaquera",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -47.5958333299999,
+            -23.5186111099999
+          ],
+          [
+            -47.51944444,
+            -23.52583333
+          ],
+          [
+            -47.50305556,
+            -23.5358333299999
+          ],
+          [
+            -47.44166667,
+            -23.5247222199999
+          ],
+          [
+            -47.42722222,
+            -23.5149999999999
+          ],
+          [
+            -47.24805556,
+            -23.53055556
+          ],
+          [
+            -47.18861111,
+            -23.53638889
+          ],
+          [
+            -47.1361111099999,
+            -23.5427777799999
+          ],
+          [
+            -47.07222222,
+            -23.5669444399999
+          ],
+          [
+            -47.01638889,
+            -23.60555556
+          ],
+          [
+            -46.9125,
+            -23.6025
+          ],
+          [
+            -46.81027778,
+            -23.5922222199999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "RAPOSO",
+        "tipo": "Obrig",
+        "trechos": 11,
+        "fixo_inicio": "Araçoiaba",
+        "fixo_fim": "Rodoanel Raposo",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.50055556,
+            -23.65638889
+          ],
+          [
+            -46.47638889,
+            -23.6125
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "REFINARIA",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Maxxi",
+        "fixo_fim": "São Mateus",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.5341666699999,
+            -23.7636111099999
+          ],
+          [
+            -46.59111111,
+            -23.76333333
+          ],
+          [
+            -46.7344444399999,
+            -23.80305556
+          ],
+          [
+            -46.81027778,
+            -23.5922222199999
+          ],
+          [
+            -46.82138889,
+            -23.50888889
+          ],
+          [
+            -46.80722222,
+            -23.4894444399999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "RODOANEL",
+        "tipo": "Recom",
+        "trechos": 5,
+        "fixo_inicio": "Trevo Anchieta",
+        "fixo_fim": "Imperial",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.25722222,
+            -23.44083333
+          ],
+          [
+            -46.15388889,
+            -23.38416667
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "SENNA",
+        "tipo": "Recom",
+        "trechos": 1,
+        "fixo_inicio": "Gm",
+        "fixo_fim": "Pedágio Senna",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.46555556,
+            -23.5422222199999
+          ],
+          [
+            -46.3899999999999,
+            -23.53861111
+          ],
+          [
+            -46.30805556,
+            -23.5341666699999
+          ],
+          [
+            -46.25833333,
+            -23.5427777799999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "SUZANO",
+        "tipo": "Recom",
+        "trechos": 3,
+        "fixo_inicio": "Itaquera",
+        "fixo_fim": "Jundiapeba",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -46.59805556,
+            -23.5866666699999
+          ],
+          [
+            -46.60055556,
+            -23.60361111
+          ],
+          [
+            -46.62972222,
+            -23.62916667
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "TANCREDO",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Vd Grande São Paulo",
+        "fixo_fim": "Maria Maluf",
+        "carta": "XP"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -47.13138889,
+            -23.3063888899999
+          ],
+          [
+            -46.9994444399999,
+            -23.39638889
+          ],
+          [
+            -46.87666667,
+            -23.5049999999999
+          ]
+        ]
+      },
+      "properties": {
+        "nome": "TIETÊ",
+        "tipo": "Recom",
+        "trechos": 2,
+        "fixo_inicio": "Cabreúva",
+        "fixo_fim": "Barueri",
+        "carta": "XP"
+      }
+    }
+  ]
+}
