@@ -26,8 +26,8 @@ function bestCycles(hp: Helipad): number {
 }
 
 export function HelipadTab() {
-  const { data: helipads = [] }                    = useHelipadsQuery()
-  const { visibleIndices, toggle, toggleAll }       = useHelipadUiStore()
+  const { data: helipads = [] } = useHelipadsQuery()
+  const { visibleIndices, toggle, toggleAll } = useHelipadUiStore()
 
   const [search, setSearch]           = useState('')
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null)
@@ -88,14 +88,14 @@ export function HelipadTab() {
         </li>
       )}
 
-      {filtered.map((hp) => {
+      {filtered.map((hp, index) => {
         const isVisible  = visibleIndices.has(hp._origIdx)
         const isExpanded = expandedIdx === hp._origIdx
         const cycles     = bestCycles(hp)
 
         return (
           <li
-            key={`pad-${hp._origIdx}`}
+            key={`pad-${hp._origIdx}-${index}`}
             className={`transition-colors ${isVisible ? 'bg-green-900/15' : ''}`}
           >
             <div className="flex items-center gap-2 px-4 py-2.5">

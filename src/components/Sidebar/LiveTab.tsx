@@ -1,10 +1,10 @@
 import { FaHelicopter } from 'react-icons/fa'
 import { fmt } from '../../utils/format'
-import { useAircraftsQuery } from '../../queries/useAircraftsQuery'
+import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { useTrackingStore } from '../../stores/trackingStore'
 
 export function LiveTab() {
-  const { data: aircrafts = [] } = useAircraftsQuery()
+  const { data: aircrafts = [] } = useLiveAircrafts()
   const { trackedIcao, toggle }  = useTrackingStore()
 
   if (aircrafts.length === 0) {
@@ -15,13 +15,14 @@ export function LiveTab() {
     )
   }
 
+
   return (
     <>
-      {aircrafts.map((ac) => {
+      {aircrafts.map((ac, index) => {
         const isTracked = trackedIcao === ac.icao_hex
         return (
           <li
-            key={ac.icao_hex}
+            key={`${ac.icao_hex}-${index}`}
             onClick={() => toggle(ac.icao_hex)}
             className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
               isTracked ? 'bg-blue-500/10' : 'hover:bg-white/[0.03]'

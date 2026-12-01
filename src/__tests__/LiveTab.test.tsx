@@ -4,10 +4,10 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { LiveTab } from '../components/Sidebar/LiveTab'
 import { Aircraft } from '../interfaces/aircraft'
 
-vi.mock('../queries/useAircraftsQuery')
+vi.mock('../queries/useLiveAircrafts')
 vi.mock('../stores/trackingStore')
 
-import { useAircraftsQuery } from '../queries/useAircraftsQuery'
+import { useLiveAircrafts } from '../queries/useLiveAircrafts'
 import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
@@ -19,7 +19,7 @@ const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
 })
 
 beforeEach(() => {
-  vi.mocked(useAircraftsQuery).mockReturnValue({ data: [], error: null } as any)
+  vi.mocked(useLiveAircrafts).mockReturnValue({ data: [], error: undefined } as any)
   vi.mocked(useTrackingStore).mockReturnValue({ trackedIcao: null, toggle: vi.fn(), clear: vi.fn() })
 })
 
@@ -36,14 +36,14 @@ describe('LiveTab — renderização', () => {
       makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-ABC' }),
       makeAircraft({ icao_hex: 'BBB222', callsign: 'PT-XYZ' }),
     ]
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getByText('PP-ABC')).toBeInTheDocument()
     expect(screen.getByText('PT-XYZ')).toBeInTheDocument()
   })
 
   it('não renderiza conteúdo de helipontos', () => {
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [makeAircraft()], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [makeAircraft()], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.queryByText(/ciclos\/dia/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/CTLU/i)).not.toBeInTheDocument()
@@ -52,14 +52,14 @@ describe('LiveTab — renderização', () => {
 
   it('exibe icao_hex quando callsign é null', () => {
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: null })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getByText('E48832')).toBeInTheDocument()
   })
 
   it('exibe owner como subtítulo quando disponível', () => {
     const ac = makeAircraft({ owner: 'HELIBRAS LTDA' })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getByText('HELIBRAS LTDA')).toBeInTheDocument()
   })
@@ -68,12 +68,11 @@ describe('LiveTab — renderização', () => {
     const list = Array.from({ length: 8 }, (_, i) =>
       makeAircraft({ icao_hex: `HEX00${i}`, callsign: `PP-X${i}` })
     )
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
     render(<LiveTab />)
     list.forEach((ac) => {
       expect(screen.getByText(ac.callsign!)).toBeInTheDocument()
     })
-    // número de linhas li (exclui o "Aguardando") deve bater com o total
     const rows = screen.getAllByRole('listitem')
     expect(rows).toHaveLength(list.length)
   })
@@ -88,7 +87,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       trackedIcao: null, toggle: toggleFn, clear: vi.fn()
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
     fireEvent.click(screen.getByText('PP-AIS').closest('li')!)
@@ -106,7 +105,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-AAA' }),
       makeAircraft({ icao_hex: 'BBB222', callsign: 'PP-BBB' }),
     ]
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
 
     render(<LiveTab />)
     fireEvent.click(screen.getByText('PP-BBB').closest('li')!)
@@ -120,7 +119,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       trackedIcao: 'E48832', toggle: toggleFn, clear: vi.fn()
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
     fireEvent.click(screen.getByText('PP-AIS').closest('li')!)
@@ -133,7 +132,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       trackedIcao: 'E48832', toggle: vi.fn(), clear: vi.fn()
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
     expect(screen.getByText('PP-AIS').closest('li')!.className).toContain('bg-blue-500/10')
@@ -144,7 +143,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       trackedIcao: null, toggle: vi.fn(), clear: vi.fn()
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
     expect(screen.getByText('PP-AIS').closest('li')!.className).not.toContain('bg-blue-500/10')
@@ -159,7 +158,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       makeAircraft({ icao_hex: 'BBB222', callsign: 'PP-BBB' }),
       makeAircraft({ icao_hex: 'CCC333', callsign: 'PP-CCC' }),
     ]
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
 
     render(<LiveTab />)
 
@@ -173,7 +172,7 @@ describe('LiveTab — clique e estado de tracking', () => {
       makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-AAA' }),
       makeAircraft({ icao_hex: 'BBB222', callsign: 'PP-BBB' }),
     ]
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: list, error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
     render(<LiveTab />)
 
     screen.getAllByRole('listitem').forEach((row) => {
@@ -187,30 +186,29 @@ describe('LiveTab — clique e estado de tracking', () => {
 describe('LiveTab — altitude e velocidade', () => {
   it('exibe altitude em ft quando disponível', () => {
     const ac = makeAircraft({ altitude: 1200 })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getByText('1200 ft')).toBeInTheDocument()
   })
 
   it('exibe "—" quando altitude é null', () => {
     const ac = makeAircraft({ altitude: null })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(1)
   })
 
   it('exibe velocidade em kt quando disponível', () => {
     const ac = makeAircraft({ ground_speed: 95 })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
     expect(screen.getByText('95 kt')).toBeInTheDocument()
   })
 
   it('exibe "—" quando ground_speed é null', () => {
     const ac = makeAircraft({ altitude: null, ground_speed: null })
-    vi.mocked(useAircraftsQuery).mockReturnValue({ data: [ac], error: null } as any)
+    vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
-    // dois campos null → dois "—"
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2)
   })
 })

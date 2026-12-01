@@ -6,14 +6,14 @@ import type { DailyAircraft } from '../interfaces/aircraft'
 
 // ─── mocks ───────────────────────────────────────────────────────────────────
 
-vi.mock('../queries/useDateAircraftsQuery')
+vi.mock('../queries/useHistoryAircrafts')
 vi.mock('../utils/exportPdf')
 
-import { useDateAircraftsQuery } from '../queries/useDateAircraftsQuery'
+import { useHistoryAircrafts } from '../queries/useHistoryAircrafts'
 import { exportToPdf } from '../utils/exportPdf'
 
-function mockQuery(data: DailyAircraft[], isFetching = false) {
-  vi.mocked(useDateAircraftsQuery).mockReturnValue({ data, isFetching } as any)
+function mockQuery(data: DailyAircraft[], isValidating = false) {
+  vi.mocked(useHistoryAircrafts).mockReturnValue({ data, isValidating } as any)
 }
 
 function makeFlight(overrides: Partial<DailyAircraft> = {}): DailyAircraft {
@@ -105,7 +105,6 @@ describe('HistoryTab — lista de voos', () => {
     mockQuery([makeFlight({ icao_hex: 'E48832', last_callsign: 'PP-AIS' })])
     render(<HistoryTab />)
     expect(screen.getByText('PP-AIS')).toBeInTheDocument()
-    // icao_hex aparece como subtítulo quando callsign existe
     expect(screen.getByText('E48832')).toBeInTheDocument()
   })
 })
@@ -143,7 +142,6 @@ describe('HistoryTab — exportação PDF', () => {
   })
 
   it('mostra "Gerando PDF…" durante exportação e restaura texto após', async () => {
-    // fetch nunca resolve → botão fica em estado de carregamento
     vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise(() => {})))
 
     render(<HistoryTab />)
@@ -158,11 +156,11 @@ describe('HistoryTab — exportação PDF', () => {
 // ─── seleção de data ──────────────────────────────────────────────────────────
 
 describe('HistoryTab — seleção de data', () => {
-  it('chama useDateAircraftsQuery com data selecionada', () => {
+  it('chama useHistoryAircrafts com data selecionada', () => {
     render(<HistoryTab />)
     const input = document.querySelector('input[type="date"]') as HTMLInputElement
     fireEvent.change(input, { target: { value: '2025-01-01' } })
 
-    expect(vi.mocked(useDateAircraftsQuery)).toHaveBeenCalledWith('2025-01-01', 'SP')
+    expect(vi.mocked(useHistoryAircrafts)).toHaveBeenCalledWith('2025-01-01', 'SP')
   })
 })

@@ -4,7 +4,7 @@ import { Sidebar } from './components/Sidebar/Sidebar'
 import { AircraftCard } from './components/Map/AircraftPopup'
 import { ErrorBanner } from './components/common/ErrorBanner'
 import { HamburgerButton } from './components/common/HamburgerButton'
-import { useAircraftsQuery } from './queries/useAircraftsQuery'
+import { useLiveAircrafts } from './queries/useLiveAircrafts'
 import { useHelipadsQuery } from './queries/useHelipadsQuery'
 import { useTrackingStore } from './stores/trackingStore'
 import { useHelipadUiStore } from './stores/helipadUiStore'
@@ -17,7 +17,7 @@ export default function App() {
 }
 
 function AppLayout() {
-  const { data: aircrafts = [], error, refetch } = useAircraftsQuery()
+  const { data: aircrafts = [], error, mutate: refetchAircrafts } = useLiveAircrafts()
   const { data: helipads = [] }         = useHelipadsQuery()
 
   const { trackedIcao, toggle: trackToggle, clear: trackClear } = useTrackingStore()
@@ -37,7 +37,7 @@ function AppLayout() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-gray-950">
-      {error && <ErrorBanner message="Sem conexão com o servidor" onRetry={refetch} />}
+      {error && <ErrorBanner message="Sem conexão com o servidor" onRetry={refetchAircrafts} />}
 
       <Map
         aircrafts={aircrafts}

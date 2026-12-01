@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FaHelicopter } from "react-icons/fa";
-import { useDateAircraftsQuery } from "../../queries/useDateAircraftsQuery";
+import { useHistoryAircrafts } from "../../queries/useHistoryAircrafts";
 import { exportToPdf } from "../../utils/exportPdf";
 import { ExportRow } from "../../interfaces/export";
 import { API_BASE } from "../../config";
@@ -22,7 +22,7 @@ function fmtTime(iso: string) {
 export function HistoryTab() {
   const [date, setDate] = useState(todayStr);
   const [exporting, setExporting] = useState(false);
-  const { data: dateList = [], isFetching: loading } = useDateAircraftsQuery(date, "SP");
+  const { data: dateList = [], isValidating: loading } = useHistoryAircrafts(date, "SP");
 
   async function handleExportPdf() {
     setExporting(true);
@@ -82,9 +82,9 @@ export function HistoryTab() {
           Nenhum registro nesta data.
         </li>
       )}
-      {dateList.map((ac) => (
+      {dateList.map((ac, index) => (
         <li
-          key={`hist-${ac.icao_hex}`}
+          key={`hist-${ac.icao_hex}-${ac.first_seen}-${index}`}
           className="flex items-center gap-3 px-4 py-3"
         >
           <div

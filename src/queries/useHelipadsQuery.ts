@@ -1,17 +1,21 @@
-import { useQuery } from '@tanstack/react-query'
+import useSWR from 'swr'
 import { Helipad } from '../interfaces/helipad'
 
-async function fetchHelipads({ signal }: { signal: AbortSignal }): Promise<Helipad[]> {
-  const r = await fetch('/helipads.json', { signal })
-  if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  return r.json()
+async function fetchHelipads(url: string): Promise<Helipad[]> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
 }
 
 export function useHelipadsQuery() {
-  return useQuery({
-    queryKey: ['helipads'],
-    queryFn:  fetchHelipads,
-    staleTime: Infinity,
-    gcTime:    Infinity,
-  })
+  return useSWR<Helipad[], Error>(
+    '/helipads.json',
+    fetchHelipads,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      refreshInterval: 0,
+      shouldRetryOnError: false,
+    }
+  )
 }
