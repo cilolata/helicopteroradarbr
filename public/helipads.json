@@ -5939,5 +5939,356 @@
       "parecer": "007/CADES/2015"
     },
     "landings": 0
+  },
+  {
+    "name": "Heliponto Banco Industrial",
+    "address": "Avenida Presidente Juscelino Kubitschek, 1703.0",
+    "lat": -23.591927,
+    "lon": -46.685449,
+    "oaci": "SDAW",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2018%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fabril%2f07%2fpag_0038_1O4M3GO7TVM1MeA13FVUS7UGFF6.pdf&pagina=38&data=07/04/2018&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2016-0.132.703-6",
+      "parecer": "002/CADES/2018"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Hotel Transamérica",
+    "address": "Avenida das Nações Unidas, 18591.0",
+    "lat": -23.650773,
+    "lon": -46.722803,
+    "oaci": "SDUT",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 5,
+      "ciclo_vespertino": 2,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2018%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fsetembro%2f25%2fpag_0027_0aefd8af106648616a2e4958f0ec7c30.pdf&pagina=27&data=25/09/2018&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2017-0.021.740-9",
+      "parecer": "010/CADES/2018"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Vigor - SNVO",
+    "address": "Rua Joaquim Carlos, 396.0",
+    "lat": -23.533154,
+    "lon": -46.604015,
+    "oaci": "SNVO",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2019%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f07%2fpag_0018_7d648f4849ca45366909fdee7c5ae889.pdf&pagina=18&data=07/03/2019&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2018-0.004.802-9",
+      "parecer": "005/CADES/2019"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Igreja Mundial Poder de Deus - IMPD",
+    "address": "Rua Carneiro Leão, 439.0",
+    "lat": -23.55084,
+    "lon": -46.620752,
+    "oaci": "IMPD",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2019%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fjunho%2f07%2fpag_0034_049045bc3bf66abc48991d636e2db7aa.pdf&pagina=34&data=07/06/2019&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2018-0.004.935-1",
+      "parecer": "016/CADES/2019"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Ed. Conde Fco Matarazzo",
+    "address": "Avenida Paulista, 1230.0",
+    "lat": -23.563428,
+    "lon": -46.652948,
+    "oaci": "SDUV",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 7,
+      "ciclo_vespertino": 3,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2019%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fagosto%2f17%2fpag_0043_6c7df77c06382a7b2bacc1909833250c.pdf&pagina=43&data=17/08/2019&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "6027.2018/0004990-4",
+      "parecer": "020/CADES/2019"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Ortossintese Indústria e Comércio Ltda",
+    "address": "Rua Professor Affonso José Fioravanti, 63.0",
+    "lat": -23.438823,
+    "lon": -46.724418,
+    "oaci": "SJBE",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 1,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2013%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmaio%2f11%2fpag_0027_FSJJQJB9BK8DKeBTRG474VKC722.pdf&pagina=27&data=11/05/2013&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2013-0.042.431-8",
+      "parecer": "046/CADES/2013"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto EMBRASE – Empresa Brasileira de Segurança e Vigilância",
+    "address": "Avenida Santa Marina, 1560.0",
+    "lat": -23.510565,
+    "lon": -46.692942,
+    "oaci": "SIXC",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2012%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2ffevereiro%2f09%2fpag_0026_AGF9PE0FVE6T8e42J7NI4R8TOIS.pdf&pagina=26&data=09/02/2012&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2011-0.119.903-9",
+      "parecer": "003/CADES/2012"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Condomínio Edifício Os Bandeirantes",
+    "address": "Avenida Brigadeiro Faria Lima, 2179.0",
+    "lat": -23.57607,
+    "lon": -46.687214,
+    "oaci": "SDBS",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2012%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fagosto%2f15%2fpag_0037_11OMQHPNFPPVHeEJ4FG080HHG5O.pdf&pagina=37&data=15/08/2012&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2012-0.093.515-9",
+      "parecer": "027/CADES/2012"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Hospital Santa Marcelina",
+    "address": "Rua Santa Marcelina, 177.0",
+    "lat": -23.553711,
+    "lon": -46.461432,
+    "oaci": "SDYO",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2foutubro%2f01%2fpag_0025_3AFGEMMUI67MVeCBA889C91R5G1.pdf&pagina=25&data=01/10/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2011-0.101.448-9",
+      "parecer": "027/CADES/2011"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Grupo Santander Banespa – Panamérica Park",
+    "address": "Avenida Guido Caloi, 1000.0",
+    "lat": -23.653707,
+    "lon": -46.725179,
+    "oaci": "SJAN",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fnovembro%2f12%2fpag_0029_7S1CI681MH1L7e0Q03BQOECU887.pdf&pagina=29&data=12/11/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "2010-0.332.332-0",
+      "parecer": "034/CADES/2011"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Parque Cultural Paulista SDQP",
+    "address": "Avenida Paulista, 37.0",
+    "lat": -23.571519,
+    "lon": -46.645704,
+    "oaci": "SDQP",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 6,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2020%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fjulho%2f30%2fpag_0031_b970e2f1da464bb5b9033c5acac822b0.pdf&pagina=31&data=30/07/2020&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "6027.2019/0008417-5",
+      "parecer": "009/CADES/2020"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Privado “Condominio Edificio Palladio\"",
+    "address": "Rua Fidêncio Ramos, 223.0",
+    "lat": -23.595011,
+    "lon": -46.685674,
+    "oaci": "SSYG",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 0,
+      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2022%2fdiario+oficial+cidade+de+sao+paulo%2fagosto%2f12%2fpag_0032_ff75e9fad1fc2e8664afa5bc5ae445ef.pdf&pagina=32&data=12/08/2022&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
+      "processo": "6027.2021/0010786-1",
+      "parecer": "008/CADES/2022"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
+  },
+  {
+    "name": "Heliponto Privado \"ATRIUM V\"",
+    "address": "Rua Fidência Ramos, 195.0",
+    "lat": -23.595011,
+    "lon": -46.685674,
+    "oaci": "SDTI",
+    "ciad": "",
+    "ctlu": {
+      "status": "Não encontrado",
+      "referencia": null,
+      "ciclo_diurno": null,
+      "ciclo_vespertino": null,
+      "link": "",
+      "processo": ""
+    },
+    "eiv": {
+      "status": "Deferido",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://diariooficial.prefeitura.sp.gov.br/md_epubli_visualizar.php?teC_zrwxaGkMU5Xsbkib9pyF6nGUUOwglmBW0cCtn5-on7Acy5sBbKY83C1Lqm3E3NsG4PZ_MVZ52BW2x8nMtRiBKV6Lk7EQ-vuSs1w6SrLYX0GOeJmFy8bjJmujNeFT",
+      "processo": "6027.2022/0010238-1",
+      "parecer": "004/CADES/2024"
+    },
+    "portaria_anac": "",
+    "portaria_anac_url": "",
+    "landings": 0
   }
 ]
