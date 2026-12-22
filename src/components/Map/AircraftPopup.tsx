@@ -16,16 +16,16 @@ export function AircraftCard({ ac, onClose }: Props) {
   return (
     <div className="absolute
                     bottom-0 left-0 right-0
-                    md:bottom-6 md:left-6 md:right-auto md:w-72
+                    md:bottom-6 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-80
                     z-20
-                    bg-white/95 backdrop-blur-md
+                    bg-gray-100 backdrop-blur-md
                     rounded-t-2xl md:rounded-2xl
-                    border border-gray-200 shadow-xl overflow-hidden text-gray-900">
+                    border border-[#E0E0E0] shadow-xl overflow-hidden text-gray-900">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-gray-100">
-        <div className="w-9 h-9 rounded-full bg-blue-50 ring-1 ring-blue-300
-                        flex items-center justify-center shrink-0">
-          <FaHelicopter size={13} className="text-blue-500" />
+        <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+             style={{ background: '#a5affe', boxShadow: '0 0 0 1px #6479fd' }}>
+          <FaHelicopter size={13} style={{ color: '#3d53cf' }} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-bold text-base text-gray-900 truncate leading-tight">
@@ -45,14 +45,14 @@ export function AircraftCard({ ac, onClose }: Props) {
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-1.5 p-3">
         {([
-          ['Altitude',   fmt(ac.altitude,     'ft'),     'text-sky-600'],
-          ['Velocidade', fmt(ac.ground_speed,  'kt'),     'text-emerald-600'],
-          ['Heading',    fmt(ac.track,         '°'),      'text-amber-600'],
-          ['Vert. Rate', fmt(ac.vert_rate,     'ft/min'), 'text-orange-600'],
+          ['Altitude',   fmt(ac.altitude,     'ft'),     '#3d53cf'],
+          ['Velocidade', fmt(ac.ground_speed,  'kt'),     '#6479fd'],
+          ['Heading',    fmt(ac.track,         '°'),      '#92d9e5'],
+          ['Vert. Rate', fmt(ac.vert_rate,     'ft/min'), '#cc64eb'],
         ] as [string, string, string][]).map(([label, value, color]) => (
           <div key={label} className="bg-gray-50 rounded-xl px-3 py-2.5">
             <p className="text-[11px] text-gray-400 uppercase tracking-widest mb-0.5">{label}</p>
-            <p className={`text-base font-mono font-semibold ${color}`}>{value}</p>
+            <p className="text-base font-mono font-semibold" style={{ color }}>{value}</p>
           </div>
         ))}
       </div>

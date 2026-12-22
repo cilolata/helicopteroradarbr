@@ -11,8 +11,8 @@ import { useLiveAircrafts } from '../queries/useLiveAircrafts'
 import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
-  icao_hex: 'E48832', callsign: 'PPAIS', owner: 'TEST OWNER',
-  model: 'R44', operator: null, altitude: 800, ground_speed: 60, track: 90,
+  icao_hex: 'E48832', callsign: 'PPAIS',
+  altitude: 800, ground_speed: 60, track: 90,
   vert_rate: 0, lat: -23.55, lon: -46.63, on_ground: 0,
   captured_at: new Date().toISOString(), type: 'helicopter', city: 'SP',
   ...overrides,
@@ -54,14 +54,14 @@ describe('LiveTab — renderização', () => {
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: null })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
-    expect(screen.getByText('E48832')).toBeInTheDocument()
+    expect(screen.getAllByText('E48832').length).toBeGreaterThanOrEqual(1)
   })
 
-  it('exibe owner como subtítulo quando disponível', () => {
-    const ac = makeAircraft({ owner: 'HELIBRAS LTDA' })
+  it('exibe icao_hex como subtítulo', () => {
+    const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PPAIS' })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
     render(<LiveTab />)
-    expect(screen.getByText('HELIBRAS LTDA')).toBeInTheDocument()
+    expect(screen.getByText('E48832')).toBeInTheDocument()
   })
 
   it('renderiza TODAS as aeronaves sem filtragem silenciosa', () => {
@@ -127,7 +127,7 @@ describe('LiveTab — clique e estado de tracking', () => {
     expect(toggleFn).toHaveBeenCalledWith('E48832')
   })
 
-  it('aeronave rastreada tem classe de destaque azul', () => {
+  it('aeronave rastreada tem destaque de fundo', () => {
     vi.mocked(useTrackingStore).mockReturnValue({
       trackedIcao: 'E48832', toggle: vi.fn(), clear: vi.fn()
     })
@@ -135,10 +135,11 @@ describe('LiveTab — clique e estado de tracking', () => {
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
-    expect(screen.getByText('PP-AIS').closest('li')!.className).toContain('bg-blue-500/10')
+    const style = (screen.getByText('PP-AIS').closest('li') as HTMLElement).style.background
+    expect(style).toBeTruthy()
   })
 
-  it('aeronave não rastreada NÃO tem destaque azul', () => {
+  it('aeronave não rastreada NÃO tem destaque de fundo', () => {
     vi.mocked(useTrackingStore).mockReturnValue({
       trackedIcao: null, toggle: vi.fn(), clear: vi.fn()
     })
@@ -146,7 +147,8 @@ describe('LiveTab — clique e estado de tracking', () => {
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
 
     render(<LiveTab />)
-    expect(screen.getByText('PP-AIS').closest('li')!.className).not.toContain('bg-blue-500/10')
+    const style = (screen.getByText('PP-AIS').closest('li') as HTMLElement).style.background
+    expect(style).toBeFalsy()
   })
 
   it('somente a aeronave rastreada tem destaque — as demais ficam sem', () => {
@@ -162,9 +164,9 @@ describe('LiveTab — clique e estado de tracking', () => {
 
     render(<LiveTab />)
 
-    expect(screen.getByText('PP-AAA').closest('li')!.className).toContain('bg-blue-500/10')
-    expect(screen.getByText('PP-BBB').closest('li')!.className).not.toContain('bg-blue-500/10')
-    expect(screen.getByText('PP-CCC').closest('li')!.className).not.toContain('bg-blue-500/10')
+    expect((screen.getByText('PP-AAA').closest('li') as HTMLElement).style.background).toBeTruthy()
+    expect((screen.getByText('PP-BBB').closest('li') as HTMLElement).style.background).toBeFalsy()
+    expect((screen.getByText('PP-CCC').closest('li') as HTMLElement).style.background).toBeFalsy()
   })
 
   it('cada linha tem cursor-pointer (clicável)', () => {

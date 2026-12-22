@@ -50,9 +50,9 @@ export function HistoryTab() {
           key={`hist-${ac.icao_hex}-${ac.first_seen}-${index}`}
           className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
         >
-          <div className="w-8 h-8 rounded-full bg-yellow-50 ring-1 ring-yellow-300
-                          flex items-center justify-center shrink-0">
-            <FaHelicopter size={12} className="text-yellow-500" />
+          <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+               style={{ background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }}>
+            <FaHelicopter size={12} style={{ color: '#3d53cf' }} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-base text-gray-900 truncate leading-tight">

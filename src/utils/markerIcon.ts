@@ -1,5 +1,5 @@
-const UNTRACKED = '#1e40af'  // blue-800 — contraste no mapa claro
-const TRACKED   = '#b91c1c'  // red-700  — vermelho quando selecionado
+const UNTRACKED = '#B163FF'
+const TRACKED   = '#6479fd'
 
 function helicopterSvg(color: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24">
@@ -40,7 +40,7 @@ function noiseRingsHtml(): string {
     .map(delay =>
       `<div style="position:absolute;left:-38px;top:-38px;
                    width:100px;height:100px;border-radius:50%;
-                   border:2.5px solid #ea580c;pointer-events:none;
+                   border:2.5px solid #D20A2E;pointer-events:none;
                    animation:noise-wave 2.4s ease-out infinite;
                    animation-delay:${delay}s;"></div>`
     )

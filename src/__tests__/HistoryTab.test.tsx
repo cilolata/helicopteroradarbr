@@ -1,16 +1,12 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { HistoryTab } from '../components/Sidebar/HistoryTab'
 import type { DailyAircraft } from '../interfaces/aircraft'
 
-// ─── mocks ───────────────────────────────────────────────────────────────────
-
 vi.mock('../queries/useHistoryAircrafts')
-vi.mock('../utils/exportPdf')
 
 import { useHistoryAircrafts } from '../queries/useHistoryAircrafts'
-import { exportToPdf } from '../utils/exportPdf'
 
 function mockQuery(data: DailyAircraft[], isValidating = false) {
   vi.mocked(useHistoryAircrafts).mockReturnValue({ data, isValidating } as any)
@@ -28,11 +24,6 @@ function makeFlight(overrides: Partial<DailyAircraft> = {}): DailyAircraft {
 
 beforeEach(() => {
   mockQuery([])
-  vi.mocked(exportToPdf).mockImplementation(() => {})
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => [],
-  }))
 })
 
 // ─── renderização básica ──────────────────────────────────────────────────────
@@ -44,9 +35,9 @@ describe('HistoryTab — renderização', () => {
     expect(input).toBeInTheDocument()
   })
 
-  it('exibe botão de exportar PDF', () => {
+  it('não exibe botão de exportar PDF', () => {
     render(<HistoryTab />)
-    expect(screen.getByText('⬇ Exportar PDF')).toBeInTheDocument()
+    expect(screen.queryByText(/exportar pdf/i)).not.toBeInTheDocument()
   })
 
   it('exibe aviso de escopo do município de São Paulo', () => {
@@ -106,50 +97,6 @@ describe('HistoryTab — lista de voos', () => {
     render(<HistoryTab />)
     expect(screen.getByText('PP-AIS')).toBeInTheDocument()
     expect(screen.getByText('E48832')).toBeInTheDocument()
-  })
-})
-
-// ─── exportação PDF ───────────────────────────────────────────────────────────
-
-describe('HistoryTab — exportação PDF', () => {
-  it('botão de exportar está habilitado por padrão', () => {
-    render(<HistoryTab />)
-    const btn = screen.getByText('⬇ Exportar PDF').closest('button')!
-    expect(btn).not.toBeDisabled()
-  })
-
-  it('chama fetch no endpoint de exportação ao clicar no botão', async () => {
-    const mockFetchFn = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
-    vi.stubGlobal('fetch', mockFetchFn)
-
-    render(<HistoryTab />)
-    fireEvent.click(screen.getByText('⬇ Exportar PDF'))
-
-    await waitFor(() => expect(mockFetchFn).toHaveBeenCalled())
-    const url: string = mockFetchFn.mock.calls[0][0]
-    expect(url).toContain('/aircrafts/export')
-    expect(url).toContain('city=SP')
-  })
-
-  it('chama exportToPdf após fetch bem-sucedido', async () => {
-    const rows = [{ icao_hex: 'E48832', last_callsign: 'PP-AIS' }]
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => rows }))
-
-    render(<HistoryTab />)
-    fireEvent.click(screen.getByText('⬇ Exportar PDF'))
-
-    await waitFor(() => expect(exportToPdf).toHaveBeenCalled())
-  })
-
-  it('mostra "Gerando PDF…" durante exportação e restaura texto após', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise(() => {})))
-
-    render(<HistoryTab />)
-    fireEvent.click(screen.getByText('⬇ Exportar PDF'))
-
-    expect(await screen.findByText('Gerando PDF…')).toBeInTheDocument()
-    const btn = screen.getByText('Gerando PDF…').closest('button')!
-    expect(btn).toBeDisabled()
   })
 })
 

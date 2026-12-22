@@ -23,21 +23,16 @@ export function LiveTab() {
           <li
             key={`${ac.icao_hex}-${index}`}
             onClick={() => toggle(ac.icao_hex)}
-            className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
-              isTracked ? 'bg-blue-50' : 'hover:bg-gray-50'
-            }`}
+            className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
+            style={{ background: isTracked ? '#a5affe33' : undefined }}
           >
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                isTracked
-                  ? 'bg-blue-100 ring-1 ring-blue-400'
-                  : 'bg-yellow-50 ring-1 ring-yellow-300'
-              }`}
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              style={isTracked
+                ? { background: '#a5affe', boxShadow: '0 0 0 1px #6479fd' }
+                : { background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }}
             >
-              <FaHelicopter
-                size={12}
-                className={isTracked ? 'text-blue-500' : 'text-yellow-500'}
-              />
+              <FaHelicopter size={12} style={{ color: '#3d53cf' }} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-base text-gray-900 truncate leading-tight">
@@ -48,10 +43,10 @@ export function LiveTab() {
               </p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-sm font-mono text-sky-600 font-semibold leading-tight">
+              <p className="text-sm font-mono font-semibold leading-tight" style={{ color: '#3d53cf' }}>
                 {fmt(ac.altitude, 'ft')}
               </p>
-              <p className="text-sm text-gray-400 leading-tight mt-0.5">
+              <p className="text-sm font-mono leading-tight mt-0.5" style={{ color: '#9236b1' }}>
                 {fmt(ac.ground_speed, 'kt')}
               </p>
             </div>

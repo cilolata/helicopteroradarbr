@@ -6,7 +6,7 @@ import { HelipadTab } from '../Sidebar/HelipadTab'
 
 const BTN_BASE = `flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
                   backdrop-blur-sm shadow-sm border transition-all`
-const BTN_OFF  = `bg-white/90 border-gray-300 text-gray-700 hover:bg-white hover:border-gray-400`
+const BTN_OFF  = `bg-gray-100 text-gray-700 hover:bg-gray-200`
 
 export function HelipadPanel() {
   const [open, setOpen] = useState(false)
@@ -28,17 +28,13 @@ export function HelipadPanel() {
         <button
           onClick={() => setOpen((o) => !o)}
           title={open ? 'Fechar helipontos' : 'Helipontos cadastrados na cidade de SP'}
-          className={`${BTN_BASE} ${
-            open || hasVisible
-              ? 'bg-emerald-50 border-emerald-400 text-emerald-700 hover:bg-emerald-100'
-              : BTN_OFF
-          }`}
+          className={`${BTN_BASE} ${BTN_OFF}`}
+          style={(open || hasVisible) ? { background: '#b4e6ef', borderColor: '#92d9e5', color: '#3d53cf' } : { borderColor: '#E0E0E0' }}
         >
           <span>Helipontos</span>
           {loaded && (
-            <span className={`tabular-nums text-xs font-normal ${
-              open || hasVisible ? 'text-emerald-600' : 'text-gray-400'
-            }`}>
+            <span className="tabular-nums text-xs font-normal"
+                style={(open || hasVisible) ? { color: '#3d53cf' } : { color: '#9ca3af' }}>
               {hasVisible ? `${visibleCount}/${helipads.length}` : helipads.length}
             </span>
           )}
@@ -48,11 +44,8 @@ export function HelipadPanel() {
         <button
           onClick={toggleNoise}
           title={showNoise ? 'Ocultar onda de ruído' : 'Exibir onda de ruído ≥ 70 dB'}
-          className={`${BTN_BASE} ${
-            showNoise
-              ? 'bg-orange-50 border-orange-500 text-orange-700 hover:bg-orange-100'
-              : BTN_OFF
-          }`}
+          className={`${BTN_BASE} ${BTN_OFF}`}
+          style={showNoise ? { background: '#D20A2E18', borderColor: '#D20A2E', color: '#D20A2E' } : { borderColor: '#E0E0E0' }}
         >
           Ruído
         </button>
@@ -62,23 +55,23 @@ export function HelipadPanel() {
       {/* Noise legend */}
       {showNoise && (
         <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl
-                        bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm text-xs">
-          <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: '#ea580c' }} />
+                        bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
+          <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: '#D20A2E' }} />
           <span className="text-gray-600">≥ 70 dB · propagação estimada</span>
         </div>
       )}
 
       {/* Route legend — always visible since routes are always on */}
       <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
-                      bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm text-xs">
+                      bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
         <div className="flex items-center gap-2">
-          <span className="w-5 h-[2.5px] rounded-full bg-red-700 shrink-0" />
+          <span className="w-5 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
           <span className="text-gray-600">Obrigatória</span>
         </div>
         <div className="flex items-center gap-2">
           <svg width="20" height="3" className="shrink-0">
             <line x1="0" y1="1.5" x2="20" y2="1.5"
-              stroke="#1d4ed8" strokeWidth="2" strokeDasharray="5 2" />
+              stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
           </svg>
           <span className="text-gray-600">Recomendada</span>
         </div>
@@ -88,8 +81,8 @@ export function HelipadPanel() {
       {open && (
         <div
           className="w-72 max-w-[calc(100vw-5rem)] max-h-[70vh]
-                     bg-white/95 backdrop-blur-md rounded-2xl
-                     border border-gray-200 shadow-xl
+                     bg-gray-100 backdrop-blur-md rounded-2xl
+                     border border-[#E0E0E0] shadow-xl
                      flex flex-col overflow-hidden text-gray-900"
         >
           <div className="flex items-center justify-between px-4 pt-3 pb-2.5 shrink-0
@@ -117,7 +110,7 @@ export function HelipadPanel() {
 
           <div className="px-4 py-2 text-xs text-gray-400 border-t border-gray-100
                           text-center shrink-0">
-            Fonte: Prefeitura SP · CTLU/EIV
+            Fonte: GeoSampa · Prefeitura SP
           </div>
         </div>
       )}
