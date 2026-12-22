@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, { Source, Layer, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
+import type { FeatureCollection } from "geojson";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore – ?worker&url bundles the worker and returns its asset URL
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -13,13 +14,17 @@ setWorkerUrl(maplibreWorkerUrl);
 
 import { Aircraft } from "../../interfaces/aircraft";
 import { Helipad } from "../../interfaces/helipad";
-import { toLineGeoJson } from "../../utils/geo";
 import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
 import { NoiseLayer } from "./NoiseLayer";
-import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeObrigCasing, routeRecom, routeRecomCasing, routeLabel } from "../../constants/Map";
+import { TrackLayer } from "./TrackLayer";
+import {
+  MAP_STYLE, helipadLineL,
+  routeObrig, routeObrigCasing,
+  routeRecom, routeRecomCasing, routeLabel,
+} from "../../constants/Map";
 
 interface Props {
   aircrafts: Aircraft[];
@@ -42,11 +47,9 @@ export function Map({
   onDeselect,
   onToggleHelipad,
 }: Props) {
-  const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(
-    new Set(),
-  );
+  const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(new Set());
 
-  const routesGeoJson = useRef<object | null>(null);
+  const routesGeoJson = useRef<FeatureCollection | null>(null);
   const [routesLoaded, setRoutesLoaded] = useState(false);
   useEffect(() => {
     fetch("/decea_routes.json")
@@ -55,16 +58,17 @@ export function Map({
       .catch(() => {});
   }, []);
 
-  function toggleLine(line: [[number, number], [number, number]]) {
+  const toggleLine = useCallback((line: [[number, number], [number, number]]) => {
     const k = helipadLineKey(line[0][0], line[0][1], line[1][0], line[1][1]);
     setHelipadLineKeys((prev) => {
       const next = new Set(prev);
       next.has(k) ? next.delete(k) : next.add(k);
       return next;
     });
-  }
+  }, []);
 
-  // Remove lines whose helipad has been hidden
+  // Remove lines whose helipad has been hidden.
+  // Intentionally omits `helipads` from deps — it never changes after mount.
   useEffect(() => {
     if (helipadLineKeys.size === 0) return;
     const visibleCoords = new Set(
@@ -88,11 +92,6 @@ export function Map({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleHelipadIndices]);
 
-  const trackGeoJson = useMemo(
-    () => (trackPath.length > 1 ? toLineGeoJson(trackPath) : null),
-    [trackPath],
-  );
-
   const helipadLinesJson = useMemo(() => {
     if (helipadLineKeys.size === 0) return null;
     const features = Array.from(helipadLineKeys).map((k) => {
@@ -101,10 +100,7 @@ export function Map({
         type: "Feature" as const,
         geometry: {
           type: "LineString" as const,
-          coordinates: [
-            [lon1, lat1],
-            [lon2, lat2],
-          ],
+          coordinates: [[lon1, lat1], [lon2, lat2]],
         },
         properties: {},
       };
@@ -128,17 +124,10 @@ export function Map({
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
       <NoiseLayer aircrafts={aircrafts} />
-
-      {trackGeoJson && (
-        <Source id="track" type="geojson" data={trackGeoJson}>
-          <Layer {...trackDark} />
-          <Layer {...trackLine} />
-        </Source>
-      )}
+      <TrackLayer trackPath={trackPath} />
 
       {routesLoaded && routesGeoJson.current && (
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        <Source id="decea-routes" type="geojson" data={routesGeoJson.current as any}>
+        <Source id="decea-routes" type="geojson" data={routesGeoJson.current}>
           <Layer {...routeRecomCasing} />
           <Layer {...routeObrigCasing} />
           <Layer {...routeRecom} />

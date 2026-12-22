@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useMap } from "react-map-gl/maplibre";
 import * as maplibregl from "maplibre-gl";
 import { Aircraft } from "../../interfaces/aircraft";
