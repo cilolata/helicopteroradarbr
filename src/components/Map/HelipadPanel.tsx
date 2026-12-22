@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
 import { useRoutesUiStore } from '../../stores/routesUiStore'
+import { useNoiseUiStore } from '../../stores/noiseUiStore'
+import { NOISE_LEVELS } from '../../utils/noiseFootprint'
 import { HelipadTab } from '../Sidebar/HelipadTab'
 
 export function HelipadPanel() {
@@ -10,6 +12,7 @@ export function HelipadPanel() {
   const { data: helipads = [] } = useHelipadsQuery()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
   const { showRoutes, toggle: toggleRoutes } = useRoutesUiStore()
+  const { showNoise,  toggle: toggleNoise  } = useNoiseUiStore()
 
   const hasVisible = visibleCount > 0
   const loaded     = helipads.length > 0
@@ -57,20 +60,51 @@ export function HelipadPanel() {
         Rotas DECEA
       </button>
 
+      {/* Footprint de ruído toggle */}
+      <button
+        onClick={toggleNoise}
+        title={showNoise ? 'Ocultar footprint de ruído' : 'Exibir footprint de ruído dos helicópteros'}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
+                    backdrop-blur-sm shadow-lg border transition-all
+                    ${showNoise
+                      ? 'bg-red-500/20 border-red-500/50 text-red-300 hover:bg-red-500/25'
+                      : 'bg-gray-900/90 border-white/10 text-white hover:bg-gray-800/90'
+                    }`}
+      >
+        Ruído
+      </button>
+
       </div>{/* end buttons row */}
+
+      {/* Noise legend — visible only when noise is on */}
+      {showNoise && (
+        <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
+                        bg-gray-900/80 backdrop-blur-sm border border-white/10 shadow-lg text-xs">
+          {NOISE_LEVELS.map((l) => (
+            <div key={l.db} className="flex items-center gap-2">
+              <span
+                className="w-3 h-3 rounded-full shrink-0 opacity-80"
+                style={{ backgroundColor: l.color }}
+              />
+              <span className="text-gray-300">{l.label}</span>
+            </div>
+          ))}
+          <span className="text-gray-500 mt-0.5">modelo simplificado (93 dB @ 50 m)</span>
+        </div>
+      )}
 
       {/* Route legend — visible only when routes are on */}
       {showRoutes && (
         <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
                         bg-gray-900/80 backdrop-blur-sm border border-white/10 shadow-lg text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-5 h-[2.5px] rounded-full bg-orange-400 shrink-0" />
+            <span className="w-5 h-[2.5px] rounded-full bg-red-700 shrink-0" />
             <span className="text-gray-300">Obrigatória</span>
           </div>
           <div className="flex items-center gap-2">
             <svg width="20" height="3" className="shrink-0">
               <line x1="0" y1="1.5" x2="20" y2="1.5"
-                stroke="#22d3ee" strokeWidth="2" strokeDasharray="5 2" />
+                stroke="#1d4ed8" strokeWidth="2" strokeDasharray="5 2" />
             </svg>
             <span className="text-gray-300">Recomendada</span>
           </div>

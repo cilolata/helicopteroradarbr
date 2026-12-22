@@ -18,8 +18,10 @@ import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
-import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeRecom, routeLabel } from "../../constants/Map";
+import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeRecom, routeLabel, noiseFill } from "../../constants/Map";
 import { useRoutesUiStore } from "../../stores/routesUiStore";
+import { useNoiseUiStore } from "../../stores/noiseUiStore";
+import { buildNoiseGeoJson } from "../../utils/noiseFootprint";
 
 interface Props {
   aircrafts: Aircraft[];
@@ -47,6 +49,8 @@ export function Map({
   );
 
   const showRoutes = useRoutesUiStore((s) => s.showRoutes);
+  const showNoise  = useNoiseUiStore((s) => s.showNoise);
+  const noiseGeoJson = useMemo(() => buildNoiseGeoJson(aircrafts), [aircrafts]);
   const routesGeoJson = useRef<object | null>(null);
   const [routesLoaded, setRoutesLoaded] = useState(false);
   useEffect(() => {
@@ -128,6 +132,13 @@ export function Map({
       />
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
+
+      {showNoise && noiseGeoJson.features.length > 0 && (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        <Source id="noise-footprint" type="geojson" data={noiseGeoJson as any}>
+          <Layer {...noiseFill} />
+        </Source>
+      )}
 
       {trackGeoJson && (
         <Source id="track" type="geojson" data={trackGeoJson}>
