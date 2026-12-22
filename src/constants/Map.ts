@@ -10,7 +10,7 @@ export const trackDark: LayerProps = {
 export const trackLine: LayerProps = {
   id: 'track-line',
   type: 'line',
-  paint: { 'line-color': '#39ff14', 'line-width': 4, 'line-opacity': 1 },
+  paint: { 'line-color': '#62FF00', 'line-width': 4, 'line-opacity': 1 },
 }
 export const helipadLineL: LayerProps = {
   id: 'helipad-line',

@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
-import { useNoiseUiStore } from '../../stores/noiseUiStore'
 import { HelipadTab } from '../Sidebar/HelipadTab'
 
 const BTN_BASE = `flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
@@ -13,7 +12,6 @@ export function HelipadPanel() {
 
   const { data: helipads = [] } = useHelipadsQuery()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
-  const { showNoise, toggle: toggleNoise } = useNoiseUiStore()
 
   const hasVisible = visibleCount > 0
   const loaded     = helipads.length > 0
@@ -40,28 +38,9 @@ export function HelipadPanel() {
           )}
         </button>
 
-        {/* Footprint de ruído toggle */}
-        <button
-          onClick={toggleNoise}
-          title={showNoise ? 'Ocultar onda de ruído' : 'Exibir onda de ruído ≥ 70 dB'}
-          className={`${BTN_BASE} ${BTN_OFF}`}
-          style={showNoise ? { background: '#D20A2E18', borderColor: '#D20A2E', color: '#D20A2E' } : { borderColor: '#E0E0E0' }}
-        >
-          Ruído
-        </button>
-
       </div>
 
-      {/* Noise legend */}
-      {showNoise && (
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl
-                        bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
-          <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: '#D20A2E' }} />
-          <span className="text-gray-600">≥ 70 dB · propagação estimada</span>
-        </div>
-      )}
-
-      {/* Route legend — always visible since routes are always on */}
+      {/* Route legend */}
       <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
                       bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
         <div className="flex items-center gap-2">

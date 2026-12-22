@@ -1,8 +1,8 @@
-const UNTRACKED = '#B163FF'
+const UNTRACKED = '#9D00FF'
 const TRACKED   = '#6479fd'
 
 function helicopterSvg(color: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="26" height="26">
     <path d="M24,11 C29,11 32,15.5 32,21 C32,27.5 28.5,32.5 25.5,35 L24.5,44 L23.5,44 L22.5,35 C19.5,32.5 16,27.5 16,21 C16,15.5 19,11 24,11 Z"
           fill="${color}"/>
     <path d="M23,42 L18,46.5 L30,46.5 L25,42 Z" fill="${color}" opacity="0.6"/>
@@ -43,7 +43,7 @@ export function makeHelicopterHtml(tracked: boolean, track: number = 0): string 
   return `
     <style>@keyframes spin-ring { to { transform: rotate(360deg); } }</style>
     <div class="ac-body" style="
-      position:relative; width:24px; height:24px;
+      position:relative; width:26px; height:26px;
       display:flex; align-items:center; justify-content:center;
       transform:rotate(${track}deg); transform-origin:center;
     ">

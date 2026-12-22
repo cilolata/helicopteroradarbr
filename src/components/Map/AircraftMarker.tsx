@@ -42,7 +42,7 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     const nativeMap = (mapRef as any).getMap() as maplibregl.Map;
 
     const wrapper = document.createElement("div");
-    wrapper.style.cssText = "position:relative;width:24px;height:24px;cursor:pointer;overflow:visible;";
+    wrapper.style.cssText = "position:relative;width:26px;height:26px;cursor:pointer;overflow:visible;";
     wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0);
     wrapper.addEventListener("click", (e) => {
       e.stopPropagation();
