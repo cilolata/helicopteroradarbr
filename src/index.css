@@ -35,19 +35,3 @@ body {
   background-color: rgba(0,0,0,0.35);
 }
 
-@keyframes noise-wave {
-  0%   { transform: scale(0.2); opacity: 0.85; }
-  100% { transform: scale(2.4); opacity: 0;    }
-}
-
-.noise-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 2.5px solid #D20A2E;
-  width: 100px;
-  height: 100px;
-  margin-left: -50px;
-  margin-top: -50px;
-  pointer-events: none;
-  animation: noise-wave 2.4s ease-out infinite;
-}

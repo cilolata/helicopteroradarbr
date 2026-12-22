@@ -18,6 +18,7 @@ import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
+import { NoiseLayer } from "./NoiseLayer";
 import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeObrigCasing, routeRecom, routeRecomCasing, routeLabel } from "../../constants/Map";
 
 interface Props {
@@ -126,6 +127,7 @@ export function Map({
       />
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
+      <NoiseLayer aircrafts={aircrafts} />
 
       {trackGeoJson && (
         <Source id="track" type="geojson" data={trackGeoJson}>

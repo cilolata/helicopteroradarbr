@@ -33,21 +33,7 @@ function helicopterSvg(color: string): string {
   </svg>`
 }
 
-// Noise rings centered at icon center (12,12) inside a 24×24 wrapper.
-// left: 12-50 = -38px, top: 12-50 = -38px
-function noiseRingsHtml(): string {
-  return [0, 0.8, 1.6]
-    .map(delay =>
-      `<div style="position:absolute;left:-38px;top:-38px;
-                   width:100px;height:100px;border-radius:50%;
-                   border:2.5px solid #D20A2E;pointer-events:none;
-                   animation:noise-wave 2.4s ease-out infinite;
-                   animation-delay:${delay}s;"></div>`
-    )
-    .join('')
-}
-
-export function makeHelicopterHtml(tracked: boolean, track: number = 0, showNoise = false): string {
+export function makeHelicopterHtml(tracked: boolean, track: number = 0): string {
   const color = tracked ? TRACKED : UNTRACKED
 
   const spinRing = tracked
@@ -56,7 +42,6 @@ export function makeHelicopterHtml(tracked: boolean, track: number = 0, showNois
 
   return `
     <style>@keyframes spin-ring { to { transform: rotate(360deg); } }</style>
-    ${showNoise ? noiseRingsHtml() : ''}
     <div class="ac-body" style="
       position:relative; width:24px; height:24px;
       display:flex; align-items:center; justify-content:center;
