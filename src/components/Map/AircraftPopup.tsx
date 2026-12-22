@@ -32,7 +32,7 @@ export function AircraftCard({ ac, onClose }: Props) {
             {ac.callsign ?? ac.icao_hex}
           </p>
           <p className="text-sm text-gray-400 truncate">
-            {ac.model ?? ac.icao_hex} · {time}
+            {ac.icao_hex} · {time}
           </p>
         </div>
         <button
@@ -56,14 +56,6 @@ export function AircraftCard({ ac, onClose }: Props) {
           </div>
         ))}
       </div>
-
-      {/* Owner / Operator */}
-      {(ac.owner || ac.operator) && (
-        <div className="px-4 pb-3 md:pb-3 space-y-0.5">
-          {ac.owner    && <p className="text-sm text-gray-500"><span className="text-gray-400">Proprietário: </span>{ac.owner}</p>}
-          {ac.operator && <p className="text-sm text-gray-500"><span className="text-gray-400">Operador: </span>{ac.operator}</p>}
-        </div>
-      )}
 
       <div className="md:hidden h-5" />
     </div>

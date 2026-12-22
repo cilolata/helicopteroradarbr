@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { FaHelicopter } from "react-icons/fa";
 import { useHistoryAircrafts } from "../../queries/useHistoryAircrafts";
-import { exportToPdf } from "../../utils/exportPdf";
-import { ExportRow } from "../../interfaces/export";
-import { API_BASE } from "../../config";
 
 function todayStr() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -17,18 +14,7 @@ function fmtTime(iso: string) {
 
 export function HistoryTab() {
   const [date, setDate] = useState(todayStr);
-  const [exporting, setExporting] = useState(false);
   const { data: dateList = [], isValidating: loading } = useHistoryAircrafts(date, "SP");
-
-  async function handleExportPdf() {
-    setExporting(true);
-    try {
-      const res = await fetch(`${API_BASE}/aircrafts/export?date=${date}&city=SP`);
-      const rows = (await res.json()) as ExportRow[];
-      exportToPdf(rows, date, "SP");
-    } catch { /* silently ignore */ }
-    finally { setExporting(false); }
-  }
 
   return (
     <>
@@ -39,30 +25,18 @@ export function HistoryTab() {
       </div>
 
       {/* Date controls */}
-      <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex flex-col gap-2 shrink-0">
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={date}
-            max={todayStr()}
-            onChange={(e) => setDate(e.target.value)}
-            className="flex-1 bg-white text-gray-900 text-sm rounded-lg px-2 py-1.5
-                       border border-gray-300 focus:outline-none focus:border-yellow-400 cursor-pointer"
-          />
-          <span className="text-sm text-gray-400 shrink-0 tabular-nums">
-            {loading ? "…" : `${dateList.length} voos`}
-          </span>
-        </div>
-        <button
-          onClick={handleExportPdf}
-          disabled={exporting}
-          title="Exportar lista de voos do dia selecionado em PDF"
-          className="w-full text-center text-sm bg-yellow-50 hover:bg-yellow-100
-                     text-yellow-700 border border-yellow-300 rounded-lg px-2 py-1.5
-                     transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {exporting ? "Gerando PDF…" : "⬇ Exportar PDF"}
-        </button>
+      <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center gap-2 shrink-0">
+        <input
+          type="date"
+          value={date}
+          max={todayStr()}
+          onChange={(e) => setDate(e.target.value)}
+          className="flex-1 bg-white text-gray-900 text-sm rounded-lg px-2 py-1.5
+                     border border-gray-300 focus:outline-none focus:border-yellow-400 cursor-pointer"
+        />
+        <span className="text-sm text-gray-400 shrink-0 tabular-nums">
+          {loading ? "…" : `${dateList.length} voos`}
+        </span>
       </div>
 
       {/* List */}

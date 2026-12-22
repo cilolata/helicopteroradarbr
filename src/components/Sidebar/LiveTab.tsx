@@ -44,7 +44,7 @@ export function LiveTab() {
                 {ac.callsign ?? ac.icao_hex}
               </p>
               <p className="text-sm text-gray-400 truncate leading-tight mt-0.5">
-                {ac.owner ?? ac.icao_hex}
+                {ac.icao_hex}
               </p>
             </div>
             <div className="text-right shrink-0">
