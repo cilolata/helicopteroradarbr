@@ -47,13 +47,29 @@ export function MapTracker({
   trackedIcao: string | null;
 }) {
   const { current: map } = useMap();
+  const prevIcao = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!trackedIcao || !map) return;
+    if (!map) return;
+
+    if (!trackedIcao) {
+      prevIcao.current = null;
+      return;
+    }
+
     const ac = aircrafts.find((a) => a.icao_hex === trackedIcao);
+    if (!ac) return;
+
+    const justSelected = prevIcao.current !== trackedIcao;
+    prevIcao.current = trackedIcao;
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (ac)
-      (map as any).panTo([ac.lon, ac.lat], { animate: true, duration: 0.8 });
+    const m = map as any;
+    if (justSelected) {
+      m.flyTo({ center: [ac.lon, ac.lat], zoom: 14, duration: 1400, essential: true });
+    } else {
+      m.easeTo({ center: [ac.lon, ac.lat], duration: 800 });
+    }
   }, [aircrafts, trackedIcao, map]);
 
   return null;

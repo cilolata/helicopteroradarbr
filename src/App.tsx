@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Map } from './components/Map/Map'
 import { Sidebar } from './components/Sidebar/Sidebar'
-import { AircraftCard } from './components/Map/AircraftPopup'
 import { ErrorBanner } from './components/common/ErrorBanner'
 import { HamburgerButton } from './components/common/HamburgerButton'
 import { useLiveAircrafts } from './queries/useLiveAircrafts'
@@ -80,11 +79,6 @@ function AppLayout() {
         <Sidebar />
       </div>
 
-      {trackedAircraft && (
-        <div className={sidebarOpen ? 'hidden md:block' : undefined}>
-          <AircraftCard ac={trackedAircraft} onClose={trackClear} />
-        </div>
-      )}
     </div>
   )
 }
