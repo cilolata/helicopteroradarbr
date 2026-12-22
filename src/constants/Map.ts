@@ -18,27 +18,30 @@ export const helipadLineL: LayerProps = {
   paint: { 'line-color': '#fbbf24', 'line-width': 2, 'line-dasharray': [6, 3] },
 }
 
-export const noiseFill: LayerProps = {
-  id: 'noise-fill',
-  type: 'fill',
-  paint: {
-    'fill-color': ['get', 'color'],
-    'fill-opacity': 0.18,
-  },
+// DECEA helicopter route layers — casing (white halo) renders first, color line on top
+export const routeObrigCasing: LayerProps = {
+  id: 'decea-obrig-casing',
+  type: 'line',
+  filter: ['==', ['get', 'tipo'], 'Obrig'],
+  paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.85 },
 }
-
-// DECEA helicopter route layers
+export const routeRecomCasing: LayerProps = {
+  id: 'decea-recom-casing',
+  type: 'line',
+  filter: ['==', ['get', 'tipo'], 'Recom'],
+  paint: { 'line-color': '#ffffff', 'line-width': 5, 'line-opacity': 0.8, 'line-dasharray': [5, 2] },
+}
 export const routeObrig: LayerProps = {
   id: 'decea-obrig',
   type: 'line',
   filter: ['==', ['get', 'tipo'], 'Obrig'],
-  paint: { 'line-color': '#b91c1c', 'line-width': 2.5, 'line-opacity': 0.95 },
+  paint: { 'line-color': '#b91c1c', 'line-width': 3, 'line-opacity': 1 },
 }
 export const routeRecom: LayerProps = {
   id: 'decea-recom',
   type: 'line',
   filter: ['==', ['get', 'tipo'], 'Recom'],
-  paint: { 'line-color': '#1d4ed8', 'line-width': 1.8, 'line-opacity': 0.9, 'line-dasharray': [5, 2] },
+  paint: { 'line-color': '#1d4ed8', 'line-width': 2.2, 'line-opacity': 1, 'line-dasharray': [5, 2] },
 }
 export const routeLabel: LayerProps = {
   id: 'decea-label',

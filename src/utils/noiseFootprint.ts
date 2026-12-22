@@ -5,9 +5,7 @@ const L0_DB = 93
 const D0_M  = 50
 
 export const NOISE_LEVELS = [
-  { db: 70, color: '#ef4444', label: '≥ 70 dB' },
-  { db: 60, color: '#f97316', label: '≥ 60 dB' },
-  { db: 50, color: '#facc15', label: '≥ 50 dB' },
+  { db: 70, color: '#ea580c', label: '≥ 70 dB' },
 ] as const
 
 // Slant range (metres) at which level drops to threshold

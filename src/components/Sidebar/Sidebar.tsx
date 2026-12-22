@@ -14,8 +14,7 @@ export function Sidebar() {
     {
       id: "live",
       label: `Ao Vivo${aircrafts.length > 0 ? ` · ${aircrafts.length}` : ""}`,
-      title:
-        "Helicópteros voando agora no município de SP (atualiza a cada 5s)",
+      title: "Helicópteros voando agora no município de SP (atualiza a cada 5s)",
     },
     {
       id: "today",
@@ -27,38 +26,33 @@ export function Sidebar() {
   return (
     <aside
       className="h-full md:h-auto md:max-h-[calc(100vh-5rem)]
-                 bg-gray-950/90 backdrop-blur-md rounded-2xl
-                 border border-white/[0.07] shadow-2xl flex flex-col overflow-hidden text-white"
+                 bg-white/95 backdrop-blur-md rounded-2xl
+                 border border-gray-200 shadow-xl flex flex-col overflow-hidden text-gray-900"
     >
       {/* Drag handle — mobile only */}
       <div className="md:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-        <div className="w-9 h-1 rounded-full bg-white/20" />
+        <div className="w-9 h-1 rounded-full bg-gray-300" />
       </div>
 
       {/* Header — always visible */}
       <header className="px-4 pt-2 md:pt-4 pb-0 shrink-0">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-lg bg-yellow-400/20 flex items-center justify-center shrink-0">
-            <FaHelicopter size={12} className="text-yellow-400" />
+          <div className="w-7 h-7 rounded-lg bg-yellow-100 flex items-center justify-center shrink-0">
+            <FaHelicopter size={12} className="text-yellow-500" />
           </div>
-          <span className="font-bold text-base tracking-wide text-white">
+          <span className="font-bold text-base tracking-wide text-gray-900">
             Radar SP
           </span>
           <button
             onClick={() => setCollapsed((c) => !c)}
             title={collapsed ? "Expandir painel" : "Minimizar painel"}
             className="ml-auto hidden md:flex w-7 h-7 items-center justify-center rounded-lg
-                       text-gray-400 hover:text-white hover:bg-white/10 transition-all"
+                       text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-all"
           >
-            {collapsed ? (
-              <FaChevronDown size={11} />
-            ) : (
-              <FaChevronUp size={11} />
-            )}
+            {collapsed ? <FaChevronDown size={11} /> : <FaChevronUp size={11} />}
           </button>
         </div>
 
-        {/* Tabs — collapse with content */}
         <div
           className={`overflow-hidden transition-[max-height] duration-300 ease-in-out
                       ${collapsed ? "max-h-0" : "max-h-[48px]"}`}
@@ -71,8 +65,8 @@ export function Sidebar() {
                 title={t.title}
                 className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-all ${
                   tab === t.id
-                    ? "bg-white/10 text-white"
-                    : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                    ? "bg-gray-900 text-white"
+                    : "text-gray-500 hover:text-gray-800 hover:bg-gray-100"
                 }`}
               >
                 {t.label}
@@ -82,21 +76,18 @@ export function Sidebar() {
         </div>
       </header>
 
-      {/* Content + footer — collapses bottom to top */}
       <div
         className={`overflow-hidden transition-[max-height] duration-300 ease-in-out flex flex-col flex-1
                     ${collapsed ? "max-h-0" : "max-h-[2000px]"}`}
       >
-        <ul className="overflow-y-auto flex-1 divide-y divide-white/[0.04] md:max-h-[calc(100vh-14rem)]">
+        <ul className="overflow-y-auto flex-1 divide-y divide-gray-100 md:max-h-[calc(100vh-14rem)]">
           {tab === "live" && <LiveTab />}
           {tab === "today" && <HistoryTab />}
         </ul>
 
-        <footer className="px-4 pt-2 pb-2.5 border-t border-white/[0.04] text-center shrink-0 space-y-0.5">
-          <p className="text-xs text-gray-400">{FOOTERS[tab]}</p>
-          <p className="text-[10px] text-gray-600">
-            Fonte: ANAC · Prefeitura SP
-          </p>
+        <footer className="px-4 pt-2 pb-2.5 border-t border-gray-100 text-center shrink-0 space-y-0.5">
+          <p className="text-xs text-gray-500">{FOOTERS[tab]}</p>
+          <p className="text-[10px] text-gray-400">Fonte: ANAC · Prefeitura SP</p>
         </footer>
       </div>
     </aside>

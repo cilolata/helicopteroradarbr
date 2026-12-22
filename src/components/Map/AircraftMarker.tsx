@@ -5,6 +5,7 @@ import { Aircraft } from "../../interfaces/aircraft";
 import { makeHelicopterHtml } from "../../utils/markerIcon";
 import { lerp } from "../../utils/format";
 import { POLL_MS } from "../../constants/AircraftMarker";
+import { useNoiseUiStore } from "../../stores/noiseUiStore";
 
 function startLerp(
   marker: maplibregl.Marker,
@@ -30,10 +31,13 @@ interface Props {
 export function AircraftMarker({ ac, tracked, onSelect }: Props) {
   const { current: mapRef } = useMap();
   const markerRef = useRef<maplibregl.Marker | null>(null);
-  const prevPos = useRef<[number, number]>([ac.lat, ac.lon]);
-  const frameRef = useRef<number>();
+  const prevPos   = useRef<[number, number]>([ac.lat, ac.lon]);
+  const frameRef  = useRef<number>();
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+
+  const showNoise = useNoiseUiStore((s) => s.showNoise);
+  const hasAlt    = !!ac.altitude && ac.altitude > 0;
 
   // Create marker on mount
   useEffect(() => {
@@ -42,8 +46,10 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     const nativeMap = (mapRef as any).getMap() as maplibregl.Map;
 
     const wrapper = document.createElement("div");
-    wrapper.style.cssText = "width:24px;height:24px;cursor:pointer;";
-    wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0);
+    // position:relative + overflow:visible so noise rings can bleed outside the 24×24 area
+    wrapper.style.cssText = "position:relative;width:24px;height:24px;cursor:pointer;overflow:visible;";
+    const initNoise = useNoiseUiStore.getState().showNoise && hasAlt;
+    wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0, initNoise);
     wrapper.addEventListener("click", (e) => {
       e.stopPropagation();
       onSelectRef.current();
@@ -54,7 +60,6 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
       .addTo(nativeMap);
 
     marker.getElement().style.zIndex = "10";
-
     markerRef.current = marker;
     prevPos.current = [ac.lat, ac.lon];
 
@@ -80,12 +85,12 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     };
   }, [ac.lat, ac.lon]);
 
-  // Update icon when tracked state or heading changes
+  // Update icon when tracked state, heading, or noise toggle changes
   useEffect(() => {
     const el = markerRef.current?.getElement();
     if (!el) return;
-    el.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0);
-  }, [tracked, ac.track]);
+    el.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0, showNoise && hasAlt);
+  }, [tracked, ac.track, showNoise, hasAlt]);
 
   return null;
 }

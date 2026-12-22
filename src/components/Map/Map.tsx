@@ -18,10 +18,7 @@ import { helipadLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
 import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
-import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeRecom, routeLabel, noiseFill } from "../../constants/Map";
-import { useRoutesUiStore } from "../../stores/routesUiStore";
-import { useNoiseUiStore } from "../../stores/noiseUiStore";
-import { buildNoiseGeoJson } from "../../utils/noiseFootprint";
+import { MAP_STYLE, trackDark, trackLine, helipadLineL, routeObrig, routeObrigCasing, routeRecom, routeRecomCasing, routeLabel } from "../../constants/Map";
 
 interface Props {
   aircrafts: Aircraft[];
@@ -48,9 +45,6 @@ export function Map({
     new Set(),
   );
 
-  const showRoutes = useRoutesUiStore((s) => s.showRoutes);
-  const showNoise  = useNoiseUiStore((s) => s.showNoise);
-  const noiseGeoJson = useMemo(() => buildNoiseGeoJson(aircrafts), [aircrafts]);
   const routesGeoJson = useRef<object | null>(null);
   const [routesLoaded, setRoutesLoaded] = useState(false);
   useEffect(() => {
@@ -133,13 +127,6 @@ export function Map({
       <MapAutoFit aircrafts={aircrafts} />
       <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
 
-      {showNoise && noiseGeoJson.features.length > 0 && (
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        <Source id="noise-footprint" type="geojson" data={noiseGeoJson as any}>
-          <Layer {...noiseFill} />
-        </Source>
-      )}
-
       {trackGeoJson && (
         <Source id="track" type="geojson" data={trackGeoJson}>
           <Layer {...trackDark} />
@@ -147,9 +134,11 @@ export function Map({
         </Source>
       )}
 
-      {showRoutes && routesLoaded && routesGeoJson.current && (
+      {routesLoaded && routesGeoJson.current && (
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         <Source id="decea-routes" type="geojson" data={routesGeoJson.current as any}>
+          <Layer {...routeRecomCasing} />
+          <Layer {...routeObrigCasing} />
           <Layer {...routeRecom} />
           <Layer {...routeObrig} />
           <Layer {...routeLabel} />
