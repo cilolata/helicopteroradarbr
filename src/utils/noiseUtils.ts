@@ -8,8 +8,10 @@ export const SP_LAT_COS = Math.cos(-23.55 * Math.PI / 180)
 // a conservative estimate consistent with published certification data (ICAO Annex 16
 // Chapter 11) and NPS 2007 field measurements.
 //
-// α = 1.9 dB/km: atmospheric absorption at 1 kHz for SP conditions (25 °C, ~75% RH),
-// per ISO 9613-1 Table 1.
+// α = 1.9 dB/km: atmospheric absorption (conservative low-end estimate).
+// At the dominant helicopter frequency range (500–2000 Hz), ISO 9613-1 / EASA NOISE-SC03
+// give α = 3–10 dB/km. Using a low value intentionally over-estimates noise radius —
+// appropriate for a community-awareness tool.
 //
 // Altitude input is barometric feet MSL (as reported by ADS-B). The model subtracts
 // SP's mean terrain elevation to obtain AGL before propagation.

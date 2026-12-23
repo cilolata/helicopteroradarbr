@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
 import type { FeatureCollection, Feature, Point } from 'geojson'
 import { useMap, Source, Layer } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
@@ -7,7 +6,6 @@ import { Aircraft } from '../../interfaces/aircraft'
 import { metersToPixels, noiseRadiusM, phaseToColor } from '../../utils/noiseUtils'
 import { lerp } from '../../utils/format'
 import { POLL_MS } from '../../constants/AircraftMarker'
-import { NoiseLegend } from './NoiseLegend'
 
 const TARGET_DB   = 70   // dB(A) isoline shown as the outer boundary
 const TARGET_75DB = 75
@@ -192,21 +190,16 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
     return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }
   }, [mapRef])
 
-  const hasVisible = aircrafts.some(a => a.altitude && a.altitude > 0)
-
   return (
-    <>
-      <Source id="noise-rings" type="geojson" data={EMPTY_GEO}>
-        {/* Static dB isoline contours — from outer to inner so smaller fills on top */}
-        <Layer id="noise-boundary"    type="circle" paint={BOUNDARY_PAINT}    />
-        <Layer id="noise-75-contour"  type="circle" paint={CONTOUR_75_PAINT}  />
-        <Layer id="noise-80-contour"  type="circle" paint={CONTOUR_80_PAINT}  />
-        {/* Animated ripple rings on top */}
-        {RIPPLE_IDS.map((id, i) => (
-          <Layer key={id} id={id} type="circle" paint={makeRipplePaint(i)} />
-        ))}
-      </Source>
-      {hasVisible && createPortal(<NoiseLegend />, document.body)}
-    </>
+    <Source id="noise-rings" type="geojson" data={EMPTY_GEO}>
+      {/* Static dB isoline contours — from outer to inner so smaller fills on top */}
+      <Layer id="noise-boundary"    type="circle" paint={BOUNDARY_PAINT}    />
+      <Layer id="noise-75-contour"  type="circle" paint={CONTOUR_75_PAINT}  />
+      <Layer id="noise-80-contour"  type="circle" paint={CONTOUR_80_PAINT}  />
+      {/* Animated ripple rings on top */}
+      {RIPPLE_IDS.map((id, i) => (
+        <Layer key={id} id={id} type="circle" paint={makeRipplePaint(i)} />
+      ))}
+    </Source>
   )
 }

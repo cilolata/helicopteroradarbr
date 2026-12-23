@@ -10,27 +10,27 @@ const ISOLINES = [
 
 export const NoiseLegend = memo(function NoiseLegend() {
   return (
-    <div className="fixed bottom-24 left-3 z-20 bg-black/80 backdrop-blur-md border border-white/[0.08] rounded-xl px-3.5 py-2.5 min-w-45 pointer-events-none select-none">
-      <p className="mb-2 text-[11px] font-bold tracking-widest text-white/50 uppercase">
+    <div className="bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm rounded-xl px-2.5 py-2 pointer-events-none select-none text-xs">
+      <p className="mb-1.5 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
         L<sub>Amax</sub> Estimado no Solo
       </p>
       {ISOLINES.map(({ hex, label, desc }) => (
-        <div key={label} className="flex items-center gap-2 mb-[5px] last:mb-0">
+        <div key={label} className="flex items-center gap-2 mb-[4px] last:mb-0">
           <span
-            className="inline-block w-3 h-3 rounded-full shrink-0 border border-white/20"
-            style={{ background: hex, boxShadow: `0 0 6px ${hex}` }}
+            className="inline-block w-3 h-3 rounded-full shrink-0 border border-gray-200"
+            style={{ background: hex }}
           />
-          <span className="text-xs font-semibold text-white leading-none">{label}</span>
+          <span className="text-xs font-semibold text-gray-800 leading-none">{label}</span>
           {desc && (
-            <span className="text-[10px] text-white/40 leading-none">{desc}</span>
+            <span className="text-[10px] text-gray-500 leading-none">{desc}</span>
           )}
         </div>
       ))}
-      <p className="mt-2.5 text-[9px] text-amber-400/60 leading-tight font-medium">
+      <p className="mt-2 text-[9px] text-amber-600 leading-tight font-medium">
         ⚠ apenas uma estimativa · campo livre
       </p>
-      <p className="mt-0.5 text-[9px] text-white/25 leading-tight">
-        ISO 9613-2 · Caillet et al. 2024 · SP 760 m MSL
+      <p className="mt-0.5 text-[9px] text-gray-400 leading-tight">
+        ISO 9613-2 · Caillet et al. 2024 · NLR/EASA 2024 · SP 760 m MSL
       </p>
     </div>
   )

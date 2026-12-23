@@ -1,7 +1,9 @@
 import React, { useState } from 'react'
 import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
+import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { HelipadTab } from '../Sidebar/HelipadTab'
+import { NoiseLegend } from './NoiseLegend'
 
 const BTN_BASE = `flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
                   backdrop-blur-sm shadow-sm border transition-all`
@@ -10,8 +12,11 @@ const BTN_OFF  = `bg-gray-100 text-gray-700 hover:bg-gray-200`
 export function HelipadPanel() {
   const [open, setOpen] = useState(false)
 
-  const { data: helipads = [] } = useHelipadsQuery()
+  const { data: helipads = [] }     = useHelipadsQuery()
+  const { data: aircrafts = [] }    = useLiveAircrafts()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
+
+  const hasVisibleAircraft = aircrafts.some(a => a.altitude && a.altitude > 0)
 
   const hasVisible = visibleCount > 0
   const loaded     = helipads.length > 0
@@ -45,16 +50,20 @@ export function HelipadPanel() {
                       bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
         <div className="flex items-center gap-2">
           <span className="w-5 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
-          <span className="text-gray-600">Obrigatória</span>
+          <span className="text-gray-600">Rota obrigatória</span>
         </div>
         <div className="flex items-center gap-2">
           <svg width="20" height="3" className="shrink-0">
             <line x1="0" y1="1.5" x2="20" y2="1.5"
               stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
           </svg>
-          <span className="text-gray-600">Recomendada</span>
+          <span className="text-gray-600">Rota recomendada</span>
         </div>
+        <p className="mt-0.5 text-[10px] text-gray-400">Fonte: DECEA</p>
       </div>
+
+      {/* Noise legend — only when there are aircraft with altitude data */}
+      {hasVisibleAircraft && <NoiseLegend />}
 
       {/* Helipad panel */}
       {open && (
