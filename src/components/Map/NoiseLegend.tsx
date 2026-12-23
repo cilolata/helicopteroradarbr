@@ -2,10 +2,10 @@ import { memo } from 'react'
 import { COLOR_STOPS } from '../../utils/noiseUtils'
 
 const ITEMS = [
-  { color: COLOR_STOPS[0].rgb, label: '≥ 85 dB', desc: 'próximo ao helicóptero' },
-  { color: COLOR_STOPS[1].rgb, label: '~ 80 dB', desc: '' },
-  { color: COLOR_STOPS[2].rgb, label: '~ 75 dB', desc: '' },
-  { color: COLOR_STOPS[3].rgb, label: '= 70 dB', desc: 'limite de incomodo' },
+  { color: COLOR_STOPS[0].rgb, label: '≥ 85 dB(A)', desc: 'próximo ao helicóptero' },
+  { color: COLOR_STOPS[1].rgb, label: '~ 80 dB(A)', desc: '' },
+  { color: COLOR_STOPS[2].rgb, label: '~ 75 dB(A)', desc: '' },
+  { color: COLOR_STOPS[3].rgb, label: '= 70 dB(A)', desc: 'isólinha limite' },
 ] as const
 
 function rgb([r, g, b]: readonly [number, number, number]) {
@@ -14,7 +14,7 @@ function rgb([r, g, b]: readonly [number, number, number]) {
 
 export const NoiseLegend = memo(function NoiseLegend() {
   return (
-    <div className="fixed bottom-24 left-3 z-20 bg-black/80 backdrop-blur-md border border-white/[0.08] rounded-xl px-3.5 py-2.5 min-w-[170px] pointer-events-none select-none">
+    <div className="fixed bottom-24 left-3 z-20 bg-black/80 backdrop-blur-md border border-white/[0.08] rounded-xl px-3.5 py-2.5 min-w-45 pointer-events-none select-none">
       <p className="mb-2 text-[11px] font-bold tracking-widest text-white/50 uppercase">
         Emissão de Ruído
       </p>
@@ -30,6 +30,9 @@ export const NoiseLegend = memo(function NoiseLegend() {
           )}
         </div>
       ))}
+      <p className="mt-2 text-[9px] text-white/25 leading-tight">
+        Raio dinâmico por altitude · ISO 9613-2
+      </p>
     </div>
   )
 })
