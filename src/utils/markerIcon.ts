@@ -8,6 +8,7 @@ function helicopterSvg(color: string): string {
     <path d="M23,42 L18,46.5 L30,46.5 L25,42 Z" fill="${color}" opacity="0.6"/>
     <ellipse cx="24" cy="19" rx="4.5" ry="5.5"
              fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="0.8"/>
+    <polygon points="24,5 21,12.5 27,12.5" fill="rgba(255,255,255,0.88)"/>
     <rect x="9"  y="21" width="2" height="14" rx="1" fill="${color}" opacity="0.45"/>
     <rect x="37" y="21" width="2" height="14" rx="1" fill="${color}" opacity="0.45"/>
     <rect x="9"  y="22" width="7" height="1.5" rx="0.75" fill="${color}" opacity="0.35"/>

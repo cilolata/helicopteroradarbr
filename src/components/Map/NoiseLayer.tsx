@@ -9,7 +9,9 @@ import { lerp } from '../../utils/format'
 import { POLL_MS } from '../../constants/AircraftMarker'
 import { NoiseLegend } from './NoiseLegend'
 
-const TARGET_DB  = 70   // dB(A) isoline shown as the outer boundary
+const TARGET_DB   = 70   // dB(A) isoline shown as the outer boundary
+const TARGET_75DB = 75
+const TARGET_80DB = 80
 const NUM_RIPPLES = 4
 const PERIOD_S    = 2.8 // seconds for one ripple to cross the full zone
 
@@ -28,11 +30,27 @@ function makeRipplePaint(i: number) {
   }
 }
 
-// Boundary radius also comes from a per-feature property so each aircraft shows
-// its own 70 dB isoline. Stroke opacity is still animated via setPaintProperty.
+// Static dB isoline contours — rendered beneath the animated ripples.
+// Radii come from per-feature properties computed each RAF frame from noiseRadiusM().
+const CONTOUR_80_PAINT = {
+  'circle-radius': ['get', 'r80_px'] as unknown as number,
+  'circle-color': 'rgba(255,101,0,0.06)' as const,
+  'circle-stroke-width': 1.5,
+  'circle-stroke-color': '#FF6500',
+  'circle-stroke-opacity': 0.55,
+}
+const CONTOUR_75_PAINT = {
+  'circle-radius': ['get', 'r75_px'] as unknown as number,
+  'circle-color': 'rgba(255,160,0,0.05)' as const,
+  'circle-stroke-width': 1.5,
+  'circle-stroke-color': '#FFA000',
+  'circle-stroke-opacity': 0.5,
+}
+
+// Outer 70 dB boundary — opacity still animated via setPaintProperty for a subtle pulse.
 const BOUNDARY_PAINT = {
   'circle-radius': ['get', 'boundary_r_px'] as unknown as number,
-  'circle-color': 'rgba(255,235,59,0.05)' as const,
+  'circle-color': 'rgba(255,235,59,0.04)' as const,
   'circle-stroke-width': 1.5,
   'circle-stroke-color': '#FFEB3B',
   'circle-stroke-opacity': 0.35,
@@ -48,6 +66,8 @@ type AcPosState = {
   start: number
   hasAlt: boolean
   maxRadiusM: number  // 70 dB isoline radius in metres (0 = too high, no circles)
+  r75m: number        // 75 dB isoline radius (metres)
+  r80m: number        // 80 dB isoline radius (metres)
 }
 
 export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
@@ -70,22 +90,19 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
 
     for (const ac of aircrafts) {
       const hasAlt     = !!(ac.altitude && ac.altitude > 0)
-      // noiseRadiusM converts feet MSL → AGL metres internally; returns 0 when
-      // the aircraft is too high for TARGET_DB to reach the ground.
-      const maxRadiusM = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_DB) : 0
+      const maxRadiusM = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_DB)   : 0
+      const r75m       = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_75DB) : 0
+      const r80m       = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_80DB) : 0
       const existing   = posMap.get(ac.icao_hex)
 
       if (!existing) {
-        // New aircraft — snap to current position on the first tick.
         posMap.set(ac.icao_hex, {
           from: [ac.lat, ac.lon],
           to:   [ac.lat, ac.lon],
-          start: now - POLL_MS,  // t=1 on first tick → snap
-          hasAlt,
-          maxRadiusM,
+          start: now - POLL_MS,
+          hasAlt, maxRadiusM, r75m, r80m,
         })
       } else if (existing.to[0] !== ac.lat || existing.to[1] !== ac.lon) {
-        // Position changed — lerp from the current interpolated position.
         const t      = Math.min((now - existing.start) / POLL_MS, 1)
         const curLat = lerp(existing.from[0], existing.to[0], t)
         const curLon = lerp(existing.from[1], existing.to[1], t)
@@ -93,12 +110,13 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
           from:  [curLat, curLon],
           to:    [ac.lat, ac.lon],
           start: now,
-          hasAlt,
-          maxRadiusM,
+          hasAlt, maxRadiusM, r75m, r80m,
         })
       } else {
         existing.hasAlt     = hasAlt
         existing.maxRadiusM = maxRadiusM
+        existing.r75m       = r75m
+        existing.r80m       = r80m
       }
     }
   }, [aircrafts])
@@ -130,7 +148,11 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
           const lon = lerp(state.from[1], state.to[1], t)
 
           const maxPx = metersToPixels(state.maxRadiusM, zoom)
-          const props: Record<string, number> = { boundary_r_px: maxPx }
+          const props: Record<string, number> = {
+            boundary_r_px: maxPx,
+            r75_px: metersToPixels(state.r75m, zoom),
+            r80_px: metersToPixels(state.r80m, zoom),
+          }
 
           for (let i = 0; i < NUM_RIPPLES; i++) {
             const phase    = ((elapsed + i * PERIOD_S / NUM_RIPPLES) % PERIOD_S) / PERIOD_S
@@ -175,7 +197,11 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
   return (
     <>
       <Source id="noise-rings" type="geojson" data={EMPTY_GEO}>
-        <Layer id="noise-boundary" type="circle" paint={BOUNDARY_PAINT} />
+        {/* Static dB isoline contours — from outer to inner so smaller fills on top */}
+        <Layer id="noise-boundary"    type="circle" paint={BOUNDARY_PAINT}    />
+        <Layer id="noise-75-contour"  type="circle" paint={CONTOUR_75_PAINT}  />
+        <Layer id="noise-80-contour"  type="circle" paint={CONTOUR_80_PAINT}  />
+        {/* Animated ripple rings on top */}
         {RIPPLE_IDS.map((id, i) => (
           <Layer key={id} id={id} type="circle" paint={makeRipplePaint(i)} />
         ))}

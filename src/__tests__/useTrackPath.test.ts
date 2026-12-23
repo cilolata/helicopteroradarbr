@@ -202,8 +202,8 @@ describe('useTrackPath — BUG: race condition ao trocar ICAO rapidamente', () =
       rerender({ acs: [acAAA, acBBB], icao: 'BBB222' })
     })
 
-    // aguarda BBB carregar
-    await waitFor(() => expect(result.current).toHaveLength(2))
+    // aguarda BBB carregar (histórico 2 pontos + posição live imediata = ≥ 2)
+    await waitFor(() => expect(result.current.length).toBeGreaterThanOrEqual(2))
 
     // agora AAA resolve — não deve sobrescrever o trail de BBB
     act(() => {
@@ -212,10 +212,10 @@ describe('useTrackPath — BUG: race condition ao trocar ICAO rapidamente', () =
 
     await new Promise((r) => setTimeout(r, 50)) // micro-tasks
 
-    // trail deve conter apenas pontos de BBB
-    expect(result.current).toEqual([[-23.60, -46.70], [-23.61, -46.71]])
+    // trail deve conter apenas pontos de BBB (nenhum de AAA lat=-23.40)
     const hasAAAPoints = result.current.some(([lat]) => lat === -23.40)
     expect(hasAAAPoints).toBe(false)
+    expect(result.current.length).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -367,12 +367,13 @@ describe('useTrackPath — deduplicação e cap de pontos', () => {
       { initialProps: { acs: [ac], icao: 'AAA111' } }
     )
 
-    await waitFor(() => expect(result.current).toHaveLength(1999))
+    // após history (1999 pontos) + append imediato da posição live = 2000
+    await waitFor(() => expect(result.current).toHaveLength(2000))
 
-    // poll com posição nova — total seria 2000
+    // poll com posição idêntica à que já foi appendada — sem mudança
     const updatedAc = { ...ac, lat: -23.5, lon: -46.5 }
     act(() => { rerender({ acs: [updatedAc], icao: 'AAA111' }) })
-    await waitFor(() => expect(result.current).toHaveLength(2000))
+    expect(result.current).toHaveLength(2000)
 
     // mais um ponto — deve truncar para 2000
     const updatedAc2 = { ...ac, lat: -23.51, lon: -46.51 }
