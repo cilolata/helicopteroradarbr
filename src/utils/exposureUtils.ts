@@ -15,7 +15,7 @@
  */
 
 import type { FeatureCollection, Point } from 'geojson'
-import { noiseRadiusM, SP_LAT_COS, HELIPAD_ALT_FT } from './noiseUtils'
+import { noiseRadiusM, SP_LAT_COS, effectiveAltFt } from './noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
 
 // ---- Tipos públicos -------------------------------------------------------
@@ -132,7 +132,7 @@ export function computeExposure(
   const touched: number[] = []
 
   for (const ac of aircrafts) {
-    const altFt = (ac.altitude && ac.altitude > HELIPAD_ALT_FT) ? ac.altitude : HELIPAD_ALT_FT
+    const altFt = effectiveAltFt(ac.altitude)
 
     const R60 = noiseRadiusM(altFt, 60)
     if (R60 <= 0) continue
@@ -206,11 +206,13 @@ export interface NoisyBlock {
 }
 
 /**
- * Retorna os setores censitários que se sobrepõem a alguma isólinha de ruído,
- * cada um com um dB representativo para renderização como heatmap.
+ * Retorna os setores censitários cujo centróide está dentro da isólinha de
+ * 60 dB, cada um com um dB representativo para renderização como heatmap.
  *
- * Um setor é incluído na banda X se qualquer parte de sua área (círculo de
- * raio SECTOR_R) se sobrepõe ao disco de raio RX dB em torno da aeronave.
+ * Um setor é incluído na banda X somente se seu centróide está dentro da
+ * isólinha RX dB (groundM < RX) — a extensão geográfica exata é comunicada
+ * pelos anéis de isólinha (noiseRings.ts); aqui os pontos são honestos quanto
+ * à banda do próprio centróide, sem inflar a área pintada.
  * Quando dois helicópteros afetam o mesmo setor, prevalece a banda mais severa.
  */
 export function computeNoisyBlocks(
@@ -222,13 +224,13 @@ export function computeNoisyBlocks(
   const touched: number[] = []
 
   for (const ac of aircrafts) {
-    const altFt = (ac.altitude && ac.altitude > HELIPAD_ALT_FT) ? ac.altitude : HELIPAD_ALT_FT
+    const altFt = effectiveAltFt(ac.altitude)
     const R60   = noiseRadiusM(altFt, 60)
     if (R60 <= 0) continue
     const R70 = noiseRadiusM(altFt, 70)
     const R80 = noiseRadiusM(altFt, 80)
 
-    // Inclui setores cujo círculo se sobrepõe ao disco de R60 dB
+    // Raio de varredura do grid (margem de um setor); o filtro final é groundM < R60
     const searchR = R60 + SECTOR_R
     const span    = Math.ceil(searchR / (CELL_DEG * M_PER_DEG)) + 1
     const ci      = Math.trunc(ac.lat / CELL_DEG)
@@ -243,11 +245,11 @@ export function computeNoisyBlocks(
           const dy      = (idx.lat[b] - ac.lat) * M_PER_DEG
           const dx      = (idx.lon[b] - ac.lon) * M_PER_DEG * LON_SCALE
           const groundM = Math.sqrt(dx*dx + dy*dy)
-          if (groundM > searchR) continue
+          if (groundM >= R60) continue
 
-          // Banda = isólinha mais severa cujo disco sobrepõe o setor
-          const band = R80 > 0 && groundM < R80 + SECTOR_R ? 3
-                     : R70 > 0 && groundM < R70 + SECTOR_R ? 2
+          // Banda = isólinha mais severa que contém o centróide do setor
+          const band = R80 > 0 && groundM < R80 ? 3
+                     : R70 > 0 && groundM < R70 ? 2
                      : 1
 
           if (maxBand[b] === 0) touched.push(b)

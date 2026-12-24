@@ -7,6 +7,7 @@ import {
   SECTOR_R,
 } from '../utils/exposureUtils'
 import type { Blocks, NoisyBlock } from '../utils/exposureUtils'
+import { noiseRadiusM, SP_LAT_COS } from '../utils/noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
 
 /**
@@ -98,6 +99,60 @@ describe('computeNoisyBlocks', () => {
     )
     const keys = noisy.map(b => `${b.lat},${b.lon}`)
     expect(new Set(keys).size).toBe(keys.length)
+  })
+})
+
+// ─── computeNoisyBlocks: banda por centróide dentro da isólinha ──────────────
+//
+// Regra atual: um setor entra na banda X somente se seu centróide está a menos
+// de RX metros da aeronave (groundM < RX). A regra antiga (sobreposição de
+// discos, groundM < RX + SECTOR_R) inflava a área pintada; a extensão exata
+// agora é comunicada pelos anéis de isólinha (noiseRings.ts).
+
+describe('computeNoisyBlocks — banda por centróide dentro da isólinha', () => {
+  const ALT = 3000
+  const R60 = noiseRadiusM(ALT, 60)
+  const R70 = noiseRadiusM(ALT, 70)
+  const R80 = noiseRadiusM(ALT, 80)
+
+  const lat0 = -23.56, lon0 = -46.64
+
+  // Um único setor a exatamente distM a leste da aeronave (mesma latitude).
+  // Usa o mesmo LON_SCALE (SP_LAT_COS) do cálculo interno de distância.
+  function dbAtDistance(distM: number): number | undefined {
+    const scale = 100000
+    const dLon  = distM / (111_320 * SP_LAT_COS)
+    const idx   = buildBlockIndex({
+      lat0, lon0, scale,
+      lat: [0],
+      lon: [Math.round(dLon * scale)],
+      pop: [100],
+    })
+    const noisy = computeNoisyBlocks([makeAircraft({ altitude: ALT, lat: lat0, lon: lon0 })], idx)
+    expect(noisy.length).toBeLessThanOrEqual(1)
+    return noisy[0]?.db
+  }
+
+  it('sanidade: R80 < R70 < R60 e todos > 0 a 3000 ft', () => {
+    expect(R80).toBeGreaterThan(0)
+    expect(R70).toBeGreaterThan(R80)
+    expect(R60).toBeGreaterThan(R70)
+  })
+
+  it('centróide dentro de R80 → banda 85', () => {
+    expect(dbAtDistance(R80 / 2)).toBe(85)
+  })
+
+  it('centróide entre R80 e R70 → banda 75 (regra antiga daria 85 até R80+SECTOR_R)', () => {
+    expect(dbAtDistance(R80 + Math.min(SECTOR_R, R70 - R80) / 2)).toBe(75)
+  })
+
+  it('centróide entre R70 e R60 → banda 65', () => {
+    expect(dbAtDistance((R70 + R60) / 2)).toBe(65)
+  })
+
+  it('centróide fora de R60 mas dentro de R60+SECTOR_R → excluído (regra antiga incluía)', () => {
+    expect(dbAtDistance(R60 + SECTOR_R / 2)).toBeUndefined()
   })
 })
 

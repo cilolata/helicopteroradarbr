@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { metersToPixels, noiseRadiusM } from '../utils/noiseUtils'
+import { metersToPixels, noiseRadiusM, effectiveAltFt, HELIPAD_ALT_FT } from '../utils/noiseUtils'
 
 describe('metersToPixels', () => {
   it('0 metros → 0 pixels em qualquer zoom', () => {
@@ -21,6 +21,28 @@ describe('metersToPixels', () => {
     const r100 = metersToPixels(100, 12)
     const r200 = metersToPixels(200, 12)
     expect(r200).toBeCloseTo(r100 * 2, 8)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// effectiveAltFt
+// ---------------------------------------------------------------------------
+
+describe('effectiveAltFt', () => {
+  it('sem dado (undefined/null/0) → piso de heliporto', () => {
+    expect(effectiveAltFt(undefined)).toBe(HELIPAD_ALT_FT)
+    expect(effectiveAltFt(null)).toBe(HELIPAD_ALT_FT)
+    expect(effectiveAltFt(0)).toBe(HELIPAD_ALT_FT)
+  })
+
+  it('altitude abaixo do piso (inclusive negativa) → piso de heliporto', () => {
+    expect(effectiveAltFt(HELIPAD_ALT_FT - 1)).toBe(HELIPAD_ALT_FT)
+    expect(effectiveAltFt(-500)).toBe(HELIPAD_ALT_FT)
+  })
+
+  it('altitude acima do piso passa sem alteração', () => {
+    expect(effectiveAltFt(HELIPAD_ALT_FT + 1)).toBe(HELIPAD_ALT_FT + 1)
+    expect(effectiveAltFt(3500)).toBe(3500)
   })
 })
 

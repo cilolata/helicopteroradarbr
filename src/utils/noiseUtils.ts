@@ -25,6 +25,15 @@ const SP_MSL_M  = 760   // mean SP terrain elevation above MSL (m)
 // Representa operação em rooftop típico do centro — quanto mais baixo, maior o impacto.
 export const HELIPAD_ALT_FT = Math.round((SP_MSL_M + 30) / FEET_TO_M) // ≈ 2592 ft
 
+/**
+ * Altitude efetiva (ft baro MSL) para o modelo de ruído: usa a altitude ADS-B
+ * quando disponível e acima do piso de heliporto; caso contrário assume
+ * HELIPAD_ALT_FT (operação baixa/rooftop — pior caso de ruído).
+ */
+export function effectiveAltFt(altitude?: number | null): number {
+  return (altitude && altitude > HELIPAD_ALT_FT) ? altitude : HELIPAD_ALT_FT
+}
+
 function slantLp(slantM: number): number {
   return L_REF_DB
     + 20 * Math.log10(D_REF_M / slantM)

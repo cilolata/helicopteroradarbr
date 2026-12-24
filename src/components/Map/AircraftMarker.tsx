@@ -49,7 +49,11 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
     const nativeMap = (mapRef as any).getMap() as maplibregl.Map;
 
     const wrapper = document.createElement("div");
-    wrapper.style.cssText = "position:relative;width:26px;height:26px;cursor:pointer;overflow:visible;";
+    // No `position` here: MapLibre's .maplibregl-marker class must keep
+    // position:absolute — an inline `relative` would put the element back in
+    // normal flow, stacking each marker 26px below the previous one (a fixed
+    // pixel offset that grows to km-scale drift when zoomed out).
+    wrapper.style.cssText = "width:26px;height:26px;cursor:pointer;overflow:visible;";
     wrapper.innerHTML = makeHelicopterHtml(tracked, ac.track ?? 0);
     wrapper.addEventListener("click", (e) => {
       e.stopPropagation();
