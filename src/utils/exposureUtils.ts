@@ -1,3 +1,6 @@
+// ATENÇÃO: As constantes e funções relevantes deste arquivo são espelhadas em
+// backend/src/lib/noise-model.ts — mantenha ambos em sincronia.
+
 /**
  * Contagem de moradores expostos ao ruído de helicópteros.
  *

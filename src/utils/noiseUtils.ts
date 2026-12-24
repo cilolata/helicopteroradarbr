@@ -1,3 +1,6 @@
+// ATENÇÃO: As constantes e funções de propagação de ruído deste arquivo são
+// espelhadas em backend/src/lib/noise-model.ts — mantenha ambos em sincronia.
+
 // São Paulo latitude used for the metres→pixels projection
 export const SP_LAT_COS = Math.cos(-23.55 * Math.PI / 180)
 

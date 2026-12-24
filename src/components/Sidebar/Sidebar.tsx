@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FaHelicopter, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useLiveAircrafts } from "../../queries/useLiveAircrafts";
 import { LiveTab } from "./LiveTab";
-import { HistoryTab } from "./HistoryTab";
+import { NoiseTab } from "./NoiseTab";
 import { Tab, FOOTERS } from "../../constants/Sidebar";
 
 export function Sidebar() {
@@ -17,9 +17,9 @@ export function Sidebar() {
       title: "Helicópteros voando agora no município de SP (atualiza a cada 5s)",
     },
     {
-      id: "today",
-      label: "Histórico",
-      title: "Histórico de voos por data — clique para mudar o dia",
+      id: "noise",
+      label: "Ruído",
+      title: "Distritos mais afetados por ruído de helicópteros no dia",
     },
   ];
 
@@ -82,8 +82,8 @@ export function Sidebar() {
                     ${collapsed ? "max-h-0" : "max-h-[2000px]"}`}
       >
         <ul className="overflow-y-auto flex-1 divide-y divide-gray-100 md:max-h-[calc(100vh-14rem)]">
-          {tab === "live" && <LiveTab />}
-          {tab === "today" && <HistoryTab />}
+          {tab === "live"  && <LiveTab />}
+          {tab === "noise" && <NoiseTab />}
         </ul>
 
         <footer className="px-4 pt-2 pb-2.5 border-t border-gray-100 text-center shrink-0 space-y-0.5">

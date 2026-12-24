@@ -5,9 +5,11 @@ import { LiveTab } from '../components/Sidebar/LiveTab'
 import { Aircraft } from '../interfaces/aircraft'
 
 vi.mock('../queries/useLiveAircrafts')
+vi.mock('../queries/useHistoryAircrafts')
 vi.mock('../stores/trackingStore')
 
 import { useLiveAircrafts } from '../queries/useLiveAircrafts'
+import { useHistoryAircrafts } from '../queries/useHistoryAircrafts'
 import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
@@ -20,6 +22,7 @@ const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
 
 beforeEach(() => {
   vi.mocked(useLiveAircrafts).mockReturnValue({ data: [], error: undefined } as any)
+  vi.mocked(useHistoryAircrafts).mockReturnValue({ data: [], error: undefined } as any)
   vi.mocked(useTrackingStore).mockReturnValue({ trackedIcao: null, toggle: vi.fn(), clear: vi.fn() })
 })
 
@@ -74,7 +77,8 @@ describe('LiveTab — renderização', () => {
       expect(screen.getByText(ac.callsign!)).toBeInTheDocument()
     })
     const rows = screen.getAllByRole('listitem')
-    expect(rows).toHaveLength(list.length)
+    // +1 for the daily-count header row
+    expect(rows).toHaveLength(list.length + 1)
   })
 })
 
@@ -177,9 +181,9 @@ describe('LiveTab — clique e estado de tracking', () => {
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
     render(<LiveTab />)
 
-    screen.getAllByRole('listitem').forEach((row) => {
-      expect(row.className).toContain('cursor-pointer')
-    })
+    // header row has no cursor-pointer; only aircraft rows do
+    const clickable = screen.getAllByRole('listitem').filter(r => r.className.includes('cursor-pointer'))
+    expect(clickable).toHaveLength(list.length)
   })
 })
 

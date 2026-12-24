@@ -1,10 +1,15 @@
 import { FaHelicopter } from 'react-icons/fa'
 import { fmt } from '../../utils/format'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
+import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
 import { useTrackingStore } from '../../stores/trackingStore'
 import { useExposure } from '../../hooks/useExposure'
 import type { Aircraft } from '../../interfaces/aircraft'
 import type { ExposureResult } from '../../utils/exposureUtils'
+
+function todayBRT() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+}
 
 // ICAO aircraft type code → friendly name (most common types in Brazil)
 const ICAO_TYPE: Record<string, string> = {
@@ -79,6 +84,7 @@ function AircraftExposure({ ac }: { ac: Aircraft }) {
 export function LiveTab() {
   const { data: aircrafts = [] } = useLiveAircrafts()
   const { trackedIcao, toggle }  = useTrackingStore()
+  const { data: todayList = [] }  = useHistoryAircrafts(todayBRT())
 
   if (aircrafts.length === 0) {
     return (
@@ -90,6 +96,13 @@ export function LiveTab() {
 
   return (
     <>
+      {/* Total de voos do dia */}
+      <li className="px-4 py-2 flex items-center justify-between border-b border-gray-100 bg-gray-50">
+        <span className="text-xs text-gray-500">Voos hoje (SP)</span>
+        <span className="text-sm font-mono font-semibold tabular-nums" style={{ color: '#3d53cf' }}>
+          {todayList.length}
+        </span>
+      </li>
       {aircrafts.map((ac, index) => {
         const isTracked = trackedIcao === ac.icao_hex
         return (
