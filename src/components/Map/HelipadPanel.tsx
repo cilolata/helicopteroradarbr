@@ -20,8 +20,8 @@ export function HelipadPanel() {
   return (
     <div className="absolute top-3 left-16 md:left-3 z-20 flex flex-col items-start gap-2">
 
-      {/* Buttons row */}
-      <div className="flex items-center gap-2">
+      {/* Helipontos + Route legend na mesma linha */}
+      <div className="flex items-start gap-2">
 
         {/* Helipontos toggle */}
         <button
@@ -39,23 +39,23 @@ export function HelipadPanel() {
           )}
         </button>
 
-      </div>
+        {/* Route legend */}
+        <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
+                        bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
+          <div className="flex items-center gap-2">
+            <span className="w-5 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
+            <span className="text-gray-600">Rota obrigatória</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <svg width="20" height="3" className="shrink-0">
+              <line x1="0" y1="1.5" x2="20" y2="1.5"
+                stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
+            </svg>
+            <span className="text-gray-600">Rota recomendada</span>
+          </div>
+          <p className="mt-0.5 text-[10px] text-gray-400">Fonte: DECEA</p>
+        </div>
 
-      {/* Route legend */}
-      <div className="flex flex-col gap-1 px-2.5 py-2 rounded-xl
-                      bg-gray-100 backdrop-blur-sm border border-[#E0E0E0] shadow-sm text-xs">
-        <div className="flex items-center gap-2">
-          <span className="w-5 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
-          <span className="text-gray-600">Rota obrigatória</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <svg width="20" height="3" className="shrink-0">
-            <line x1="0" y1="1.5" x2="20" y2="1.5"
-              stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
-          </svg>
-          <span className="text-gray-600">Rota recomendada</span>
-        </div>
-        <p className="mt-0.5 text-[10px] text-gray-400">Fonte: DECEA</p>
       </div>
 
       {/* Helipad panel */}

@@ -24,12 +24,14 @@ import type { Aircraft } from '../interfaces/aircraft'
 // ---- Tipos públicos -------------------------------------------------------
 
 export interface Blocks {
-  lat0:  number
-  lon0:  number
-  scale: number
-  lat:   number[]
-  lon:   number[]
-  pop:   number[]
+  lat0:      number
+  lon0:      number
+  scale:     number
+  lat:       number[]
+  lon:       number[]
+  pop:       number[]
+  dist?:     number[]
+  districts?: Array<{ code: string; name: string }>
 }
 
 export interface ExposureResult {
@@ -49,10 +51,12 @@ function cellKey(lat: number, lon: number): number {
 }
 
 export interface BlockIndex {
-  lat:   Float64Array
-  lon:   Float64Array
-  pop:   Int32Array
-  grid:  Map<number, number[]>
+  lat:       Float64Array
+  lon:       Float64Array
+  pop:       Int32Array
+  grid:      Map<number, number[]>
+  dist?:     Int32Array
+  districts?: Array<{ code: string; name: string }>
 }
 
 /** Pré-processa os blocks.json uma única vez para lookups rápidos. */
@@ -76,7 +80,10 @@ export function buildBlockIndex(blocks: Blocks): BlockIndex {
     else      grid.set(key, [i])
   }
 
-  return { lat, lon, pop, grid }
+  const dist      = blocks.dist      ? new Int32Array(blocks.dist) : undefined
+  const districts = blocks.districts ?? undefined
+
+  return { lat, lon, pop, grid, dist, districts }
 }
 
 // ---- Sobreposição de círculos (área de lente) ----------------------------
@@ -271,6 +278,62 @@ export function computeNoisyBlocks(
     })
   }
   return result
+}
+
+// ---- Distritos afetados por aeronave ----------------------------------------
+
+export interface AffectedDistrict {
+  name:      string
+  residents: number
+}
+
+/**
+ * Retorna os distritos com moradores dentro da isólinha de 70 dB da aeronave,
+ * ordenados por moradores afetados (maior primeiro).
+ */
+export function computeAffectedDistricts(
+  ac: Aircraft,
+  idx: BlockIndex,
+  maxResults = 4,
+): AffectedDistrict[] {
+  if (!idx.dist || !idx.districts) return []
+
+  const altFt = effectiveAltFt(ac.altitude)
+  const R70   = noiseRadiusM(altFt, 70)
+  if (R70 <= 0) return []
+
+  const distMap = new Map<number, number>()
+
+  const searchR = R70 + SECTOR_R
+  const span    = Math.ceil(searchR / (CELL_DEG * M_PER_DEG)) + 1
+  const ci      = Math.trunc(ac.lat / CELL_DEG)
+  const cj      = Math.trunc(ac.lon / CELL_DEG)
+
+  for (let gi = ci - span; gi <= ci + span; gi++) {
+    for (let gj = cj - span; gj <= cj + span; gj++) {
+      const list = idx.grid.get(gi * 100_000 + gj)
+      if (!list) continue
+      for (const b of list) {
+        const dy      = (idx.lat[b] - ac.lat) * M_PER_DEG
+        const dx      = (idx.lon[b] - ac.lon) * M_PER_DEG * LON_SCALE
+        const groundM = Math.sqrt(dx * dx + dy * dy)
+        if (groundM >= searchR) continue
+        const f = overlapFraction(groundM, SECTOR_R, R70)
+        if (f <= 0) continue
+        const di = idx.dist[b]
+        distMap.set(di, (distMap.get(di) ?? 0) + f * idx.pop[b])
+      }
+    }
+  }
+
+  return Array.from(distMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, maxResults)
+    .map(([di, residents]) => ({
+      name:      idx.districts![di]?.name ?? '',
+      residents: Math.round(residents),
+    }))
+    .filter(d => d.name)
 }
 
 /** Converte os setores ruidosos no GeoJSON consumido pela source do heatmap. */

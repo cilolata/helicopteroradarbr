@@ -24,6 +24,12 @@ const EMPTY_GEO: FeatureCollection = { type: 'FeatureCollection', features: [] }
 // computeNoisyBlocks work.
 const UPDATE_MS = 200
 
+// Altitude cap for dot rendering: above this, 60 dB doesn't reach the ground
+// (SP terrain ≈ 760 m MSL → ~8 500 ft baro ≈ 7 740 ft AGL).
+// Capping keeps the cotton visible for any real-world SP helicopter altitude
+// without affecting the isoline rings (which use the true altitude).
+const MAX_DOT_ALT_FT = 8_500
+
 // Ring cadence (~15 fps). Rings are a handful of 64-vertex polygons, so the
 // setData cost is tiny — a faster cadence keeps them glued to the marker lerp.
 const RINGS_UPDATE_MS = 66
@@ -103,15 +109,19 @@ const RING_LINE_PAINT = {
 export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
   const { current: mapRef } = useMap()
   const { data: blocks } = useBlocksQuery()
-  const idxRef = useRef<BlockIndex | null>(null)
-  const aircraftsRef = useRef<Aircraft[]>(aircrafts)
+  const idxRef        = useRef<BlockIndex | null>(null)
+  const idxDirtyRef   = useRef(false)           // force dot redraw when idx first builds
+  const aircraftsRef  = useRef<Aircraft[]>(aircrafts)
 
   useEffect(() => {
     aircraftsRef.current = aircrafts
   }, [aircrafts])
 
   useEffect(() => {
-    if (blocks && !idxRef.current) idxRef.current = buildBlockIndex(blocks)
+    if (blocks && !idxRef.current) {
+      idxRef.current  = buildBlockIndex(blocks)
+      idxDirtyRef.current = true
+    }
   }, [blocks])
 
   // RAF loop — reads animated positions, writes directly to the native sources.
@@ -156,9 +166,17 @@ export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
         ringsSource.setData(noiseRingsGeoJson(animated))
         ringsSig = sig
       }
-      if (dotsDue && dotsSource && idxRef.current && sig !== dotsSig) {
-        dotsSource.setData(noisyBlocksToGeoJson(computeNoisyBlocks(animated, idxRef.current)))
+      if (dotsDue && dotsSource && idxRef.current && (sig !== dotsSig || idxDirtyRef.current)) {
+        // Cap altitude so the 60 dB isoline always reaches the ground for
+        // normal SP helicopter operations (above ~FL90 it wouldn't).
+        const cappedAcs = animated.map(ac =>
+          ac.altitude && ac.altitude > MAX_DOT_ALT_FT
+            ? { ...ac, altitude: MAX_DOT_ALT_FT }
+            : ac
+        )
+        dotsSource.setData(noisyBlocksToGeoJson(computeNoisyBlocks(cappedAcs, idxRef.current)))
         dotsSig = sig
+        idxDirtyRef.current = false
       }
     }
 

@@ -3,7 +3,7 @@ import { fmt } from '../../utils/format'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
 import { useTrackingStore } from '../../stores/trackingStore'
-import { useExposure } from '../../hooks/useExposure'
+import { useExposure, useAffectedDistricts } from '../../hooks/useExposure'
 import type { Aircraft } from '../../interfaces/aircraft'
 import type { ExposureResult } from '../../utils/exposureUtils'
 
@@ -54,7 +54,8 @@ const BANDS = [
 ]
 
 function AircraftExposure({ ac }: { ac: Aircraft }) {
-  const exposure: ExposureResult = useExposure([ac])
+  const exposure:   ExposureResult    = useExposure([ac])
+  const districts                     = useAffectedDistricts(ac)
   const visible = BANDS.filter(b => exposure[b.key] > 0)
 
   return (
@@ -73,6 +74,14 @@ function AircraftExposure({ ac }: { ac: Aircraft }) {
               <span className="text-[10px] text-gray-500">{label}</span>
             </div>
           ))}
+          {districts.length > 0 && (
+            <div className="pt-1 mt-0.5 border-t border-gray-100">
+              <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-0.5">Distritos (≥70 dB)</p>
+              <p className="text-[11px] text-gray-700 leading-snug">
+                {districts.map(d => d.name.charAt(0).toUpperCase() + d.name.slice(1).toLowerCase()).join(', ')}
+              </p>
+            </div>
+          )}
           <p className="text-[9px] text-amber-600 mt-0.5 font-medium">⚠ apenas uma estimativa</p>
           <p className="text-[9px] text-gray-400">IBGE Censo 2022 · ISO 9613-2 · campo livre</p>
         </div>
