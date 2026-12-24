@@ -82,3 +82,58 @@ describe('Sincronia marcador ↔ onda de som', () => {
     expect(nextFrom).toEqual([midLat, midLon])  // a cópia permanece íntegra
   })
 })
+
+describe('withAnimatedPositions — composição com a lista do poll', () => {
+  const server = { icao_hex: ICAO, lat: -23.55, lon: -46.63, altitude: 800 }
+
+  it('substitui lat/lon pela posição animada quando ela existe', () => {
+    setAnimatedPosition(ICAO, -23.56, -46.64)
+    const [moved] = withAnimatedPositions([server])
+    expect(moved.lat).toBe(-23.56)
+    expect(moved.lon).toBe(-46.64)
+    expect(moved.altitude).toBe(800) // demais campos preservados
+  })
+
+  it('mantém a posição do servidor quando não há entrada no registro', () => {
+    const [kept] = withAnimatedPositions([server])
+    expect(kept).toBe(server) // mesma referência — zero cópia desnecessária
+  })
+
+  it('não muta o item original', () => {
+    setAnimatedPosition(ICAO, -23.56, -46.64)
+    withAnimatedPositions([server])
+    expect(server.lat).toBe(-23.55)
+  })
+
+  it('lista vazia → lista vazia', () => {
+    expect(withAnimatedPositions([])).toEqual([])
+  })
+})
+
+describe('positionsSignature — skip de trabalho ocioso', () => {
+  const a = { icao_hex: 'AAA111', lat: -23.55, lon: -46.63, altitude: 800 }
+  const b = { icao_hex: 'BBB222', lat: -23.60, lon: -46.70, altitude: 1200 }
+
+  it('mesmas posições → mesma assinatura (tick é pulado)', () => {
+    expect(positionsSignature([a, b])).toBe(positionsSignature([a, b]))
+  })
+
+  it('movimento acima de ~1 m muda a assinatura', () => {
+    const moved = { ...a, lat: a.lat + 0.0001 } // ~11 m
+    expect(positionsSignature([moved, b])).not.toBe(positionsSignature([a, b]))
+  })
+
+  it('mudança de altitude muda a assinatura (raio de ruído depende dela)', () => {
+    const climbed = { ...a, altitude: 1500 }
+    expect(positionsSignature([climbed])).not.toBe(positionsSignature([a]))
+  })
+
+  it('aeronave entrando ou saindo muda a assinatura', () => {
+    expect(positionsSignature([a])).not.toBe(positionsSignature([a, b]))
+  })
+
+  it('altitude null não quebra a assinatura', () => {
+    const grounded = { ...a, altitude: null }
+    expect(() => positionsSignature([grounded])).not.toThrow()
+  })
+})

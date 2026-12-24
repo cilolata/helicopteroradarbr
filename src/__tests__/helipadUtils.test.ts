@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { distanceM, helipadsWithinRadius, fmtDist, nearestHelipads, cycleLabel } from '../utils/helipadUtils'
+import {
+  distanceM, helipadsWithinRadius, fmtDist, nearestHelipads, cycleLabel,
+  helipadLineKey, removeLinesTouching, toggleLineKey,
+} from '../utils/helipadUtils'
 import type { Helipad } from '../types/helipad'
 import * as fs from 'fs'
 import * as path from 'path'
@@ -293,5 +296,53 @@ describe('segurança — dados sensíveis não vazam para o build', () => {
       }
     }
     scanDir(srcDir)
+  })
+})
+
+// ─── linhas heliponto↔heliponto (estado do Map.tsx) ─────────────────────────
+
+describe('removeLinesTouching', () => {
+  const lineAB = helipadLineKey(-23.55, -46.63, -23.56, -46.64)
+  const lineBC = helipadLineKey(-23.56, -46.64, -23.57, -46.65)
+  const lineCD = helipadLineKey(-23.57, -46.65, -23.58, -46.66)
+
+  it('remove linhas onde o heliponto é a primeira ponta', () => {
+    const next = removeLinesTouching(new Set([lineAB, lineCD]), -23.55, -46.63)
+    expect(next.has(lineAB)).toBe(false)
+    expect(next.has(lineCD)).toBe(true)
+  })
+
+  it('remove linhas onde o heliponto é a segunda ponta', () => {
+    const next = removeLinesTouching(new Set([lineAB, lineCD]), -23.56, -46.64)
+    expect(next.has(lineAB)).toBe(false)
+    expect(next.has(lineCD)).toBe(true)
+  })
+
+  it('remove todas as linhas que tocam o heliponto compartilhado', () => {
+    const next = removeLinesTouching(new Set([lineAB, lineBC, lineCD]), -23.56, -46.64)
+    expect([...next]).toEqual([lineCD])
+  })
+
+  it('retorna o MESMO Set quando nada muda (preserva identidade p/ setState)', () => {
+    const prev = new Set([lineCD])
+    expect(removeLinesTouching(prev, -23.55, -46.63)).toBe(prev)
+  })
+})
+
+describe('toggleLineKey', () => {
+  const key = helipadLineKey(-23.55, -46.63, -23.56, -46.64)
+
+  it('adiciona quando ausente e remove quando presente', () => {
+    const added = toggleLineKey(new Set(), key)
+    expect(added.has(key)).toBe(true)
+    const removed = toggleLineKey(added, key)
+    expect(removed.has(key)).toBe(false)
+  })
+
+  it('não muta o Set original (imutável para o setState)', () => {
+    const prev = new Set<string>()
+    const next = toggleLineKey(prev, key)
+    expect(prev.size).toBe(0)
+    expect(next).not.toBe(prev)
   })
 })
