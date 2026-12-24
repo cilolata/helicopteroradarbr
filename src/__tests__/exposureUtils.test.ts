@@ -3,11 +3,12 @@ import {
   buildBlockIndex,
   computeNoisyBlocks,
   computeExposure,
+  computeAffectedDistricts,
   noisyBlocksToGeoJson,
   SECTOR_R,
 } from '../utils/exposureUtils'
-import type { Blocks, NoisyBlock } from '../utils/exposureUtils'
-import { noiseRadiusM, SP_LAT_COS } from '../utils/noiseUtils'
+import type { Blocks, BlockIndex, NoisyBlock } from '../utils/exposureUtils'
+import { noiseRadiusM, SP_LAT_COS, effectiveAltFt } from '../utils/noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
 
 /**
@@ -30,6 +31,25 @@ function makeBlocks(): Blocks {
     }
   }
   return { lat0, lon0, scale, lat, lon, pop }
+}
+
+// Fixture com dois distritos para testar computeAffectedDistricts:
+//   d0: setores 0 (pop=1000, no centro) e 1 (pop=200, deslocado ~100 m a leste)
+//   d1: setor 2 (pop=800, longe ~11 km a sul)
+function makeBlocksWithDistricts(): Blocks {
+  const lat0 = -23.56, lon0 = -46.64, scale = 100000
+  const dLon100m = Math.round((100 / (111_320 * SP_LAT_COS)) * scale)
+  return {
+    lat0, lon0, scale,
+    lat: [0, 0, Math.round(-0.10 * scale)],
+    lon: [0, dLon100m, 0],
+    pop: [1000, 200, 800],
+    dist: [0, 0, 1],
+    districts: [
+      { code: '355030885', name: 'CENTRO' },
+      { code: '355030810', name: 'JABAQUARA' },
+    ],
+  }
 }
 
 function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
@@ -218,5 +238,85 @@ describe('pipeline buildBlockIndex → computeNoisyBlocks → noisyBlocksToGeoJs
 
   it('SECTOR_R continua sendo o raio médio documentado (~134 m)', () => {
     expect(SECTOR_R).toBe(134)
+  })
+})
+
+// ─── buildBlockIndex com distritos ──────────────────────────────────────────
+
+describe('buildBlockIndex — campos de distrito', () => {
+  it('dist e districts ficam undefined quando blocks não os tem', () => {
+    const idx = buildBlockIndex(makeBlocks())
+    expect(idx.dist).toBeUndefined()
+    expect(idx.districts).toBeUndefined()
+  })
+
+  it('armazena dist como Int32Array quando blocks.dist está presente', () => {
+    const idx = buildBlockIndex(makeBlocksWithDistricts())
+    expect(idx.dist).toBeInstanceOf(Int32Array)
+    expect(idx.dist!.length).toBe(3)
+    expect(Array.from(idx.dist!)).toEqual([0, 0, 1])
+  })
+
+  it('copia o array districts do blocks', () => {
+    const idx = buildBlockIndex(makeBlocksWithDistricts())
+    expect(idx.districts).toHaveLength(2)
+    expect(idx.districts![0].name).toBe('CENTRO')
+    expect(idx.districts![1].code).toBe('355030810')
+  })
+})
+
+// ─── computeAffectedDistricts ────────────────────────────────────────────────
+
+describe('computeAffectedDistricts', () => {
+  const idxWithDist = buildBlockIndex(makeBlocksWithDistricts())
+  const idxNoDist   = buildBlockIndex(makeBlocks())
+
+  it('retorna [] quando idx não tem dist (blocks.json sem dados de distrito)', () => {
+    expect(computeAffectedDistricts(makeAircraft(), idxNoDist)).toEqual([])
+  })
+
+  it('retorna [] quando aeronave está alta demais para R70 atingir o solo', () => {
+    // noiseRadiusM(40000, 70): aglM enorme → slantLp << 70 dB → R70 = 0
+    const highAc = makeAircraft({ altitude: 40000 })
+    expect(computeAffectedDistricts(highAc, idxWithDist)).toEqual([])
+  })
+
+  it('aeronave sobre o centro: retorna d0 (CENTRO) com residentes > 0', () => {
+    const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
+    const result = computeAffectedDistricts(ac, idxWithDist)
+    expect(result.length).toBeGreaterThan(0)
+    expect(result[0].name).toBe('CENTRO')
+    expect(result[0].residents).toBeGreaterThan(0)
+  })
+
+  it('d1 (longe ~11 km) não aparece quando aeronave está sobre d0', () => {
+    const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
+    const result = computeAffectedDistricts(ac, idxWithDist)
+    const names = result.map(d => d.name)
+    expect(names).not.toContain('JABAQUARA')
+  })
+
+  it('resultado está ordenado por residentes decrescente', () => {
+    // Com os dois setores de d0 dentro de R70, d0 deve ter mais residentes que d1 (que fica fora)
+    const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
+    const result = computeAffectedDistricts(ac, idxWithDist)
+    for (let i = 0; i < result.length - 1; i++) {
+      expect(result[i].residents).toBeGreaterThanOrEqual(result[i + 1].residents)
+    }
+  })
+
+  it('residentes são inteiros (Math.round aplicado)', () => {
+    const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
+    const result = computeAffectedDistricts(ac, idxWithDist)
+    for (const d of result) {
+      expect(Number.isInteger(d.residents)).toBe(true)
+    }
+  })
+
+  it('maxResults limita o número de distritos retornados', () => {
+    const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
+    // Mesmo que houvesse mais distritos, maxResults=1 deve retornar só 1
+    const result = computeAffectedDistricts(ac, idxWithDist, 1)
+    expect(result.length).toBeLessThanOrEqual(1)
   })
 })

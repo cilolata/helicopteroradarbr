@@ -30,7 +30,8 @@ Sem React Context para dados ou UI state — a migração de 2026 removeu os pro
 |---|---|
 | [`useTrackPath`](../src/hooks/useTrackPath.ts) | Trail da aeronave selecionada: busca rota histórica (`GET /aircrafts/:icao/route`), appenda a posição live imediatamente e a cada poll (`appendPosition`, exportada e pura), deduplica, cap de 2 000 pontos, cancela fetch em troca/deselect (AbortController + `loadingIcaoRef`) |
 | [`useLandings`](../src/hooks/useLandings.ts) | Conta pousos: aeronave a < 350 m e < 300 m de altitude; `landedRef` garante 1 contagem por aeronave/heliponto. Chamado SÓ no `AppLayout` (nunca desmonta) |
-| [`useExposure`](../src/hooks/useExposure.ts) | Estimativa de moradores expostos ao ruído (ver [noise-model.md](./noise-model.md)) |
+| [`useExposure`](../src/hooks/useExposure.ts) | `computeExposure` para lista de aeronaves — moradores expostos agora (ver [noise-model.md](./noise-model.md)) |
+| [`useAffectedDistricts`](../src/hooks/useExposure.ts) | `computeAffectedDistricts` para uma aeronave — top distritos dentro de R70 (card expandido do LiveTab) |
 | [`useMapClickDeselect`](../src/hooks/useMapClickDeselect.ts) | Clique no mapa → deselect |
 | [`useMapAutoFit`](../src/hooks/useMapAutoFit.ts) | `fitBounds` uma única vez na primeira lista não-vazia |
 | [`useMapTracker`](../src/hooks/useMapTracker.ts) | `flyTo` na seleção, `easeTo` nos polls seguintes |

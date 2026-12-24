@@ -17,19 +17,29 @@ Funções:
 
 ## Pipeline de exposição — `utils/exposureUtils.ts`
 
-Setores censitários IBGE (26 889 em SP) carregados de `public/blocks.json` (delta-encoded: `lat0/lon0 + lat[i]/scale`).
+Setores censitários IBGE (26 889 em SP) carregados de `public/blocks.json` (delta-encoded: `lat0/lon0 + lat[i]/scale`). Desde a migração para `maxResidents`, o `blocks.json` inclui também `dist[]` (índice de distrito por setor) e `districts[]` (96 distritos SP com code + name).
 
 ```
-blocks.json ─► buildBlockIndex ─► (grid espacial ~1 km, typed arrays)
+blocks.json ─► buildBlockIndex ─► (grid espacial ~1 km, typed arrays, dist, districts)
                      │
-aircrafts ───────────┼─► computeExposure    ─► { db60, db70, db80 } moradores
-                     └─► computeNoisyBlocks ─► NoisyBlock[] ─► noisyBlocksToGeoJson ─► heatmap
+aircrafts ───────────┼─► computeExposure           ─► { db60, db70, db80 } moradores (live)
+                     ├─► computeNoisyBlocks         ─► NoisyBlock[] ─► noisyBlocksToGeoJson ─► heatmap
+                     └─► computeAffectedDistricts   ─► AffectedDistrict[] (aba ao vivo)
 ```
 
-- **`buildBlockIndex`** — roda uma vez; decodifica coordenadas e monta grid de células (`CELL_DEG ≈ 1 km`) para busca local.
-- **`computeExposure`** — moradores dentro de cada isófona (60/70/80 dB). Cada setor é um círculo de raio `SECTOR_R = 134 m` (raiz do raio médio dos setores de SP); usa fração de sobreposição círculo-círculo (área de lente) para eliminar falsos-zeros quando o centróide está um pouco fora da isófona. Entre múltiplos helicópteros, cada morador conta uma vez, na banda mais severa.
-- **`computeNoisyBlocks`** — versão discreta para o heatmap: devolve cada setor tocado com um `db` representativo (65/75/85 para as bandas ≥60/≥70/≥80).
-- **`noisyBlocksToGeoJson`** — converte em `FeatureCollection<Point>` (lembre: GeoJSON é `[lon, lat]`).
+- **`buildBlockIndex`** — roda uma vez; decodifica coordenadas, monta grid de células (`CELL_DEG ≈ 1 km`), e se `blocks.dist` existir, constrói `Int32Array` de índices de distrito + copia `blocks.districts`.
+- **`computeExposure`** — moradores dentro de cada isófona (60/70/80 dB). Cada setor é um círculo de raio `SECTOR_R = 134 m`; usa fração de sobreposição círculo-círculo (área de lente) para eliminar falsos-zeros. Entre múltiplos helicópteros, cada morador conta uma vez, na banda mais severa.
+- **`computeNoisyBlocks`** — versão discreta para o heatmap: cada setor cujo centróide está dentro de R60 recebe um `db` representativo (65/75/85 para as bandas ≥60/≥70/≥80).
+- **`computeAffectedDistricts(ac, idx, maxResults=4)`** — para a aeronave selecionada, encontra os distritos com mais moradores dentro de R70 e devolve `AffectedDistrict[]` (nome + residentes, ordenado decrescente). Requer `idx.dist` e `idx.districts` (disponíveis quando `blocks.json` tem os campos). Exibido no card expandido do LiveTab.
+- **`noisyBlocksToGeoJson`** — converte em `FeatureCollection<Point>` (GeoJSON é `[lon, lat]`).
+
+### Semântica: live vs. diário
+
+| Função | Onde usado | O que calcula |
+|--------|-----------|---------------|
+| `computeExposure` | LiveTab (card expandido) | Moradores expostos **agora** (posição animada) |
+| `computeAffectedDistricts` | LiveTab (distritos ≥70 dB) | Distritos com mais moradores dentro de R70 **agora** |
+| `NoiseTab` (backend) | Aba Ruído | `maxResidents70` = pico histórico do dia (SQL `GREATEST`) |
 
 ## Visualização — `NoiseHeatmap`
 

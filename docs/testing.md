@@ -22,7 +22,7 @@
 | `stores.test.ts` | Stores Zustand | [data-and-state.md](./data-and-state.md) |
 | `useLandings.test.ts` | Contador de pousos (raio 350 m, 1× por aeronave/heliponto) | [data-and-state.md](./data-and-state.md) |
 | `noiseUtils.test.ts` | `metersToPixels`, `noiseRadiusM` (auto-consistência física, monotonicidade, valores de referência) | [noise-model.md](./noise-model.md) |
-| `exposureUtils.test.ts` | Pipeline completo: `buildBlockIndex` → `computeNoisyBlocks`/`computeExposure` → `noisyBlocksToGeoJson`; bandas cumulativas, dedupe entre aeronaves, lon-first no GeoJSON | [noise-model.md](./noise-model.md) |
+| `exposureUtils.test.ts` | Pipeline completo: `buildBlockIndex` (com e sem distrito) → `computeNoisyBlocks`/`computeExposure`/`computeAffectedDistricts` → `noisyBlocksToGeoJson`; bandas cumulativas, dedupe entre aeronaves, lon-first no GeoJSON, hierarquia de distritos por R70 | [noise-model.md](./noise-model.md) |
 | `geo.test.ts` | `isInsideSP` (bbox + ray-casting) | [architecture.md](./architecture.md) |
 | `helipadUtils.test.ts` | Distâncias, vizinhos, `removeLinesTouching`/`toggleLineKey` (identidade de Set p/ setState) | [architecture.md](./architecture.md) |
 | `format.test.ts` | `fmt`, `lerp`, `lerpPoint` | — |
