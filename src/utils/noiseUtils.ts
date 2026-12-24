@@ -54,16 +54,7 @@ export function noiseRadiusM(altitudeFt: number, targetDb: number): number {
  * zoom level, anchored at São Paulo's latitude.
  */
 export function metersToPixels(meters: number, zoom: number): number {
-  return (meters * Math.pow(2, zoom) * 256) / (2 * Math.PI * 6378137 * SP_LAT_COS)
-}
-
-/**
- * Returns the MapLibre zoom-interpolation expression that scales a metre
- * radius correctly as the user zooms in/out.
- */
-export function radiusExpr(meters: number): unknown {
-  const r10 = metersToPixels(meters, 10)
-  return ['interpolate', ['exponential', 2], ['zoom'], 10, r10, 11, r10 * 2]
+  return (meters * Math.pow(2, zoom) * 512) / (2 * Math.PI * 6378137 * SP_LAT_COS)
 }
 
 // dB gradient: red (near/loud) → orange → amber → yellow (70 dB limit)

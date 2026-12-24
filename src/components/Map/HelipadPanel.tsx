@@ -15,7 +15,6 @@ export function HelipadPanel() {
   const { data: helipads = [] }     = useHelipadsQuery()
   const { data: aircrafts = [] }    = useLiveAircrafts()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
-
   const hasVisibleAircraft = aircrafts.some(a => a.altitude && a.altitude > 0)
 
   const hasVisible = visibleCount > 0

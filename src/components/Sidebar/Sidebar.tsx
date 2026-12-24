@@ -88,7 +88,10 @@ export function Sidebar() {
 
         <footer className="px-4 pt-2 pb-2.5 border-t border-gray-100 text-center shrink-0 space-y-0.5">
           <p className="text-xs text-gray-500">{FOOTERS[tab]}</p>
-          <p className="text-[10px] text-gray-400">Fonte: ANAC · Prefeitura SP</p>
+          <p className="text-[10px] text-gray-400 leading-relaxed">
+            Captação via ADS-B aberto — helicópteros sem transponder ADS-B
+            ou rastreados por MLAT podem não aparecer.
+          </p>
         </footer>
       </div>
     </aside>

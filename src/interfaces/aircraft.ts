@@ -11,6 +11,7 @@ export interface Aircraft {
   captured_at:  string
   type:         'helicopter'
   city?:        string | null
+  model?:       string | null
 }
 
 export interface DailyAircraft {

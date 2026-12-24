@@ -7,8 +7,8 @@ describe('metersToPixels', () => {
     expect(metersToPixels(0, 14)).toBe(0)
   })
 
-  it('630 m no zoom 10 → ~4.5 px (escala do comentário original)', () => {
-    expect(metersToPixels(630, 10)).toBeCloseTo(4.5, 0)
+  it('630 m no zoom 10 → ~9.0 px (512px tile size, MapLibre GL JS default)', () => {
+    expect(metersToPixels(630, 10)).toBeCloseTo(9.0, 0)
   })
 
   it('dobra a cada nível de zoom (escala exponencial base 2)', () => {
