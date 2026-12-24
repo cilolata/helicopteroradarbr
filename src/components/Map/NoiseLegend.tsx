@@ -3,9 +3,9 @@ import { memo } from 'react'
 // L_Amax thresholds: 70 dB validated by Caillet et al. (Airbus/Bruitparif, 2024) as onset
 // of significant annoyance (NA70 events). 80 dB corresponds to NR-15 occupational limit at <1h.
 const ISOLINES = [
-  { hex: '#FF6500', label: '≥ 80 dB(A)', desc: 'incomodo severo · NR-15 <1h' },
-  { hex: '#FFA000', label: '75 dB(A)',   desc: '' },
-  { hex: '#FFEB3B', label: '70 dB(A)',   desc: 'início do incômodo (NA70)' },
+  { hex: '#FF3D00', label: '≥ 80 dB(A)', desc: 'incômodo severo · NR-15 <1h' },
+  { hex: '#FF9800', label: '≥ 70 dB(A)', desc: 'início do incômodo (NA70)' },
+  { hex: '#FFEB3B', label: '≥ 60 dB(A)', desc: 'audível no solo' },
 ] as const
 
 export const NoiseLegend = memo(function NoiseLegend() {

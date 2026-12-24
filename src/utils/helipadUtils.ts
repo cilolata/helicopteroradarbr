@@ -46,6 +46,29 @@ export function helipadLineKey(lat1: number, lon1: number, lat2: number, lon2: n
   return `${lat1},${lon1},${lat2},${lon2}`
 }
 
+/**
+ * Remove todas as linhas que tocam o heliponto em (lat, lon) — usado ao
+ * escondê-lo. Retorna o próprio Set quando nada muda (preserva identidade
+ * para o setState não re-renderizar à toa).
+ */
+export function removeLinesTouching(keys: Set<string>, lat: number, lon: number): Set<string> {
+  const coord = `${lat},${lon}`
+  const next = new Set<string>()
+  for (const key of keys) {
+    const parts = key.split(',')
+    if (`${parts[0]},${parts[1]}` !== coord && `${parts[2]},${parts[3]}` !== coord) next.add(key)
+  }
+  return next.size === keys.size ? keys : next
+}
+
+/** Alterna a presença de uma linha heliponto↔heliponto no Set (imutável). */
+export function toggleLineKey(keys: Set<string>, key: string): Set<string> {
+  const next = new Set(keys)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  return next
+}
+
 export function cycleLabel(diurno: number | null, vesp: number | null): string {
   const d = diurno ?? 0
   const v = vesp ?? 0

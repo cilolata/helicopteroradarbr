@@ -14,6 +14,7 @@
  *   - Nível mais alto prevalece quando um setor está sob dois helicópteros.
  */
 
+import type { FeatureCollection, Point } from 'geojson'
 import { noiseRadiusM, SP_LAT_COS, HELIPAD_ALT_FT } from './noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
 
@@ -81,7 +82,7 @@ export function buildBlockIndex(blocks: Blocks): BlockIndex {
  * Raio estimado de um setor censitário médio de SP.
  * Derivado de: √(1.521 × 10⁹ m² / 26.889 / π) ≈ 134 m.
  */
-const SECTOR_R = 134
+export const SECTOR_R = 134
 
 /**
  * Fração da área do círculo r1 (centrado a distância d) que cai dentro
@@ -131,7 +132,7 @@ export function computeExposure(
   const touched: number[] = []
 
   for (const ac of aircrafts) {
-    const altFt = (ac.altitude && ac.altitude > 0) ? ac.altitude : HELIPAD_ALT_FT
+    const altFt = (ac.altitude && ac.altitude > HELIPAD_ALT_FT) ? ac.altitude : HELIPAD_ALT_FT
 
     const R60 = noiseRadiusM(altFt, 60)
     if (R60 <= 0) continue
@@ -191,5 +192,90 @@ export function computeExposure(
     db60: Math.round(db60),
     db70: Math.round(db70),
     db80: Math.round(db80),
+  }
+}
+
+// ---- Heatmap por setor censitário ----------------------------------------
+
+/** Um setor censitário afetado pelo ruído, com dB representativo para coloração. */
+export interface NoisyBlock {
+  lat: number
+  lon: number
+  /** Valor representativo: 65 (banda ≥60 dB), 75 (≥70 dB), 85 (≥80 dB). */
+  db: number
+}
+
+/**
+ * Retorna os setores censitários que se sobrepõem a alguma isólinha de ruído,
+ * cada um com um dB representativo para renderização como heatmap.
+ *
+ * Um setor é incluído na banda X se qualquer parte de sua área (círculo de
+ * raio SECTOR_R) se sobrepõe ao disco de raio RX dB em torno da aeronave.
+ * Quando dois helicópteros afetam o mesmo setor, prevalece a banda mais severa.
+ */
+export function computeNoisyBlocks(
+  aircrafts: Aircraft[],
+  idx: BlockIndex,
+): NoisyBlock[] {
+  const n       = idx.pop.length
+  const maxBand = new Uint8Array(n)   // 0=nenhum, 1=≥60dB, 2=≥70dB, 3=≥80dB
+  const touched: number[] = []
+
+  for (const ac of aircrafts) {
+    const altFt = (ac.altitude && ac.altitude > HELIPAD_ALT_FT) ? ac.altitude : HELIPAD_ALT_FT
+    const R60   = noiseRadiusM(altFt, 60)
+    if (R60 <= 0) continue
+    const R70 = noiseRadiusM(altFt, 70)
+    const R80 = noiseRadiusM(altFt, 80)
+
+    // Inclui setores cujo círculo se sobrepõe ao disco de R60 dB
+    const searchR = R60 + SECTOR_R
+    const span    = Math.ceil(searchR / (CELL_DEG * M_PER_DEG)) + 1
+    const ci      = Math.trunc(ac.lat / CELL_DEG)
+    const cj      = Math.trunc(ac.lon / CELL_DEG)
+
+    for (let gi = ci - span; gi <= ci + span; gi++) {
+      for (let gj = cj - span; gj <= cj + span; gj++) {
+        const list = idx.grid.get(gi * 100_000 + gj)
+        if (!list) continue
+
+        for (const b of list) {
+          const dy      = (idx.lat[b] - ac.lat) * M_PER_DEG
+          const dx      = (idx.lon[b] - ac.lon) * M_PER_DEG * LON_SCALE
+          const groundM = Math.sqrt(dx*dx + dy*dy)
+          if (groundM > searchR) continue
+
+          // Banda = isólinha mais severa cujo disco sobrepõe o setor
+          const band = R80 > 0 && groundM < R80 + SECTOR_R ? 3
+                     : R70 > 0 && groundM < R70 + SECTOR_R ? 2
+                     : 1
+
+          if (maxBand[b] === 0) touched.push(b)
+          if (band > maxBand[b]) maxBand[b] = band
+        }
+      }
+    }
+  }
+
+  const result: NoisyBlock[] = []
+  for (const b of touched) {
+    result.push({
+      lat: idx.lat[b],
+      lon: idx.lon[b],
+      db:  maxBand[b] === 3 ? 85 : maxBand[b] === 2 ? 75 : 65,
+    })
+  }
+  return result
+}
+
+/** Converte os setores ruidosos no GeoJSON consumido pela source do heatmap. */
+export function noisyBlocksToGeoJson(blocks: NoisyBlock[]): FeatureCollection<Point> {
+  return {
+    type: 'FeatureCollection',
+    features: blocks.map(b => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [b.lon, b.lat] },
+      properties: { db: b.db },
+    })),
   }
 }

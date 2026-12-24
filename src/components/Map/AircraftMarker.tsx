@@ -3,11 +3,17 @@ import { useMap } from "react-map-gl/maplibre";
 import * as maplibregl from "maplibre-gl";
 import { Aircraft } from "../../interfaces/aircraft";
 import { makeHelicopterHtml } from "../../utils/markerIcon";
-import { lerp } from "../../utils/format";
+import { lerpPoint } from "../../utils/format";
+import {
+  setAnimatedPosition,
+  getAnimatedPosition,
+  clearAnimatedPosition,
+} from "../../utils/animatedPositions";
 import { POLL_MS } from "../../constants/AircraftMarker";
 
 function startLerp(
   marker: maplibregl.Marker,
+  icao: string,
   from: [number, number],
   to: [number, number],
   frameRef: React.MutableRefObject<number | undefined>,
@@ -15,7 +21,9 @@ function startLerp(
   const start = performance.now();
   function step(now: number) {
     const t = Math.min((now - start) / POLL_MS, 1);
-    marker.setLngLat([lerp(from[1], to[1], t), lerp(from[0], to[0], t)]);
+    const [lat, lon] = lerpPoint(from, to, t);
+    setAnimatedPosition(icao, lat, lon);
+    marker.setLngLat([lon, lat]);
     if (t < 1) frameRef.current = requestAnimationFrame(step);
   }
   frameRef.current = requestAnimationFrame(step);
@@ -30,7 +38,6 @@ interface Props {
 export function AircraftMarker({ ac, tracked, onSelect }: Props) {
   const { current: mapRef } = useMap();
   const markerRef   = useRef<maplibregl.Marker | null>(null);
-  const prevPos     = useRef<[number, number]>([ac.lat, ac.lon]);
   const frameRef    = useRef<number>();
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
@@ -55,29 +62,34 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
 
     marker.getElement().style.zIndex = "10";
     markerRef.current = marker;
-    prevPos.current = [ac.lat, ac.lon];
+    setAnimatedPosition(ac.icao_hex, ac.lat, ac.lon);
 
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      clearAnimatedPosition(ac.icao_hex);
       marker.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapRef]);
 
-  // Smooth position lerp between polls
+  // Smooth position lerp — starts from the registry's current *animated*
+  // position so a mid-animation poll never causes a visible jump back to the
+  // previous server position.
   useEffect(() => {
     const marker = markerRef.current;
     if (!marker) return;
-    const from = prevPos.current;
-    const to: [number, number] = [ac.lat, ac.lon];
-    prevPos.current = to;
-    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    // Copy: the registry array is mutated in place by each lerp frame, so
+    // aliasing it as `from` would corrupt the interpolation start point.
+    const p = getAnimatedPosition(ac.icao_hex);
+    const from: [number, number] = p ? [p[0], p[1]] : [ac.lat, ac.lon];
+    const to:   [number, number] = [ac.lat, ac.lon];
     if (from[0] === to[0] && from[1] === to[1]) return;
-    startLerp(marker, from, to, frameRef);
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    startLerp(marker, ac.icao_hex, from, to, frameRef);
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, [ac.lat, ac.lon]);
+  }, [ac.lat, ac.lon, ac.icao_hex]);
 
   // Update icon when tracked state or heading changes
   useEffect(() => {

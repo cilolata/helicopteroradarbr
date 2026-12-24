@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import MapGL, { Source, Layer, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
-import type { FeatureCollection } from "geojson";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore – ?worker&url bundles the worker and returns its asset URL
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -14,12 +13,13 @@ setWorkerUrl(maplibreWorkerUrl);
 
 import { Aircraft } from "../../interfaces/aircraft";
 import { Helipad } from "../../interfaces/helipad";
-import { helipadLineKey } from "../../utils/helipadUtils";
+import { helipadLineKey, removeLinesTouching, toggleLineKey } from "../../utils/helipadUtils";
 import { AircraftMarker } from "./AircraftMarker";
 import { HelipadMarker } from "./HelipadMarker";
-import { MapAutoFit, MapTracker, MapClickDeselect } from "./MapControls";
-import { NoiseLayer } from "./NoiseLayer";
+import { MapBehaviors } from "./MapBehaviors";
+import { NoiseHeatmap } from "./NoiseHeatmap";
 import { TrackLayer } from "./TrackLayer";
+import { useDeceaRoutes } from "../../queries/useDeceaRoutes";
 import {
   MAP_STYLE, helipadLineL,
   routeObrig, routeObrigCasing,
@@ -48,49 +48,27 @@ export function Map({
   onToggleHelipad,
 }: Props) {
   const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(new Set());
+  const { data: routesGeoJson } = useDeceaRoutes();
 
-  const routesGeoJson = useRef<FeatureCollection | null>(null);
-  const [routesLoaded, setRoutesLoaded] = useState(false);
-  useEffect(() => {
-    fetch("/decea_routes.json")
-      .then((r) => r.json())
-      .then((data) => { routesGeoJson.current = data; setRoutesLoaded(true); })
-      .catch(() => {});
-  }, []);
+  const handleDeselect = useCallback(() => {
+    onDeselect();
+    setHelipadLineKeys(new Set());
+  }, [onDeselect]);
+
+  // Cleans up line keys for a helipad being hidden, then toggles its visibility.
+  // Replaces the old useEffect-based sync that derived state from state.
+  const handleToggleHelipad = useCallback((idx: number) => {
+    if (visibleHelipadIndices.has(idx)) {
+      const hp = helipads[idx];
+      if (hp) setHelipadLineKeys(prev => removeLinesTouching(prev, hp.lat, hp.lon));
+    }
+    onToggleHelipad(idx);
+  }, [helipads, onToggleHelipad, visibleHelipadIndices]);
 
   const toggleLine = useCallback((line: [[number, number], [number, number]]) => {
     const k = helipadLineKey(line[0][0], line[0][1], line[1][0], line[1][1]);
-    setHelipadLineKeys((prev) => {
-      const next = new Set(prev);
-      next.has(k) ? next.delete(k) : next.add(k);
-      return next;
-    });
+    setHelipadLineKeys(prev => toggleLineKey(prev, k));
   }, []);
-
-  // Remove lines whose helipad has been hidden.
-  // Intentionally omits `helipads` from deps — it never changes after mount.
-  useEffect(() => {
-    if (helipadLineKeys.size === 0) return;
-    const visibleCoords = new Set(
-      helipads
-        .filter((_, i) => visibleHelipadIndices.has(i))
-        .map((hp) => `${hp.lat},${hp.lon}`),
-    );
-    setHelipadLineKeys((prev) => {
-      const next = new Set<string>();
-      for (const key of prev) {
-        const [lat1, lon1, lat2, lon2] = key.split(",");
-        if (
-          visibleCoords.has(`${lat1},${lon1}`) &&
-          visibleCoords.has(`${lat2},${lon2}`)
-        ) {
-          next.add(key);
-        }
-      }
-      return next.size === prev.size ? prev : next;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleHelipadIndices]);
 
   const helipadLinesJson = useMemo(() => {
     if (helipadLineKeys.size === 0) return null;
@@ -115,19 +93,16 @@ export function Map({
       style={{ width: "100%", height: "100%" }}
     >
       <NavigationControl position="bottom-right" />
-      <MapClickDeselect
-        onDeselect={() => {
-          onDeselect();
-          setHelipadLineKeys(new Set());
-        }}
+      <MapBehaviors
+        aircrafts={aircrafts}
+        trackedIcao={trackedIcao}
+        onDeselect={handleDeselect}
       />
-      <MapAutoFit aircrafts={aircrafts} />
-      <MapTracker aircrafts={aircrafts} trackedIcao={trackedIcao} />
-      <NoiseLayer aircrafts={aircrafts} />
-      <TrackLayer trackPath={trackPath} />
+      <NoiseHeatmap aircrafts={aircrafts} />
+      <TrackLayer trackPath={trackPath} trackedIcao={trackedIcao} />
 
-      {routesLoaded && routesGeoJson.current && (
-        <Source id="decea-routes" type="geojson" data={routesGeoJson.current}>
+      {routesGeoJson && (
+        <Source id="decea-routes" type="geojson" data={routesGeoJson}>
           <Layer {...routeRecomCasing} />
           <Layer {...routeObrigCasing} />
           <Layer {...routeRecom} />
@@ -148,7 +123,7 @@ export function Map({
             key={i}
             hp={hp}
             allHelipads={helipads}
-            onHide={() => onToggleHelipad(i)}
+            onHide={() => handleToggleHelipad(i)}
             onToggleLine={toggleLine}
             activeLineKeys={helipadLineKeys}
           />
