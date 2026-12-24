@@ -2,14 +2,13 @@ import useSWR from 'swr'
 import { API_BASE } from '../config'
 
 export interface NoiseDistrict {
-  code:        string
-  name:        string
-  lat:         number | null
-  lon:         number | null
-  min60:       number
-  min70:       number
-  min80:       number
-  personMin70: number
+  code:           string
+  name:           string
+  lat:            number | null
+  lon:            number | null
+  maxResidents60: number
+  maxResidents70: number
+  maxResidents80: number
 }
 
 interface NoiseDistrictsResponse {

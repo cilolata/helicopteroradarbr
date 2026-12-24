@@ -86,14 +86,6 @@ export function LiveTab() {
   const { trackedIcao, toggle }  = useTrackingStore()
   const { data: todayList = [] }  = useHistoryAircrafts(todayBRT())
 
-  if (aircrafts.length === 0) {
-    return (
-      <li className="px-4 py-10 text-center text-base text-gray-400">
-        Aguardando dados...
-      </li>
-    )
-  }
-
   return (
     <>
       {/* Total de voos do dia */}
@@ -103,6 +95,11 @@ export function LiveTab() {
           {todayList.length}
         </span>
       </li>
+      {aircrafts.length === 0 && (
+        <li className="px-4 py-10 text-center text-base text-gray-400">
+          Aguardando dados...
+        </li>
+      )}
       {aircrafts.map((ac, index) => {
         const isTracked = trackedIcao === ac.icao_hex
         return (
