@@ -3,7 +3,6 @@ import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { HelipadTab } from '../Sidebar/HelipadTab'
-import { NoiseLegend } from './NoiseLegend'
 
 const BTN_BASE = `flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
                   backdrop-blur-sm shadow-sm border transition-all`
@@ -15,8 +14,6 @@ export function HelipadPanel() {
   const { data: helipads = [] }     = useHelipadsQuery()
   const { data: aircrafts = [] }    = useLiveAircrafts()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
-  const hasVisibleAircraft = aircrafts.some(a => a.altitude && a.altitude > 0)
-
   const hasVisible = visibleCount > 0
   const loaded     = helipads.length > 0
 
@@ -60,9 +57,6 @@ export function HelipadPanel() {
         </div>
         <p className="mt-0.5 text-[10px] text-gray-400">Fonte: DECEA</p>
       </div>
-
-      {/* Noise legend — only when there are aircraft with altitude data */}
-      {hasVisibleAircraft && <NoiseLegend />}
 
       {/* Helipad panel */}
       {open && (

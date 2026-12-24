@@ -3,7 +3,7 @@ import type { FeatureCollection, Feature, Point } from 'geojson'
 import { useMap, Source, Layer } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
 import { Aircraft } from '../../interfaces/aircraft'
-import { metersToPixels, noiseRadiusM, phaseToColor } from '../../utils/noiseUtils'
+import { metersToPixels, noiseRadiusM, phaseToColor, HELIPAD_ALT_FT } from '../../utils/noiseUtils'
 import { lerp } from '../../utils/format'
 import { POLL_MS } from '../../constants/AircraftMarker'
 
@@ -87,10 +87,13 @@ export function NoiseLayer({ aircrafts }: { aircrafts: Aircraft[] }) {
     }
 
     for (const ac of aircrafts) {
-      const hasAlt     = !!(ac.altitude && ac.altitude > 0)
-      const maxRadiusM = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_DB)   : 0
-      const r75m       = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_75DB) : 0
-      const r80m       = hasAlt ? noiseRadiusM(ac.altitude!, TARGET_80DB) : 0
+      // Sem altitude → heliporto/pousado: usa fallback de 30 m AGL para mostrar
+      // o impacto real na vizinhança (quanto mais baixo, maior o anel).
+      const altFt      = (ac.altitude && ac.altitude > 0) ? ac.altitude : HELIPAD_ALT_FT
+      const hasAlt     = true
+      const maxRadiusM = noiseRadiusM(altFt, TARGET_DB)
+      const r75m       = noiseRadiusM(altFt, TARGET_75DB)
+      const r80m       = noiseRadiusM(altFt, TARGET_80DB)
       const existing   = posMap.get(ac.icao_hex)
 
       if (!existing) {

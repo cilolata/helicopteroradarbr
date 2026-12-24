@@ -21,6 +21,10 @@ const ALPHA_DBK = 1.9   // atmospheric absorption (dB/km)
 const FEET_TO_M = 0.3048
 const SP_MSL_M  = 760   // mean SP terrain elevation above MSL (m)
 
+// Altitude usada quando não há dado (pousado/heliporto): 30 m acima do terreno de SP.
+// Representa operação em rooftop típico do centro — quanto mais baixo, maior o impacto.
+export const HELIPAD_ALT_FT = Math.round((SP_MSL_M + 30) / FEET_TO_M) // ≈ 2592 ft
+
 function slantLp(slantM: number): number {
   return L_REF_DB
     + 20 * Math.log10(D_REF_M / slantM)

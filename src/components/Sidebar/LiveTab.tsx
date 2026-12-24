@@ -50,15 +50,13 @@ const BANDS = [
 
 function AircraftExposure({ ac }: { ac: Aircraft }) {
   const exposure: ExposureResult = useExposure([ac])
-  if (!ac.altitude || ac.altitude <= 0) return null
-
   const visible = BANDS.filter(b => exposure[b.key] > 0)
 
   return (
     <div className="rounded-xl px-3 py-2 col-span-2" style={{ background: 'rgba(255,255,255,0.6)' }}>
       <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-1">Moradores expostos</p>
       {visible.length === 0 ? (
-        <p className="text-xs text-gray-400">nenhum setor atingido</p>
+        <p className="text-xs text-gray-400">sem dados</p>
       ) : (
         <div className="space-y-0.5">
           {visible.map(({ key, label, color }) => (
@@ -70,7 +68,8 @@ function AircraftExposure({ ac }: { ac: Aircraft }) {
               <span className="text-[10px] text-gray-500">{label}</span>
             </div>
           ))}
-          <p className="text-[9px] text-gray-400 mt-0.5">IBGE Censo 2022 · ISO 9613-2</p>
+          <p className="text-[9px] text-amber-600 mt-0.5 font-medium">⚠ apenas uma estimativa</p>
+          <p className="text-[9px] text-gray-400">IBGE Censo 2022 · ISO 9613-2 · campo livre</p>
         </div>
       )}
     </div>

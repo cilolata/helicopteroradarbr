@@ -14,7 +14,7 @@
  *   - Nível mais alto prevalece quando um setor está sob dois helicópteros.
  */
 
-import { noiseRadiusM, SP_LAT_COS } from './noiseUtils'
+import { noiseRadiusM, SP_LAT_COS, HELIPAD_ALT_FT } from './noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
 
 // ---- Tipos públicos -------------------------------------------------------
@@ -131,9 +131,9 @@ export function computeExposure(
   const touched: number[] = []
 
   for (const ac of aircrafts) {
-    if (!ac.altitude || ac.altitude <= 0) continue
+    const altFt = (ac.altitude && ac.altitude > 0) ? ac.altitude : HELIPAD_ALT_FT
 
-    const R60 = noiseRadiusM(ac.altitude, 60)
+    const R60 = noiseRadiusM(altFt, 60)
     if (R60 <= 0) continue
     const R70 = noiseRadiusM(ac.altitude, 70)
     const R80 = noiseRadiusM(ac.altitude, 80)
