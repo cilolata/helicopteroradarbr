@@ -135,8 +135,8 @@ export function computeExposure(
 
     const R60 = noiseRadiusM(altFt, 60)
     if (R60 <= 0) continue
-    const R70 = noiseRadiusM(ac.altitude, 70)
-    const R80 = noiseRadiusM(ac.altitude, 80)
+    const R70 = noiseRadiusM(altFt, 70)
+    const R80 = noiseRadiusM(altFt, 80)
 
     // Células do grid a verificar (bounding-box + margem de um setor)
     const searchR = R60 + SECTOR_R
