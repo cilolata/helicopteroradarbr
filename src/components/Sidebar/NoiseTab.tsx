@@ -34,7 +34,7 @@ interface RowProps {
 
 function DistrictRow({ d, rank, max }: RowProps) {
   const [open, setOpen] = useState(false)
-  const barW = max > 0 ? (d.min70 / max) * 100 : 0
+  const barW = max > 0 ? (d.personMin70 / max) * 100 : 0
   const color = bandColor(d)
 
   return (
@@ -51,7 +51,7 @@ function DistrictRow({ d, rank, max }: RowProps) {
             {d.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}
           </span>
           <span className="text-xs font-mono font-semibold tabular-nums shrink-0" style={{ color }}>
-            {fmtMin(d.min70)}
+            {fmtPop(d.personMin70)}
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export function NoiseTab() {
   const top = districts.slice(0, 10)
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? districts : top
-  const max70 = visible.length > 0 ? visible[0].min70 : 0
+  const max70 = visible.length > 0 ? visible[0].personMin70 : 0
 
   return (
     <>
@@ -102,7 +102,7 @@ export function NoiseTab() {
       <div className="px-4 py-2 flex items-center gap-1.5 border-b border-gray-100 bg-gray-50">
         <span className="text-gray-400 text-xs shrink-0">ℹ</span>
         <p className="text-xs text-gray-500 leading-snug">
-          Distritos com mais minutos de ruído ≥70 dB no dia
+          Distritos por população exposta a ≥70 dB no dia
         </p>
       </div>
 
