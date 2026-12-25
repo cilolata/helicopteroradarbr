@@ -1,6 +1,6 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react'
 import { Aircraft } from '../interfaces/aircraft'
-import { API_BASE } from '../config'
+import { API_BASE, apiFetch } from '../config'
 
 type Path = [number, number][]
 
@@ -12,7 +12,7 @@ async function fetchRoute(
   onLoaded: (historical: Path) => void,
 ): Promise<void> {
   try {
-    const r = await fetch(`${API_BASE}/aircrafts/${icao}/route`, { signal })
+    const r = await apiFetch(`${API_BASE}/aircrafts/${icao}/route`, { signal })
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
     const data: { lat: number; lon: number }[] = await r.json()
     if (!cancelledRef.current && loadingIcaoRef.current === icao)

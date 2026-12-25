@@ -1,6 +1,6 @@
 import useSWR from 'swr'
 import { DailyAircraft } from '../interfaces/aircraft'
-import { API_BASE } from '../config'
+import { API_BASE, apiFetch } from '../config'
 import { isBlockedCallsign } from '../utils/blocklist'
 
 function todayBRT() {
@@ -8,7 +8,7 @@ function todayBRT() {
 }
 
 async function fetchHistory(url: string): Promise<DailyAircraft[]> {
-  const res = await fetch(url)
+  const res = await apiFetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data: DailyAircraft[] = await res.json()
   return data.filter(ac => !isBlockedCallsign(ac.last_callsign))

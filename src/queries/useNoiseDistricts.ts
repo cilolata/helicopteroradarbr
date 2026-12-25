@@ -1,5 +1,5 @@
 import useSWR from 'swr'
-import { API_BASE } from '../config'
+import { API_BASE, apiFetch } from '../config'
 
 export interface NoiseDistrict {
   code:           string
@@ -18,7 +18,7 @@ interface NoiseDistrictsResponse {
 }
 
 async function fetcher(url: string): Promise<NoiseDistrictsResponse> {
-  const res = await fetch(url)
+  const res = await apiFetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }
