@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { metersToPixels, noiseRadiusM, effectiveAltFt, HELIPAD_ALT_FT } from '../utils/noiseUtils'
+import { describe, expect, it } from 'vitest'
+import { effectiveAltFt, HELIPAD_ALT_FT, metersToPixels, noiseRadiusM } from '../utils/noiseUtils'
 
 describe('metersToPixels', () => {
   it('0 metros → 0 pixels em qualquer zoom', () => {

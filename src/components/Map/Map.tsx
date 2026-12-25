@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
-import MapGL, { Source, Layer, NavigationControl } from 'react-map-gl/maplibre'
+import MapGL, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { setWorkerUrl } from 'maplibre-gl'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore – ?worker&url bundles the worker and returns its asset URL
+// @ts-expect-error – ?worker&url bundles the worker and returns its asset URL
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 // Must run before any map instance is created.
@@ -11,24 +11,24 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 // so we override it explicitly with the bundled asset URL.
 setWorkerUrl(maplibreWorkerUrl)
 
-import { Aircraft } from '../../interfaces/aircraft'
-import { Helipad } from '../../interfaces/helipad'
+import {
+  helipadLineL,
+  MAP_STYLE,
+  routeLabel,
+  routeObrig,
+  routeObrigCasing,
+  routeRecom,
+  routeRecomCasing,
+} from '../../constants/Map'
+import type { Aircraft } from '../../interfaces/aircraft'
+import type { Helipad } from '../../interfaces/helipad'
+import { useDeceaRoutes } from '../../queries/useDeceaRoutes'
 import { helipadLineKey, removeLinesTouching, toggleLineKey } from '../../utils/helipadUtils'
 import { AircraftMarker } from './AircraftMarker'
 import { HelipadMarker } from './HelipadMarker'
 import { MapBehaviors } from './MapBehaviors'
 import { NoiseHeatmap } from './NoiseHeatmap'
 import { TrackLayer } from './TrackLayer'
-import { useDeceaRoutes } from '../../queries/useDeceaRoutes'
-import {
-  MAP_STYLE,
-  helipadLineL,
-  routeObrig,
-  routeObrigCasing,
-  routeRecom,
-  routeRecomCasing,
-  routeLabel,
-} from '../../constants/Map'
 
 interface Props {
   aircrafts: Aircraft[]

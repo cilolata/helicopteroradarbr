@@ -1,9 +1,9 @@
-import React from 'react'
-import { Helipad } from '../../interfaces/helipad'
-import { NearestHelipad, cycleLabel, helipadLineKey, fmtDist } from '../../utils/helipadUtils'
+import type React from 'react'
+import { EIV_BADGE } from '../../constants/HelipadPopup'
+import type { Helipad } from '../../interfaces/helipad'
+import { cycleLabel, fmtDist, helipadLineKey, type NearestHelipad } from '../../utils/helipadUtils'
 import { ExternalLink } from '../common/ExternalLink'
 import { PermitSection } from '../helipad/PermitSection'
-import { EIV_BADGE } from '../../constants/HelipadPopup'
 
 interface Props {
   hp: Helipad
@@ -39,6 +39,7 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
       <div className="flex justify-between items-start gap-2 mb-2">
         <span className="font-semibold text-white leading-tight text-sm">{hp.name}</span>
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation()
             onClose()
@@ -148,6 +149,7 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
             const active = lineActive(n)
             return (
               <button
+                type="button"
                 key={`${n.lat},${n.lon}`}
                 onClick={(e) => handleToggleLine(e, n)}
                 title={active ? 'Remover traçado' : 'Traçar linha até este heliponto'}

@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { useBlocksQuery } from '../queries/useBlocksQuery'
-import { buildBlockIndex, computeExposure, computeAffectedDistricts } from '../utils/exposureUtils'
 import type { Aircraft } from '../interfaces/aircraft'
-import type { BlockIndex, ExposureResult, AffectedDistrict } from '../utils/exposureUtils'
+import { useBlocksQuery } from '../queries/useBlocksQuery'
+import type { AffectedDistrict, BlockIndex, ExposureResult } from '../utils/exposureUtils'
+import { buildBlockIndex, computeAffectedDistricts, computeExposure } from '../utils/exposureUtils'
 
 const ZERO: ExposureResult = { db60: 0, db70: 0, db80: 0 }
 

@@ -1,10 +1,10 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
-  setAnimatedPosition,
-  getAnimatedPosition,
   clearAnimatedPosition,
-  withAnimatedPositions,
+  getAnimatedPosition,
   positionsSignature,
+  setAnimatedPosition,
+  withAnimatedPositions,
 } from '../utils/animatedPositions'
 import { lerp } from '../utils/format'
 

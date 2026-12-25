@@ -1,5 +1,5 @@
-import useSWRImmutable from 'swr/immutable'
 import type { FeatureCollection } from 'geojson'
+import useSWRImmutable from 'swr/immutable'
 
 export function useDeceaRoutes() {
   return useSWRImmutable<FeatureCollection, Error>('/decea_routes.json', (url: string) =>

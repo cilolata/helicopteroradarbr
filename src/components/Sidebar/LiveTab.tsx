@@ -1,11 +1,11 @@
 import { FaHelicopter } from 'react-icons/fa'
-import { fmt } from '../../utils/format'
-import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
-import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
-import { useTrackingStore } from '../../stores/trackingStore'
-import { useExposure, useAffectedDistricts } from '../../hooks/useExposure'
+import { useAffectedDistricts, useExposure } from '../../hooks/useExposure'
 import type { Aircraft } from '../../interfaces/aircraft'
+import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
+import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
+import { useTrackingStore } from '../../stores/trackingStore'
 import type { ExposureResult } from '../../utils/exposureUtils'
+import { fmt } from '../../utils/format'
 
 function todayBRT() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })

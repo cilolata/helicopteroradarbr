@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { isInsideSP } from '../utils/geo'
 
 describe('isInsideSP — ray-casting no polígono do município de SP', () => {

@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Marker } from 'react-map-gl/maplibre'
-import { Helipad } from '../../interfaces/helipad'
+import type { Helipad } from '../../interfaces/helipad'
 import { helipadsWithinRadius } from '../../utils/helipadUtils'
 import { HelipadPopup } from './HelipadPopup'
 
@@ -26,6 +26,7 @@ export function HelipadMarker({ hp, allHelipads, onHide, onToggleLine, activeLin
     <Marker latitude={hp.lat} longitude={hp.lon} anchor="center" style={{ zIndex: showInfo ? 1000 : 1 }}>
       <div className="relative">
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation()
             setShowInfo((s) => !s)

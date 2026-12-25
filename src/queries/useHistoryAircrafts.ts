@@ -1,6 +1,6 @@
 import useSWR from 'swr'
-import { DailyAircraft } from '../interfaces/aircraft'
 import { API_BASE, apiFetch } from '../config'
+import type { DailyAircraft } from '../interfaces/aircraft'
 import { isBlockedCallsign } from '../utils/blocklist'
 
 function todayBRT() {

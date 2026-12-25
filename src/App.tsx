@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react'
-import { Map } from './components/Map/Map'
-import { Sidebar } from './components/Sidebar/Sidebar'
+import { useEffect, useState } from 'react'
 import { ErrorBanner } from './components/common/ErrorBanner'
 import { HamburgerButton } from './components/common/HamburgerButton'
-import { useLiveAircrafts } from './queries/useLiveAircrafts'
-import { useHelipadsQuery } from './queries/useHelipadsQuery'
-import { useTrackingStore } from './stores/trackingStore'
-import { useHelipadUiStore } from './stores/helipadUiStore'
-import { useTrackPath } from './hooks/useTrackPath'
-import { useLandings } from './hooks/useLandings'
 import { HelipadPanel } from './components/Map/HelipadPanel'
+import { Map } from './components/Map/Map'
+import { Sidebar } from './components/Sidebar/Sidebar'
+import { useLandings } from './hooks/useLandings'
+import { useTrackPath } from './hooks/useTrackPath'
+import { useHelipadsQuery } from './queries/useHelipadsQuery'
+import { useLiveAircrafts } from './queries/useLiveAircrafts'
+import { useHelipadUiStore } from './stores/helipadUiStore'
+import { useTrackingStore } from './stores/trackingStore'
 
 export default function App() {
   return <AppLayout />
@@ -27,7 +27,7 @@ function AppLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const trackedAircraft = aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null
+  const _trackedAircraft = aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null
 
   useEffect(() => {
     if (!trackedIcao) return

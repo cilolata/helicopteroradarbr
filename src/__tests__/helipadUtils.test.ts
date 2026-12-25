@@ -1,17 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { Helipad } from '../types/helipad'
 import {
-  distanceM,
-  helipadsWithinRadius,
-  fmtDist,
-  nearestHelipads,
   cycleLabel,
+  distanceM,
+  fmtDist,
   helipadLineKey,
+  helipadsWithinRadius,
+  nearestHelipads,
   removeLinesTouching,
   toggleLineKey,
 } from '../utils/helipadUtils'
-import type { Helipad } from '../types/helipad'
-import * as fs from 'fs'
-import * as path from 'path'
 
 // ─── fixtures ────────────────────────────────────────────────────────────────
 

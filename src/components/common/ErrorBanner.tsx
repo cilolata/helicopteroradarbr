@@ -16,6 +16,7 @@ export function ErrorBanner({ message, onRetry }: Props) {
       <span className="text-gray-200">{message}</span>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
           className="shrink-0 text-xs text-red-300 hover:text-white
                      underline underline-offset-2 transition-colors"

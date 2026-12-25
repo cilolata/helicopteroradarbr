@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { SWRConfig } from 'swr'
 import React from 'react'
+import { SWRConfig } from 'swr'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Aircraft } from '../interfaces/aircraft'
 
 // ─── SWR wrapper with isolated cache per test ──────────────────────────────

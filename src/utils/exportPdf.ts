@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { ExportRow } from '../interfaces/export'
+import type { ExportRow } from '../interfaces/export'
 import { isBlockedCallsign } from './blocklist'
 
 function fmtTime(iso: string) {
@@ -33,7 +33,9 @@ export function exportToPdf(rows: ExportRow[], date: string, city = 'SP') {
     'Aeronaves da polícia são omitidas do mapa e dos registros.',
     `Cada entrada no perímetro de ${cityLabel} é contabilizada como um sobrevoo independente, mesmo que seja da mesma aeronave.`,
   ]
-  notices.forEach((txt, i) => doc.text(txt, 14, 27 + i * 4.5))
+  notices.forEach((txt, i) => {
+    doc.text(txt, 14, 27 + i * 4.5)
+  })
   doc.setTextColor(0)
 
   autoTable(doc, {

@@ -1,11 +1,11 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
-import { Helipad } from '../../interfaces/helipad'
+import type { Helipad } from '../../interfaces/helipad'
+import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
+import { useHelipadUiStore } from '../../stores/helipadUiStore'
 import { cycleLabel } from '../../utils/helipadUtils'
 import { ExternalLink } from '../common/ExternalLink'
 import { PermitSection } from '../helipad/PermitSection'
-import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
-import { useHelipadUiStore } from '../../stores/helipadUiStore'
 
 interface SortedHelipad extends Helipad {
   _origIdx: number
@@ -61,6 +61,7 @@ export function HelipadTab() {
                        placeholder-gray-400"
           />
           <button
+            type="button"
             onClick={() => toggleAll(helipads.length)}
             title={visibleIndices.size === helipads.length ? 'Ocultar todos' : 'Mostrar todos'}
             className="shrink-0 flex items-center justify-center w-8 h-7 rounded-lg border transition-colors"
@@ -96,6 +97,7 @@ export function HelipadTab() {
           >
             <div className="flex items-center gap-2 px-4 py-2.5">
               <button
+                type="button"
                 onClick={() => toggle(hp._origIdx)}
                 title={isVisible ? 'Ocultar ícone no mapa' : 'Mostrar ícone no mapa'}
                 className="shrink-0 w-4 h-4 rounded-full border flex items-center justify-center
@@ -110,6 +112,7 @@ export function HelipadTab() {
               </button>
 
               <button
+                type="button"
                 onClick={() => toggle(hp._origIdx)}
                 title={isVisible ? 'Ocultar ícone no mapa' : 'Mostrar ícone no mapa'}
                 className="min-w-0 flex-1 text-left"
@@ -145,6 +148,7 @@ export function HelipadTab() {
                   <span className="text-sm font-bold tabular-nums text-gray-300">—</span>
                 )}
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     setExpandedIdx(isExpanded ? null : hp._origIdx)

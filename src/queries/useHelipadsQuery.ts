@@ -1,5 +1,5 @@
 import useSWRImmutable from 'swr/immutable'
-import { Helipad } from '../interfaces/helipad'
+import type { Helipad } from '../interfaces/helipad'
 
 async function fetchHelipads(url: string): Promise<Helipad[]> {
   const res = await fetch(url)

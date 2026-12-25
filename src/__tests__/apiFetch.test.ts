@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -45,7 +45,7 @@ describe('apiFetch — sem VITE_API_KEY', () => {
 
     await apiFetch('/aircrafts', { headers: { Accept: 'application/json' } })
 
-    expect(capturedHeaders()['Accept']).toBe('application/json')
+    expect(capturedHeaders().Accept).toBe('application/json')
     expect(capturedHeaders()['X-Api-Key']).toBeUndefined()
   })
 })
@@ -72,7 +72,7 @@ describe('apiFetch — com VITE_API_KEY configurada', () => {
     await apiFetch('/aircrafts', { headers: { Accept: 'application/json' } })
 
     expect(capturedHeaders()['X-Api-Key']).toBe('test-secret')
-    expect(capturedHeaders()['Accept']).toBe('application/json')
+    expect(capturedHeaders().Accept).toBe('application/json')
   })
 
   it('passa signal ao fetch quando fornecido', async () => {

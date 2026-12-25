@@ -18,8 +18,8 @@
  */
 
 import type { FeatureCollection, Point } from 'geojson'
-import { noiseRadiusM, SP_LAT_COS, effectiveAltFt } from './noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
+import { effectiveAltFt, noiseRadiusM, SP_LAT_COS } from './noiseUtils'
 
 // ---- Tipos públicos -------------------------------------------------------
 
@@ -318,7 +318,7 @@ export function computeAffectedDistricts(ac: Aircraft, idx: BlockIndex, maxResul
     .sort((a, b) => b[1] - a[1])
     .slice(0, maxResults)
     .map(([di, residents]) => ({
-      name: idx.districts![di]?.name ?? '',
+      name: idx.districts?.[di]?.name ?? '',
       residents: Math.round(residents),
     }))
     .filter((d) => d.name)

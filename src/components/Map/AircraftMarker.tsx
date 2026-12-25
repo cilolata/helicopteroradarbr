@@ -1,11 +1,11 @@
+import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
-import * as maplibregl from 'maplibre-gl'
-import { Aircraft } from '../../interfaces/aircraft'
-import { makeHelicopterHtml } from '../../utils/markerIcon'
-import { lerpPoint } from '../../utils/format'
-import { setAnimatedPosition, getAnimatedPosition, clearAnimatedPosition } from '../../utils/animatedPositions'
 import { POLL_MS } from '../../constants/AircraftMarker'
+import type { Aircraft } from '../../interfaces/aircraft'
+import { clearAnimatedPosition, getAnimatedPosition, setAnimatedPosition } from '../../utils/animatedPositions'
+import { lerpPoint } from '../../utils/format'
+import { makeHelicopterHtml } from '../../utils/markerIcon'
 
 function startLerp(
   marker: maplibregl.Marker,
@@ -70,7 +70,7 @@ export function AircraftMarker({ ac, tracked, onSelect }: Props) {
       marker.remove()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapRef])
+  }, [mapRef, ac.lat, tracked, ac.track, ac.lon, ac.icao_hex])
 
   // Smooth position lerp — starts from the registry's current *animated*
   // position so a mid-animation poll never causes a visible jump back to the

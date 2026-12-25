@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { SWRConfig } from 'swr'
 import React from 'react'
+import { SWRConfig } from 'swr'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DailyAircraft } from '../interfaces/aircraft'
 
 // ─── SWR wrapper with isolated cache per test ──────────────────────────────
@@ -30,7 +30,7 @@ function todayBRT() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
-function pastDate() {
+function _pastDate() {
   const d = new Date()
   d.setDate(d.getDate() - 7)
   return d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })

@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface Props {
   open: boolean
   onClick: () => void
@@ -8,6 +6,7 @@ interface Props {
 export function HamburgerButton({ open, onClick }: Props) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className="md:hidden absolute top-3 left-3 z-30
                  bg-gray-900/90 backdrop-blur-sm text-white p-2.5

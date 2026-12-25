@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { useLandings } from '../hooks/useLandings'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
-import type { Helipad } from '../types/helipad'
 import type { Aircraft } from '../types/aircraft'
+import type { Helipad } from '../types/helipad'
 
 // ─── fixtures ─────────────────────────────────────────────────────────────────
 

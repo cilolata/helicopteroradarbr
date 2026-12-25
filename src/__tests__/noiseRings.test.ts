@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { noiseRingsGeoJson } from '../utils/noiseRings'
-import { noiseRadiusM, HELIPAD_ALT_FT } from '../utils/noiseUtils'
+import { describe, expect, it } from 'vitest'
 import type { Aircraft } from '../interfaces/aircraft'
+import { noiseRingsGeoJson } from '../utils/noiseRings'
+import { HELIPAD_ALT_FT, noiseRadiusM } from '../utils/noiseUtils'
 
 /**
  * Anéis de isólinha: polígonos geográficos exatos centrados na aeronave.
@@ -46,7 +46,7 @@ describe('noiseRingsGeoJson — geometria', () => {
     const expected = noiseRadiusM(3500, 60)
     expect(expected).toBeGreaterThan(0)
 
-    const band60 = geo.features.filter((f) => f.properties!.band === 60)
+    const band60 = geo.features.filter((f) => f.properties?.band === 60)
     expect(band60.length).toBe(1)
 
     for (const [lon, lat] of band60[0].geometry.coordinates[0]) {
@@ -65,7 +65,7 @@ describe('noiseRingsGeoJson — geometria', () => {
 
   it('a 3500 ft não existe banda 80 (R80 = 0 nessa altitude)', () => {
     expect(noiseRadiusM(3500, 80)).toBe(0)
-    expect(geo.features.some((f) => f.properties!.band === 80)).toBe(false)
+    expect(geo.features.some((f) => f.properties?.band === 80)).toBe(false)
   })
 })
 
@@ -75,7 +75,7 @@ describe('noiseRingsGeoJson — altitude ausente usa HELIPAD_ALT_FT', () => {
   it('altitude null → três bandas (60, 70, 80)', () => {
     expect(noiseRadiusM(HELIPAD_ALT_FT, 80)).toBeGreaterThan(0)
     const geo = noiseRingsGeoJson([makeAircraft({ altitude: null })])
-    const bands = geo.features.map((f) => f.properties!.band)
+    const bands = geo.features.map((f) => f.properties?.band)
     expect(bands).toContain(60)
     expect(bands).toContain(70)
     expect(bands).toContain(80)
@@ -92,7 +92,7 @@ describe('noiseRingsGeoJson — altitude ausente usa HELIPAD_ALT_FT', () => {
 describe('noiseRingsGeoJson — ordem das bandas', () => {
   it('banda 80 vem depois da banda 60 no array (renderiza por cima)', () => {
     const geo = noiseRingsGeoJson([makeAircraft({ altitude: null })])
-    const bands = geo.features.map((f) => f.properties!.band)
+    const bands = geo.features.map((f) => f.properties?.band)
     expect(bands.indexOf(80)).toBeGreaterThan(bands.indexOf(60))
     expect(bands.indexOf(70)).toBeGreaterThan(bands.indexOf(60))
   })

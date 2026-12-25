@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import type { Aircraft } from '../interfaces/aircraft'
+import type { Blocks, NoisyBlock } from '../utils/exposureUtils'
 import {
   buildBlockIndex,
-  computeNoisyBlocks,
-  computeExposure,
   computeAffectedDistricts,
+  computeExposure,
+  computeNoisyBlocks,
   noisyBlocksToGeoJson,
   SECTOR_R,
 } from '../utils/exposureUtils'
-import type { Blocks, BlockIndex, NoisyBlock } from '../utils/exposureUtils'
-import { noiseRadiusM, SP_LAT_COS, effectiveAltFt } from '../utils/noiseUtils'
-import type { Aircraft } from '../interfaces/aircraft'
+import { noiseRadiusM, SP_LAT_COS } from '../utils/noiseUtils'
 
 /**
  * Pipeline do heatmap de ruído:
@@ -108,7 +108,7 @@ describe('computeNoisyBlocks', () => {
     expect(noisy.length).toBeGreaterThan(0)
     const center = noisy.find((b) => b.lat === -23.56 && b.lon === -46.64)
     expect(center).toBeDefined()
-    expect(center!.db).toBe(85)
+    expect(center?.db).toBe(85)
   })
 
   it('sem aeronaves → nenhum setor', () => {
@@ -125,7 +125,7 @@ describe('computeNoisyBlocks', () => {
     const high = makeAircraft({ icao_hex: 'BBB222', altitude: 6000 })
     const noisy = computeNoisyBlocks([high, low], idx)
     const center = noisy.find((b) => b.lat === -23.56 && b.lon === -46.64)
-    expect(center!.db).toBe(85) // banda do mais baixo (mais ruidoso) vence
+    expect(center?.db).toBe(85) // banda do mais baixo (mais ruidoso) vence
   })
 
   it('cada setor aparece no máximo uma vez', () => {
@@ -245,7 +245,7 @@ describe('pipeline buildBlockIndex → computeNoisyBlocks → noisyBlocksToGeoJs
     expect(geo.features.length).toBeGreaterThan(0)
     for (const f of geo.features) {
       expect(f.geometry.type).toBe('Point')
-      expect([65, 75, 85]).toContain(f.properties!.db)
+      expect([65, 75, 85]).toContain(f.properties?.db)
     }
   })
 
@@ -266,15 +266,15 @@ describe('buildBlockIndex — campos de distrito', () => {
   it('armazena dist como Int32Array quando blocks.dist está presente', () => {
     const idx = buildBlockIndex(makeBlocksWithDistricts())
     expect(idx.dist).toBeInstanceOf(Int32Array)
-    expect(idx.dist!.length).toBe(3)
+    expect(idx.dist?.length).toBe(3)
     expect(Array.from(idx.dist!)).toEqual([0, 0, 1])
   })
 
   it('copia o array districts do blocks', () => {
     const idx = buildBlockIndex(makeBlocksWithDistricts())
     expect(idx.districts).toHaveLength(2)
-    expect(idx.districts![0].name).toBe('CENTRO')
-    expect(idx.districts![1].code).toBe('355030810')
+    expect(idx.districts?.[0].name).toBe('CENTRO')
+    expect(idx.districts?.[1].code).toBe('355030810')
   })
 })
 

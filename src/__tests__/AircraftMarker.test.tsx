@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Aircraft } from '../types/aircraft'
 import { lerp } from '../utils/format'
-import { Aircraft } from '../types/aircraft'
 
 /**
  * O AircraftMarker usa requestAnimationFrame + lerp para suavizar movimento.
@@ -8,7 +8,7 @@ import { Aircraft } from '../types/aircraft'
  * via mock de RAF, sem precisar montar o mapa Leaflet (que é pesado e DOM-dependente).
  */
 
-const baseAircraft: Aircraft = {
+const _baseAircraft: Aircraft = {
   icao_hex: 'E48832',
   callsign: 'PPAIS',
   owner: 'LUCAS MARTINS CARDOSO',
@@ -91,7 +91,9 @@ describe('requestAnimationFrame — controle de animação', () => {
     now = elapsed
     const cbs = [...rafCallbacks]
     rafCallbacks = []
-    cbs.forEach((cb) => cb(elapsed))
+    cbs.forEach((cb) => {
+      cb(elapsed)
+    })
   }
 
   it('interpola posição corretamente ao longo do tempo', () => {

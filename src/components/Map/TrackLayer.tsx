@@ -1,13 +1,13 @@
-import { useEffect, useRef } from 'react'
 import type { FeatureCollection } from 'geojson'
-import { useMap, Source, Layer } from 'react-map-gl/maplibre'
-import * as maplibregl from 'maplibre-gl'
-import { toLineGeoJson } from '../../utils/geo'
-import { computeTrackRefs, computeTip } from '../../utils/trackTip'
-import type { Point } from '../../utils/trackTip'
-import { getAnimatedPosition } from '../../utils/animatedPositions'
-import { trackDark, trackLine } from '../../constants/Map'
+import type * as maplibregl from 'maplibre-gl'
+import { useEffect, useRef } from 'react'
+import { Layer, Source, useMap } from 'react-map-gl/maplibre'
 import { POLL_MS } from '../../constants/AircraftMarker'
+import { trackDark, trackLine } from '../../constants/Map'
+import { getAnimatedPosition } from '../../utils/animatedPositions'
+import { toLineGeoJson } from '../../utils/geo'
+import type { Point } from '../../utils/trackTip'
+import { computeTip, computeTrackRefs } from '../../utils/trackTip'
 
 // Stable empty seed — react-map-gl only calls setData when this reference
 // changes, so the RAF loop has exclusive write control after Source mount.

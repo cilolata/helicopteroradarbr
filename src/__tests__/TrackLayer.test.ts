@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { computeTrackRefs, computeTip } from '../utils/trackTip'
-import type { Point } from '../utils/trackTip'
+import { describe, expect, it } from 'vitest'
 import { lerpPoint } from '../utils/format'
+import type { Point } from '../utils/trackTip'
+import { computeTip, computeTrackRefs } from '../utils/trackTip'
 
 /**
  * TrackLayer anima a ponta da rota em sincronia com o AircraftMarker para que

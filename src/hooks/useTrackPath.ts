@@ -1,6 +1,6 @@
-import { MutableRefObject, useEffect, useRef, useState } from 'react'
-import { Aircraft } from '../interfaces/aircraft'
+import { type MutableRefObject, useEffect, useRef, useState } from 'react'
 import { API_BASE, apiFetch } from '../config'
+import type { Aircraft } from '../interfaces/aircraft'
 
 type Path = [number, number][]
 

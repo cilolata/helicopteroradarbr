@@ -1,15 +1,14 @@
-import React from 'react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LiveTab } from '../components/Sidebar/LiveTab'
-import { Aircraft } from '../interfaces/aircraft'
+import type { Aircraft } from '../interfaces/aircraft'
 
 vi.mock('../queries/useLiveAircrafts')
 vi.mock('../queries/useHistoryAircrafts')
 vi.mock('../stores/trackingStore')
 
-import { useLiveAircrafts } from '../queries/useLiveAircrafts'
 import { useHistoryAircrafts } from '../queries/useHistoryAircrafts'
+import { useLiveAircrafts } from '../queries/useLiveAircrafts'
 import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({

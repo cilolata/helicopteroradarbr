@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { Aircraft } from '../interfaces/aircraft'
-import { Helipad } from '../interfaces/helipad'
-import { RADIUS_M, MAX_ALT_M } from '../constants/useHelipads'
+import { MAX_ALT_M, RADIUS_M } from '../constants/useHelipads'
+import type { Aircraft } from '../interfaces/aircraft'
+import type { Helipad } from '../interfaces/helipad'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
 
 function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -24,7 +24,7 @@ export function useLandings(helipads: Helipad[], aircrafts: Aircraft[]) {
     countsRef.current = helipads.map(() => 0)
     landedRef.current = new Map()
     setLandingCounts([...countsRef.current])
-  }, [helipads.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [helipads.length, helipads.map, setLandingCounts]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Increment counts when an aircraft enters a helipad radius
   useEffect(() => {
@@ -48,5 +48,5 @@ export function useLandings(helipads: Helipad[], aircrafts: Aircraft[]) {
     })
 
     if (changed) setLandingCounts([...countsRef.current])
-  }, [aircrafts]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [aircrafts, setLandingCounts, helipads.length, helipads.forEach]) // eslint-disable-line react-hooks/exhaustive-deps
 }

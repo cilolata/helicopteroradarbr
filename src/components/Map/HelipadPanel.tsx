@@ -1,7 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
-import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { HelipadTab } from '../Sidebar/HelipadTab'
 
 const BTN_BASE = `flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold
@@ -12,7 +11,6 @@ export function HelipadPanel() {
   const [open, setOpen] = useState(false)
 
   const { data: helipads = [] } = useHelipadsQuery()
-  const { data: aircrafts = [] } = useLiveAircrafts()
   const visibleCount = useHelipadUiStore((s) => s.visibleIndices.size)
   const hasVisible = visibleCount > 0
   const loaded = helipads.length > 0
@@ -23,6 +21,7 @@ export function HelipadPanel() {
       <div className="flex items-start gap-2">
         {/* Helipontos toggle */}
         <button
+          type="button"
           onClick={() => setOpen((o) => !o)}
           title={open ? 'Fechar helipontos' : 'Helipontos cadastrados na cidade de SP'}
           className={`${BTN_BASE} ${BTN_OFF}`}
@@ -83,6 +82,7 @@ export function HelipadPanel() {
               )}
             </div>
             <button
+              type="button"
               onClick={() => setOpen(false)}
               title="Fechar"
               className="text-gray-400 hover:text-gray-700 transition-colors text-base leading-none ml-2"

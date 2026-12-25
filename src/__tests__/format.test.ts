@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { lerp, lerpPoint, fmt } from '../utils/format'
+import { describe, expect, it } from 'vitest'
+import { fmt, lerp, lerpPoint } from '../utils/format'
 
 describe('lerp', () => {
   it('retorna o valor inicial em t=0', () => {

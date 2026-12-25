@@ -1,14 +1,14 @@
-import { useEffect, useRef } from 'react'
 import type { FeatureCollection } from 'geojson'
-import { useMap, Source, Layer } from 'react-map-gl/maplibre'
-import * as maplibregl from 'maplibre-gl'
+import type * as maplibregl from 'maplibre-gl'
+import { useEffect, useRef } from 'react'
+import { Layer, Source, useMap } from 'react-map-gl/maplibre'
 import type { Aircraft } from '../../interfaces/aircraft'
 import { useBlocksQuery } from '../../queries/useBlocksQuery'
-import { buildBlockIndex, computeNoisyBlocks, noisyBlocksToGeoJson, SECTOR_R } from '../../utils/exposureUtils'
+import { positionsSignature, withAnimatedPositions } from '../../utils/animatedPositions'
 import type { BlockIndex } from '../../utils/exposureUtils'
-import { metersToPixels } from '../../utils/noiseUtils'
+import { buildBlockIndex, computeNoisyBlocks, noisyBlocksToGeoJson, SECTOR_R } from '../../utils/exposureUtils'
 import { noiseRingsGeoJson } from '../../utils/noiseRings'
-import { withAnimatedPositions, positionsSignature } from '../../utils/animatedPositions'
+import { metersToPixels } from '../../utils/noiseUtils'
 
 // Stable empty seed — react-map-gl only calls setData when this reference
 // changes, so the RAF loop has exclusive write control after Source mount.

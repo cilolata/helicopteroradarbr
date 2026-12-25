@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNoiseDistricts } from '../../queries/useNoiseDistricts'
 import type { NoiseDistrict } from '../../queries/useNoiseDistricts'
+import { useNoiseDistricts } from '../../queries/useNoiseDistricts'
 
 function todayStr() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
@@ -34,6 +34,7 @@ function DistrictRow({ d, rank, max }: RowProps) {
   return (
     <li className="border-b border-gray-100 last:border-b-0">
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         className="w-full text-left pl-4 pr-6 py-2.5 hover:bg-gray-50 transition-colors"
       >
@@ -106,6 +107,7 @@ export function NoiseTab() {
       {/* Cabeçalho informativo */}
       <div className="pl-4 pr-6 py-2 flex items-center gap-1.5 border-b border-gray-100 bg-gray-50">
         <button
+          type="button"
           onClick={() => setInfoOpen((o) => !o)}
           className="text-gray-400 hover:text-gray-600 text-xs shrink-0 transition-colors"
           title="O que significam estes números?"
@@ -187,6 +189,7 @@ export function NoiseTab() {
       {districts.length > 10 && (
         <li className="pl-4 pr-6 py-2 text-center border-t border-gray-100">
           <button
+            type="button"
             onClick={() => setShowAll((v) => !v)}
             className="text-xs text-gray-400 hover:text-gray-700 transition-colors"
           >

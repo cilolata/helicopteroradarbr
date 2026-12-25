@@ -1,6 +1,5 @@
-import React from 'react'
 import { FaHelicopter } from 'react-icons/fa'
-import { Aircraft } from '../../interfaces/aircraft'
+import type { Aircraft } from '../../interfaces/aircraft'
 import { fmt } from '../../utils/format'
 
 interface Props {
@@ -40,6 +39,7 @@ export function AircraftCard({ ac, onClose }: Props) {
           </p>
         </div>
         <button
+          type="button"
           onClick={onClose}
           title="Fechar painel e parar de rastrear"
           className="text-gray-400 hover:text-gray-700 transition-colors text-lg leading-none shrink-0"

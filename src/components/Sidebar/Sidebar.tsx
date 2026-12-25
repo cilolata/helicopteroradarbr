@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
-import { FaHelicopter, FaChevronDown, FaChevronUp } from 'react-icons/fa'
+import { useState } from 'react'
+import { FaChevronDown, FaChevronUp, FaHelicopter } from 'react-icons/fa'
+import { FOOTERS, type Tab } from '../../constants/Sidebar'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { LiveTab } from './LiveTab'
 import { NoiseTab } from './NoiseTab'
-import { Tab, FOOTERS } from '../../constants/Sidebar'
 
 export function Sidebar() {
   const [tab, setTab] = useState<Tab>('live')
@@ -45,6 +45,7 @@ export function Sidebar() {
           </div>
           <span className="font-bold text-base tracking-wide text-gray-900">Radar SP</span>
           <button
+            type="button"
             onClick={() => setCollapsed((c) => !c)}
             title={collapsed ? 'Expandir painel' : 'Minimizar painel'}
             className="ml-auto hidden md:flex w-7 h-7 items-center justify-center rounded-lg
@@ -61,6 +62,7 @@ export function Sidebar() {
           <div className="flex gap-1 pb-3">
             {tabDefs.map((t) => (
               <button
+                type="button"
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 title={t.title}

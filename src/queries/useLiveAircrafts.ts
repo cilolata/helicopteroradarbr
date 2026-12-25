@@ -1,6 +1,6 @@
 import useSWR from 'swr'
-import { Aircraft } from '../interfaces/aircraft'
 import { API_BASE, apiFetch } from '../config'
+import type { Aircraft } from '../interfaces/aircraft'
 import { isBlockedCallsign } from '../utils/blocklist'
 
 async function fetchLive(url: string): Promise<Aircraft[]> {

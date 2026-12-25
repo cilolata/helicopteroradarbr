@@ -1,6 +1,5 @@
-import React from 'react'
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { ErrorBanner } from '../components/common/ErrorBanner'
 import { ExternalLink } from '../components/common/ExternalLink'
 import { PermitSection } from '../components/helipad/PermitSection'
@@ -36,7 +35,7 @@ describe('ErrorBanner', () => {
   })
 
   it('renderiza mensagem longa sem truncar', () => {
-    const msg = 'Erro muito longo: ' + 'x'.repeat(100)
+    const msg = `Erro muito longo: ${'x'.repeat(100)}`
     render(<ErrorBanner message={msg} />)
     expect(screen.getByText(msg)).toBeInTheDocument()
   })

@@ -11,8 +11,8 @@
  */
 
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
-import { noiseRadiusM, effectiveAltFt } from './noiseUtils'
 import type { Aircraft } from '../interfaces/aircraft'
+import { effectiveAltFt, noiseRadiusM } from './noiseUtils'
 
 // Bandas renderizadas, da mais fraca à mais severa
 const BANDS = [60, 70, 80] as const

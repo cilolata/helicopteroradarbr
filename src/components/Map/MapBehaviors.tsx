@@ -1,7 +1,7 @@
-import { useMapClickDeselect } from '../../hooks/useMapClickDeselect'
 import { useMapAutoFit } from '../../hooks/useMapAutoFit'
+import { useMapClickDeselect } from '../../hooks/useMapClickDeselect'
 import { useMapTracker } from '../../hooks/useMapTracker'
-import { Aircraft } from '../../interfaces/aircraft'
+import type { Aircraft } from '../../interfaces/aircraft'
 
 interface Props {
   aircrafts: Aircraft[]

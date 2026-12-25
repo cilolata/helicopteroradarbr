@@ -68,5 +68,5 @@ export function noiseRadiusM(altitudeFt: number, targetDb: number): number {
  * zoom level, anchored at São Paulo's latitude.
  */
 export function metersToPixels(meters: number, zoom: number): number {
-  return (meters * Math.pow(2, zoom) * 512) / (2 * Math.PI * 6378137 * SP_LAT_COS)
+  return (meters * 2 ** zoom * 512) / (2 * Math.PI * 6378137 * SP_LAT_COS)
 }

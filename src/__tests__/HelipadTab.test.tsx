@@ -1,8 +1,7 @@
-import React from 'react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HelipadTab } from '../components/Sidebar/HelipadTab'
-import { Helipad } from '../interfaces/helipad'
+import type { Helipad } from '../interfaces/helipad'
 
 vi.mock('../queries/useHelipadsQuery')
 vi.mock('../stores/helipadUiStore')
