@@ -3,24 +3,12 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import type { Helipad } from '../../interfaces/helipad'
 import { useHelipadsQuery } from '../../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../../stores/helipadUiStore'
-import { cycleLabel } from '../../utils/helipadUtils'
+import { bestCycles, cycleLabel, sortWeight } from '../../utils/helipadUtils'
 import { ExternalLink } from '../common/ExternalLink'
 import { PermitSection } from '../helipad/PermitSection'
 
 interface SortedHelipad extends Helipad {
   _origIdx: number
-}
-
-function sortWeight(hp: Helipad): number {
-  if (hp.ctlu.status === 'Deferido') return 2
-  if (hp.eiv.status === 'Deferido') return 1
-  return 0
-}
-
-function bestCycles(hp: Helipad): number {
-  if (hp.ctlu.status === 'Deferido') return (hp.ctlu.ciclo_diurno ?? 0) + (hp.ctlu.ciclo_vespertino ?? 0)
-  if (hp.eiv.status === 'Deferido') return (hp.eiv.ciclo_diurno ?? 0) + (hp.eiv.ciclo_vespertino ?? 0)
-  return 0
 }
 
 export function HelipadTab() {

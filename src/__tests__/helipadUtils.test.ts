@@ -3,13 +3,16 @@ import * as path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Helipad } from '../interfaces/helipad'
 import {
+  bestCycles,
   cycleLabel,
   distanceM,
   fmtDist,
   helipadLineKey,
+  helipadLineKeysToGeoJson,
+  helipadMarkerColor,
   helipadsWithinRadius,
-  nearestHelipads,
   removeLinesTouching,
+  sortWeight,
   toggleLineKey,
 } from '../utils/helipadUtils'
 
@@ -157,52 +160,6 @@ describe('fmtDist', () => {
 
   it('km tem uma casa decimal', () => {
     expect(fmtDist(12_345)).toMatch(/^\d+\.\d km$/)
-  })
-})
-
-// ─── nearestHelipads ──────────────────────────────────────────────────────────
-
-describe('nearestHelipads', () => {
-  it('retorna os n helipontos mais próximos (n=2 por padrão)', () => {
-    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT])
-    expect(result).toHaveLength(2)
-  })
-
-  it('exclui o próprio heliponto da lista', () => {
-    const result = nearestHelipads(EINSTEIN, [EINSTEIN, SIRIO, INCOR])
-    expect(result.every((r) => r.name !== 'Einstein')).toBe(true)
-  })
-
-  it('ordena por distância crescente', () => {
-    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT])
-    for (let i = 1; i < result.length; i++) {
-      expect(result[i].dist).toBeGreaterThanOrEqual(result[i - 1].dist)
-    }
-  })
-
-  it('heliponto no mesmo ponto aparece como distância 0', () => {
-    const result = nearestHelipads(EINSTEIN, [SAME_SPOT, SIRIO])
-    expect(result[0].dist).toBe(0)
-    expect(result[0].name).toBe('Cópia')
-  })
-
-  it('retorna n=1 quando solicitado', () => {
-    const result = nearestHelipads(EINSTEIN, [SIRIO, INCOR, SAME_SPOT], 1)
-    expect(result).toHaveLength(1)
-  })
-
-  it('inclui lat/lon do heliponto encontrado', () => {
-    const result = nearestHelipads(EINSTEIN, [SIRIO])
-    expect(result[0].lat).toBe(SIRIO.lat)
-    expect(result[0].lon).toBe(SIRIO.lon)
-  })
-
-  it('lista de outros helipontos vazia retorna array vazio', () => {
-    expect(nearestHelipads(EINSTEIN, [])).toHaveLength(0)
-  })
-
-  it('lista só com o próprio heliponto retorna vazio', () => {
-    expect(nearestHelipads(EINSTEIN, [EINSTEIN])).toHaveLength(0)
   })
 })
 
@@ -360,5 +317,133 @@ describe('toggleLineKey', () => {
     const next = toggleLineKey(prev, key)
     expect(prev.size).toBe(0)
     expect(next).not.toBe(prev)
+  })
+})
+
+// ─── fixtures com status ──────────────────────────────────────────────────────
+
+function makeCtluDeferido(diurno: number | null, vesp: number | null): Helipad {
+  return {
+    ...EINSTEIN,
+    ctlu: {
+      status: 'Deferido',
+      referencia: 'REF-1',
+      ciclo_diurno: diurno,
+      ciclo_vespertino: vesp,
+      link: '',
+      processo: '',
+    },
+  }
+}
+
+function makeEivDeferido(diurno: number | null, vesp: number | null): Helipad {
+  return {
+    ...EINSTEIN,
+    eiv: { status: 'Deferido', ciclo_diurno: diurno, ciclo_vespertino: vesp, link: '', processo: '', parecer: '' },
+  }
+}
+
+// ─── sortWeight ───────────────────────────────────────────────────────────────
+
+describe('sortWeight', () => {
+  it('retorna 2 para CTLU Deferido', () => {
+    expect(sortWeight(makeCtluDeferido(10, 4))).toBe(2)
+  })
+
+  it('retorna 1 para EIV Deferido (sem CTLU)', () => {
+    expect(sortWeight(makeEivDeferido(5, 2))).toBe(1)
+  })
+
+  it('retorna 0 quando nenhum é Deferido', () => {
+    expect(sortWeight(EINSTEIN)).toBe(0)
+  })
+
+  it('CTLU Deferido tem peso maior que EIV Deferido', () => {
+    expect(sortWeight(makeCtluDeferido(0, 0))).toBeGreaterThan(sortWeight(makeEivDeferido(99, 99)))
+  })
+})
+
+// ─── bestCycles ───────────────────────────────────────────────────────────────
+
+describe('bestCycles', () => {
+  it('soma ciclo_diurno + ciclo_vespertino do CTLU quando Deferido', () => {
+    expect(bestCycles(makeCtluDeferido(10, 4))).toBe(14)
+  })
+
+  it('trata null como 0 no CTLU', () => {
+    expect(bestCycles(makeCtluDeferido(null, null))).toBe(0)
+    expect(bestCycles(makeCtluDeferido(5, null))).toBe(5)
+  })
+
+  it('usa EIV quando CTLU não é Deferido', () => {
+    expect(bestCycles(makeEivDeferido(3, 2))).toBe(5)
+  })
+
+  it('retorna 0 quando nenhum é Deferido', () => {
+    expect(bestCycles(EINSTEIN)).toBe(0)
+  })
+
+  it('prefere CTLU quando ambos são Deferidos', () => {
+    const hp: Helipad = {
+      ...makeCtluDeferido(10, 4),
+      eiv: { status: 'Deferido', ciclo_diurno: 99, ciclo_vespertino: 99, link: '', processo: '', parecer: '' },
+    }
+    expect(bestCycles(hp)).toBe(14)
+  })
+})
+
+// ─── helipadMarkerColor ───────────────────────────────────────────────────────
+
+describe('helipadMarkerColor', () => {
+  it('retorna classe emerald para CTLU Deferido', () => {
+    expect(helipadMarkerColor(makeCtluDeferido(10, 4))).toContain('emerald')
+  })
+
+  it('retorna classe sky para EIV Deferido (sem CTLU)', () => {
+    expect(helipadMarkerColor(makeEivDeferido(5, 2))).toContain('sky')
+  })
+
+  it('retorna classe slate quando nenhum é Deferido', () => {
+    expect(helipadMarkerColor(EINSTEIN)).toContain('slate')
+  })
+
+  it('CTLU Deferido tem prioridade sobre EIV Deferido', () => {
+    const hp: Helipad = {
+      ...makeCtluDeferido(10, 4),
+      eiv: { status: 'Deferido', ciclo_diurno: 5, ciclo_vespertino: 2, link: '', processo: '', parecer: '' },
+    }
+    expect(helipadMarkerColor(hp)).toContain('emerald')
+  })
+})
+
+// ─── helipadLineKeysToGeoJson ─────────────────────────────────────────────────
+
+describe('helipadLineKeysToGeoJson', () => {
+  it('retorna null para Set vazio', () => {
+    expect(helipadLineKeysToGeoJson(new Set())).toBeNull()
+  })
+
+  it('retorna FeatureCollection com uma feature para um único par', () => {
+    const k = helipadLineKey(-23.55, -46.63, -23.56, -46.64)
+    const result = helipadLineKeysToGeoJson(new Set([k]))
+    expect(result?.type).toBe('FeatureCollection')
+    expect(result?.features).toHaveLength(1)
+    expect(result?.features[0].geometry.type).toBe('LineString')
+  })
+
+  it('inverte lat/lon para o formato GeoJSON [lon, lat]', () => {
+    const k = helipadLineKey(-23.55, -46.63, -23.56, -46.64)
+    const result = helipadLineKeysToGeoJson(new Set([k]))
+    if (!result) throw new Error('expected non-null result')
+    const coords = (result.features[0].geometry as { coordinates: number[][] }).coordinates
+    expect(coords[0]).toEqual([-46.63, -23.55])
+    expect(coords[1]).toEqual([-46.64, -23.56])
+  })
+
+  it('retorna uma feature por chave no Set', () => {
+    const k1 = helipadLineKey(-23.55, -46.63, -23.56, -46.64)
+    const k2 = helipadLineKey(-23.56, -46.64, -23.57, -46.65)
+    const result = helipadLineKeysToGeoJson(new Set([k1, k2]))
+    expect(result?.features).toHaveLength(2)
   })
 })

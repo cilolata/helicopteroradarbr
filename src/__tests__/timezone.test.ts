@@ -1,23 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fmtTime, todayBRT } from '../utils/format'
 
-/**
- * Testa que a data e hora exibidas no frontend usam o fuso de Brasília (BRT = UTC-3).
- * Simula o horário às 01:30 UTC (22:30 do dia anterior em BRT).
- */
-
-function todayStr() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
-}
-
-function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'America/Sao_Paulo',
-  })
-}
-
-describe('todayStr — data no fuso de Brasília', () => {
+describe('todayBRT — data no fuso de Brasília', () => {
   beforeEach(() => {
     // Fixa o relógio em 2025-07-08 01:30 UTC = 2025-07-07 22:30 BRT
     vi.setSystemTime(new Date('2025-07-08T01:30:00Z'))
@@ -28,11 +12,11 @@ describe('todayStr — data no fuso de Brasília', () => {
   })
 
   it('retorna a data de BRT (07/07), não a data UTC (08/07)', () => {
-    expect(todayStr()).toBe('2025-07-07')
+    expect(todayBRT()).toBe('2025-07-07')
   })
 
   it('nunca retorna a data UTC quando BRT ainda é o dia anterior', () => {
-    expect(todayStr()).not.toBe('2025-07-08')
+    expect(todayBRT()).not.toBe('2025-07-08')
   })
 })
 

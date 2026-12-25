@@ -1,5 +1,6 @@
 import useSWR from 'swr'
 import { API_BASE, apiFetch } from '../config'
+import { todayBRT } from '../utils/format'
 
 export interface NoiseDistrict {
   code: string
@@ -21,10 +22,6 @@ async function fetcher(url: string): Promise<NoiseDistrictsResponse> {
   const res = await apiFetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
-}
-
-function todayBRT() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
 export function useNoiseDistricts(date: string) {

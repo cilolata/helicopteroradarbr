@@ -2,10 +2,7 @@ import useSWR from 'swr'
 import { API_BASE, apiFetch } from '../config'
 import type { DailyAircraft } from '../interfaces/aircraft'
 import { isBlockedCallsign } from '../utils/blocklist'
-
-function todayBRT() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
-}
+import { todayBRT } from '../utils/format'
 
 async function fetchHistory(url: string): Promise<DailyAircraft[]> {
   const res = await apiFetch(url)

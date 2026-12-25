@@ -17,20 +17,6 @@ export interface NearestHelipad {
   lon: number
 }
 
-export function nearestHelipads(hp: Helipad, all: Helipad[], n = 2): NearestHelipad[] {
-  const results: NearestHelipad[] = []
-  for (const other of all) {
-    if (other === hp) continue
-    results.push({
-      name: other.name,
-      dist: distanceM(hp.lat, hp.lon, other.lat, other.lon),
-      lat: other.lat,
-      lon: other.lon,
-    })
-  }
-  return results.sort((a, b) => a.dist - b.dist).slice(0, n)
-}
-
 export function helipadsWithinRadius(hp: Helipad, all: Helipad[], radiusM: number): NearestHelipad[] {
   const results: NearestHelipad[] = []
   for (const other of all) {
@@ -78,6 +64,18 @@ export function cycleLabel(diurno: number | null, vesp: number | null): string {
   if (d === 0 && v === 0) return '0 ciclos'
   if (v === 0) return `${d} diurno${d !== 1 ? 's' : ''}`
   return `${d}d + ${v}n`
+}
+
+export function sortWeight(hp: Helipad): number {
+  if (hp.ctlu.status === 'Deferido') return 2
+  if (hp.eiv.status === 'Deferido') return 1
+  return 0
+}
+
+export function bestCycles(hp: Helipad): number {
+  if (hp.ctlu.status === 'Deferido') return (hp.ctlu.ciclo_diurno ?? 0) + (hp.ctlu.ciclo_vespertino ?? 0)
+  if (hp.eiv.status === 'Deferido') return (hp.eiv.ciclo_diurno ?? 0) + (hp.eiv.ciclo_vespertino ?? 0)
+  return 0
 }
 
 export function helipadMarkerColor(hp: Helipad): string {

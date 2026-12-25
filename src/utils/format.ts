@@ -41,6 +41,14 @@ export function modelName(code: string): string {
   return ICAO_TYPE[code.toUpperCase()] ?? code
 }
 
+export function fmtTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  })
+}
+
 export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t
 }

@@ -27,8 +27,6 @@ function AppLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const _trackedAircraft = aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null
-
   useEffect(() => {
     if (!trackedIcao) return
     if (!aircrafts.some((a) => a.icao_hex === trackedIcao)) trackClear()
@@ -49,7 +47,13 @@ function AppLayout() {
         onToggleHelipad={helipadToggle}
       />
 
-      <HelipadPanel />
+      <HelipadPanel.Root>
+        <div className="flex items-start gap-2">
+          <HelipadPanel.Trigger />
+          <HelipadPanel.RouteLegend />
+        </div>
+        <HelipadPanel.Panel />
+      </HelipadPanel.Root>
 
       <HamburgerButton open={sidebarOpen} onClick={() => setSidebarOpen((o) => !o)} />
 
@@ -70,7 +74,12 @@ function AppLayout() {
           md:translate-y-0
         `}
       >
-        <Sidebar />
+        <Sidebar.Root>
+          <Sidebar.Header />
+          <Sidebar.Tabs />
+          <Sidebar.Content />
+          <Sidebar.Footer />
+        </Sidebar.Root>
       </div>
     </div>
   )
