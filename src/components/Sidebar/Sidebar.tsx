@@ -148,6 +148,9 @@ function Footer() {
             Captação via ADS-B aberto — helicópteros sem transponder ADS-B ou rastreados por MLAT podem não aparecer.
           </p>
         )}
+        <p className="text-[9px] text-gray-300 leading-relaxed pt-0.5 border-t border-gray-100 mt-1">
+          Site meramente informativo. Nenhum dado pessoal é coletado ou armazenado. Os dados de voo exibidos são públicos (sinais ADS-B). LGPD Lei&nbsp;13.709/2018, art.&nbsp;7º, IV.
+        </p>
       </footer>
     </div>
   )
