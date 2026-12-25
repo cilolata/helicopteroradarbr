@@ -20,8 +20,8 @@ Regra: hook novo que faz fetch entra aqui. Arquivo estático → `useSWRImmutabl
 | Store | Estado | Consumidores |
 |---|---|---|
 | [`trackingStore`](../src/stores/trackingStore.ts) | `trackedIcao`, `toggle`, `clear` | AppLayout, LiveTab, Map |
-| [`helipadUiStore`](../src/stores/helipadUiStore.ts) | `visibleIndices`, contadores de pouso, toggles | HelipadTab, Map, useLandings |
-| [`routesUiStore`](../src/stores/routesUiStore.ts) | visibilidade das rotas DECEA | Sidebar, Map |
+| [`helipadUiStore`](../src/stores/helipadUiStore.ts) | `visibleIndices`, contadores de pouso, toggles | App, HelipadPanel, useLandings |
+| [`routesUiStore`](../src/stores/routesUiStore.ts) | `showRoutes` toggle | definido mas sem consumidores ativos atualmente |
 
 Sem React Context para dados ou UI state — a migração de 2026 removeu os providers justamente porque o poll de 5 s re-renderizava dados estáticos.
 

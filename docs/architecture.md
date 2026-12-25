@@ -25,7 +25,8 @@ Benefícios práticos: cada função é testável isolada (ver [testing.md](./te
 
 | Pipeline | Funções compostas | Orquestrador |
 |---|---|---|
-| Onda de som | `withAnimatedPositions` + `positionsSignature` + `computeNoisyBlocks` + `noisyBlocksToGeoJson` | [`NoiseHeatmap.tsx`](../src/components/Map/NoiseHeatmap.tsx) |
+| Anéis de isólinha | `withAnimatedPositions` + `noiseRingsGeoJson` | [`NoiseHeatmap.tsx`](../src/components/Map/NoiseHeatmap.tsx) — 66 ms |
+| Dots residenciais | `withAnimatedPositions` + `positionsSignature` + `computeNoisyBlocks` + `noisyBlocksToGeoJson` | [`NoiseHeatmap.tsx`](../src/components/Map/NoiseHeatmap.tsx) — 200 ms |
 | Ponta do rastro | `computeTrackRefs` + `computeTip` (+ `lerpPoint`) | [`TrackLayer.tsx`](../src/components/Map/TrackLayer.tsx) |
 | Posição do ícone | `lerpPoint` + `setAnimatedPosition` | [`AircraftMarker.tsx`](../src/components/Map/AircraftMarker.tsx) |
 | Exposição live (card) | `buildBlockIndex → computeExposure` | [`useExposure`](../src/hooks/useExposure.ts) → `LiveTab` |

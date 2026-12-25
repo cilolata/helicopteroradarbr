@@ -70,7 +70,9 @@ Todo movimento suave ignora estado React — refs e loops `requestAnimationFrame
 
 **TrackLayer** — polyline com ponta animada. `computeTrackRefs` divide em corpo estável + segmento de ponta; `computeTip` calcula a posição no instante `t`. Loop RAF escreve em `source.setData`.
 
-**NoiseHeatmap** — loop RAF a 200 ms compondo: `withAnimatedPositions → positionsSignature → computeNoisyBlocks → noisyBlocksToGeoJson → source.setData`.
+**NoiseHeatmap** — um único RAF loop com dois throttles independentes:
+- **Rings** (66 ms): `withAnimatedPositions → noiseRingsGeoJson → source('noise-rings').setData` — polígonos exatos R60/R70/R80 centrados na aeronave; camada primária, cobre parques e rios sem setor censitário.
+- **Dots** (200 ms): `withAnimatedPositions → positionsSignature → computeNoisyBlocks → noisyBlocksToGeoJson → source('noise-heatmap').setData` — pontos nos setores censitários; camada secundária de textura residencial.
 
 ---
 
@@ -89,12 +91,13 @@ ISO 9613-2, `L_REF = 86 dB(A)` a 100 m (média AW109/AW139/AS350), `α = 3,5 dB/
 
 Pipeline de exposição em `utils/exposureUtils.ts`:
 
-| Função | Resultado |
+| Função / arquivo | Resultado |
 |---|---|
-| `computeExposure` | Moradores por isófona (live, posição animada) |
-| `computeNoisyBlocks` | Setores para o heatmap (db representativo por banda) |
-| `computeAffectedDistricts` | Distritos com mais moradores dentro de R70 (card expandido) |
-| `noisyBlocksToGeoJson` | FeatureCollection para a source MapLibre |
+| `noiseRingsGeoJson` (`noiseRings.ts`) | FeatureCollection de polígonos R60/R70/R80 por aeronave |
+| `computeExposure` (`exposureUtils.ts`) | Moradores por isófona (live, posição animada) |
+| `computeNoisyBlocks` (`exposureUtils.ts`) | Setores para o heatmap de dots (db representativo por banda) |
+| `computeAffectedDistricts` (`exposureUtils.ts`) | Distritos com mais moradores dentro de R70 (card expandido) |
+| `noisyBlocksToGeoJson` (`exposureUtils.ts`) | FeatureCollection para a source MapLibre |
 
 ---
 

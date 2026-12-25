@@ -39,14 +39,22 @@ Um loop RAF escreve `toLineGeoJson([...stable, tip])` na source nativa; `lerpDon
 
 **Invariante testado:** em qualquer `t`, ponta e ícone ocupam o mesmo ponto (ver `TrackLayer.test.ts`, bloco "sincronia com a posição animada do ícone").
 
-### NoiseHeatmap — a onda de som
+### NoiseHeatmap — anéis e dots
 
-Loop RAF com cadência de `UPDATE_MS = 200 ms` (setores têm 134 m — mais rápido não muda nada visível) compondo:
+Um único RAF loop com dois throttles independentes (um pode avançar enquanto o outro espera):
 
+**Rings** (`RINGS_UPDATE_MS = 66 ms`) — camada primária:
+```
+withAnimatedPositions → noiseRingsGeoJson → source('noise-rings').setData
+```
+Polígonos exatos R60/R70/R80 (64 vértices cada) centrados na posição animada. Cobre parques, rios e qualquer área sem setor censitário.
+
+**Dots** (`UPDATE_MS = 200 ms`) — camada secundária:
 ```
 withAnimatedPositions → positionsSignature (skip se ocioso)
-  → computeNoisyBlocks → noisyBlocksToGeoJson → source.setData
+  → computeNoisyBlocks → noisyBlocksToGeoJson → source('noise-heatmap').setData
 ```
+Pontos nos centróides dos setores censitários dentro de R60. Adiciona textura de "onde moram as pessoas".
 
 Detalhes do cálculo em [noise-model.md](./noise-model.md).
 

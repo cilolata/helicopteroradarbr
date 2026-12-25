@@ -23,7 +23,8 @@ React + TypeScript + Vite. Tailwind CSS v4 (via `@tailwindcss/vite`, no config f
 
 Pure logic lives in `src/utils/` as small composable functions; components and hooks only **orchestrate** those functions with React/MapLibre lifecycle. If you're writing math inside a `useEffect`, extract it to a pure function and test it directly. Current pipelines (see [docs/architecture.md](./docs/architecture.md#exemplos-no-código)):
 
-- Noise wave: `withAnimatedPositions → positionsSignature → computeNoisyBlocks → noisyBlocksToGeoJson` (orchestrated by `NoiseHeatmap`)
+- Noise rings: `withAnimatedPositions → noiseRingsGeoJson` (orchestrated by `NoiseHeatmap`, 66 ms)
+- Noise dots: `withAnimatedPositions → positionsSignature → computeNoisyBlocks → noisyBlocksToGeoJson` (orchestrated by `NoiseHeatmap`, 200 ms)
 - Track tip: `computeTrackRefs → computeTip` in `utils/trackTip.ts` (orchestrated by `TrackLayer`)
 - Marker: `lerpPoint → setAnimatedPosition` (orchestrated by `AircraftMarker`)
 
@@ -39,9 +40,11 @@ src/
   hooks/        Domain logic (useTrackPath, useLandings, useExposure) and
                 map-behaviour hooks needing useMap() (useMapClickDeselect,
                 useMapAutoFit, useMapTracker — called by MapBehaviors)
-  components/   Map/ (Map, AircraftMarker, HelipadMarker, NoiseHeatmap, NoiseLegend,
-                TrackLayer, MapBehaviors, panels/popups), Sidebar/, common/, helipad/
+  components/   Map/ (Map, AircraftMarker, HelipadMarker, NoiseHeatmap,
+                TrackLayer, MapBehaviors, HelipadPanel, HelipadPopup, AircraftPopup),
+                Sidebar/ (Sidebar, LiveTab, NoiseTab), common/, helipad/
   utils/        Pure functions: geo, format (lerp/lerpPoint), noiseUtils,
+                noiseRings (noiseRingsGeoJson — R60/R70/R80 ring polygons),
                 exposureUtils, animatedPositions (shared registry), trackTip,
                 helipadUtils, blocklist, exportPdf, markerIcon
   constants/    AircraftMarker.ts (POLL_MS=5000), Map.ts (layer paints)
