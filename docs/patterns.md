@@ -70,6 +70,20 @@ Dois subtipos, mesma pasta:
 
 Ver seção completa abaixo.
 
+Componentes com estado interno compartilhado (ex.: `Sidebar`, `HelipadPanel`) exportam um **namespace** de sub-componentes:
+
+```tsx
+// uso em App.tsx
+<Sidebar.Root>
+  <Sidebar.Header />
+  <Sidebar.Tabs />
+  <Sidebar.Content />
+  <Sidebar.Footer />
+</Sidebar.Root>
+```
+
+Cada sub-componente lê o estado via `useContext` de um provider interno ao `Root`. Nunca expor o Context diretamente — use um hook `useSidebar()` que lança erro fora do `Root`.
+
 ### `components/ui/` — componentes presentacionais
 
 - Sem `useSWR`, sem `useStore`, sem `useEffect` de lógica de negócio.

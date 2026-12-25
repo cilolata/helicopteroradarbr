@@ -24,10 +24,10 @@
 | `noiseUtils.test.ts` | `metersToPixels`, `noiseRadiusM` (auto-consistência física, monotonicidade, valores de referência) | [noise-model.md](./noise-model.md) |
 | `exposureUtils.test.ts` | Pipeline completo: `buildBlockIndex` (com e sem distrito) → `computeNoisyBlocks`/`computeExposure`/`computeAffectedDistricts` → `noisyBlocksToGeoJson`; bandas cumulativas, dedupe entre aeronaves, lon-first no GeoJSON, hierarquia de distritos por R70 | [noise-model.md](./noise-model.md) |
 | `geo.test.ts` | `isInsideSP` (bbox + ray-casting) | [architecture.md](./architecture.md) |
-| `helipadUtils.test.ts` | Distâncias, vizinhos, `removeLinesTouching`/`toggleLineKey` (identidade de Set p/ setState) | [architecture.md](./architecture.md) |
-| `format.test.ts` | `fmt`, `lerp`, `lerpPoint` | — |
+| `helipadUtils.test.ts` | Distâncias, `helipadsWithinRadius`, `removeLinesTouching`/`toggleLineKey` (identidade de Set p/ setState), `sortWeight`, `bestCycles`, `helipadMarkerColor`, `helipadLineKeysToGeoJson` | [architecture.md](./architecture.md) |
+| `format.test.ts` | `fmt`, `lerp`, `lerpPoint`, `fmtPop`, `modelName` | — |
 | `blocklist.test.ts`, `timezone.test.ts` | Blocklist de callsigns, datas BRT | — |
-| `LiveTab/HistoryTab/HelipadTab.test.tsx`, `components-common.test.tsx` | Render das abas e componentes comuns | [architecture.md](./architecture.md) |
+| `LiveTab.test.tsx`, `HelipadTab.test.tsx`, `components-common.test.tsx` | Render das abas e componentes comuns | [architecture.md](./architecture.md) |
 
 ## Ao adicionar código novo
 
