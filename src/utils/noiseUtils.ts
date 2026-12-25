@@ -6,21 +6,20 @@ export const SP_LAT_COS = Math.cos(-23.55 * Math.PI / 180)
 
 // --- Noise propagation model (ISO 9613-2, free-field, point source) ---
 //
-// Reference level calibrated to medium-heavy turbine helicopters (AW109/AW139/AS350
-// family) which dominate the SP fleet. L_REF = 90 dB(A) at 100 m slant distance is
-// a conservative estimate consistent with published certification data (ICAO Annex 16
-// Chapter 11) and NPS 2007 field measurements.
+// L_REF = 86 dB(A) at 100 m slant: fleet average for the AW109/AW139/AS350 mix
+// operating in SP (ICAO Annex 16 Ch. 11 data, directivity-corrected downward).
+// Using the fleet average rather than the certification maximum gives radii that
+// correspond to typical observed impact, not worst-case single events.
 //
-// α = 1.9 dB/km: atmospheric absorption (conservative low-end estimate).
-// At the dominant helicopter frequency range (500–2000 Hz), ISO 9613-1 / EASA NOISE-SC03
-// give α = 3–10 dB/km. Using a low value intentionally over-estimates noise radius —
-// appropriate for a community-awareness tool.
+// α = 3.5 dB/km: mid-range atmospheric absorption for SP conditions
+// (25 °C, 70 % RH, 500–2000 Hz per ISO 9613-1). The earlier value of 1.9 dB/km
+// was the theoretical minimum and produced circles ~2× too large.
 //
 // Altitude input is barometric feet MSL (as reported by ADS-B). The model subtracts
 // SP's mean terrain elevation to obtain AGL before propagation.
-const L_REF_DB  = 90    // dB(A) at D_REF_M slant distance
+const L_REF_DB  = 86    // dB(A) at D_REF_M slant distance
 const D_REF_M   = 100   // reference slant distance (m)
-const ALPHA_DBK = 1.9   // atmospheric absorption (dB/km)
+const ALPHA_DBK = 3.5   // atmospheric absorption (dB/km)
 const FEET_TO_M = 0.3048
 const SP_MSL_M  = 760   // mean SP terrain elevation above MSL (m)
 

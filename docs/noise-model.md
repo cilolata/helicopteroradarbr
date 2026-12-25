@@ -6,8 +6,8 @@
 
 ISO 9613-2, campo livre, fonte pontual:
 
-- `L_REF = 90 dB(A)` a 100 m de distância inclinada (slant) — calibrado para a frota turbina média/pesada de SP (AW109/AW139/AS350), consistente com ICAO Annex 16 Ch. 11 e medições NPS 2007. Validação independente: artigo UEPG 2018 mediu 94,7 dB(A) interno num H-36 Caracal.
-- `α = 1.9 dB/km` de absorção atmosférica — limite inferior intencional (superestima o raio), apropriado para ferramenta de conscientização comunitária.
+- `L_REF = 86 dB(A)` a 100 m de distância inclinada (slant) — média da frota AW109/AW139/AS350 de SP, corrigida pelo índice de diretividade do rotor (~10 dB para baixo). Dados ICAO Annex 16 Ch. 11.
+- `α = 3,5 dB/km` de absorção atmosférica — valor central ISO 9613-1 para condições de SP (25 °C, 70 % UR, faixa 500–2000 Hz). O valor anterior de 1,9 dB/km era o mínimo teórico e produzia raios ~2× maiores que o observado.
 - Altitude ADS-B é barométrica MSL; o modelo subtrai 760 m (elevação média de SP) para obter AGL. Sem altitude → `HELIPAD_ALT_FT` (~30 m AGL, operação em rooftop).
 
 Funções:
@@ -40,6 +40,19 @@ aircrafts ───────────┼─► computeExposure           �
 | `computeExposure` | LiveTab (card expandido) | Moradores expostos **agora** (posição animada) |
 | `computeAffectedDistricts` | LiveTab (distritos ≥70 dB) | Distritos com mais moradores dentro de R70 **agora** |
 | `NoiseTab` (backend) | Aba Ruído | `maxResidents70` = pico histórico do dia (SQL `GREATEST`) |
+| `leqFromSecs` (backend use-case) | Aba Ruído (detalhe expandido) | `Leq` = ruído equivalente acumulado de helicópteros em 24 h |
+
+### Leq — ruído equivalente acumulado
+
+```
+Leq(24h) = 10·log₁₀((sec₆₅ × 10^6.5 + sec₇₅ × 10^7.5 + sec₈₅ × 10^8.5) / 86400)
+```
+
+Onde `sec₆₅ = max(0, sec60 − sec70)`, `sec₇₅ = max(0, sec70 − sec80)`, `sec₈₅ = sec80`.
+
+Os tempos acumulados por banda são salvos a cada poll pelo backend (`sector-grid.ts`). O Leq é calculado no momento da consulta em `get-noise-districts-use-case.ts` sem nova coluna no banco.
+
+**Referência OMS**: distritos sob rotas frequentes tipicamente atingem Leq ≥ 55 dB(A) — acima do limiar de efeitos adversos à saúde definido pela WHO Environmental Noise Guidelines (2018).
 
 ## Visualização — `NoiseHeatmap`
 

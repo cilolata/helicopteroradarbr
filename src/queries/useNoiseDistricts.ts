@@ -9,6 +9,7 @@ export interface NoiseDistrict {
   maxResidents60: number
   maxResidents70: number
   maxResidents80: number
+  leq:            number   // Leq helicópteros (24h), dB(A)
 }
 
 interface NoiseDistrictsResponse {

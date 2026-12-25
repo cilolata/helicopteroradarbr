@@ -65,6 +65,7 @@ function DistrictRow({ d, rank, max }: RowProps) {
             { label: 'Moradores ≥60 dB', value: fmtPop(d.maxResidents60) },
             { label: 'Moradores ≥70 dB', value: fmtPop(d.maxResidents70) },
             { label: 'Moradores ≥80 dB', value: fmtPop(d.maxResidents80) },
+            { label: 'Leq helicópteros (24h)', value: d.leq > 0 ? `${d.leq.toFixed(1)} dB(A)` : '—' },
           ]).map(({ label, value }) => (
             <div key={label} className="flex items-center justify-between">
               <span className="text-[10px] text-gray-400 uppercase tracking-widest">{label}</span>
@@ -124,7 +125,7 @@ export function NoiseTab() {
             ))}
           </div>
           <p className="text-[10px] text-gray-400 leading-snug">
-            Modelo ISO 9613-2 · L<sub>ref</sub> = 90 dB(A) a 100 m · IBGE Censo 2022
+            Modelo ISO 9613-2 · L<sub>ref</sub> = 86 dB(A) a 100 m · α = 3,5 dB/km · IBGE Censo 2022
           </p>
         </div>
       )}
@@ -169,8 +170,8 @@ export function NoiseTab() {
 
       {districts.length > 0 && (
         <li className="pl-4 pr-6 pt-1 pb-2">
-          <p className="text-[9px] text-amber-600 font-medium">⚠ apenas uma estimativa · campo livre</p>
-          <p className="text-[9px] text-gray-400">ISO 9613-2 · IBGE Censo 2022</p>
+          <p className="text-[9px] text-amber-600 font-medium">⚠ apenas uma estimativa · campo livre · sem efeito cânion urbano</p>
+          <p className="text-[9px] text-gray-400">ISO 9613-2 · L<sub>ref</sub>=86 dB · α=3,5 dB/km · IBGE Censo 2022</p>
         </li>
       )}
     </>

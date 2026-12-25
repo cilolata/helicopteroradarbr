@@ -51,11 +51,11 @@ describe('effectiveAltFt', () => {
 // ---------------------------------------------------------------------------
 //
 // Espelha o modelo interno para verificar auto-consistência sem expor constantes.
-// Parâmetros: L_REF=90 dB(A) @ 100 m, α=1.9 dB/km (ISO 9613-1, SP 25 °C 75% UR).
+// Parâmetros: L_REF=86 dB(A) @ 100 m, α=3.5 dB/km (ISO 9613-1, SP 25 °C 70% UR).
 // Altitude ADS-B é em pés barométricos MSL; SP ≈ 760 m MSL → subtrai para obter AGL.
 
 function slantLp(slantM: number): number {
-  return 90 + 20 * Math.log10(100 / slantM) - 1.9 * (slantM - 100) / 1000
+  return 86 + 20 * Math.log10(100 / slantM) - 3.5 * (slantM - 100) / 1000
 }
 
 function lpAtRadius(altitudeFt: number, radiusM: number): number {
@@ -86,7 +86,7 @@ describe('noiseRadiusM', () => {
   })
 
   describe('retorna 0 quando helicóptero está alto demais para a isólinha atingir o solo', () => {
-    it('5500 ft baro → AGL ≈ 916 m; Lp no solo ≈ 69 dB < 70', () => {
+    it('5500 ft baro → AGL ≈ 916 m; Lp no solo ≈ 64 dB < 70 (com α=3.5 dB/km)', () => {
       expect(noiseRadiusM(5500, 70)).toBe(0)
     })
 
@@ -146,22 +146,22 @@ describe('noiseRadiusM', () => {
     // Verificados analiticamente contra a fórmula ISO 9613-2 com os parâmetros
     // declarados no código. Tolerância ±20 m para absorver arredondamentos.
 
-    it('3000 ft baro, 70 dB → isólinha entre 815 m e 855 m', () => {
+    it('3000 ft baro, 70 dB → isólinha entre 492 m e 522 m', () => {
       const r = noiseRadiusM(3000, 70)
-      expect(r).toBeGreaterThan(815)
-      expect(r).toBeLessThan(855)
+      expect(r).toBeGreaterThan(492)
+      expect(r).toBeLessThan(522)
     })
 
-    it('3000 ft baro, 75 dB → isólinha entre 465 m e 515 m', () => {
+    it('3000 ft baro, 75 dB → isólinha entre 270 m e 300 m', () => {
       const r = noiseRadiusM(3000, 75)
-      expect(r).toBeGreaterThan(465)
-      expect(r).toBeLessThan(515)
+      expect(r).toBeGreaterThan(270)
+      expect(r).toBeLessThan(300)
     })
 
-    it('4000 ft baro, 70 dB → isólinha entre 695 m e 735 m', () => {
+    it('4000 ft baro, 70 dB → isólinha entre 250 m e 280 m', () => {
       const r = noiseRadiusM(4000, 70)
-      expect(r).toBeGreaterThan(695)
-      expect(r).toBeLessThan(735)
+      expect(r).toBeGreaterThan(250)
+      expect(r).toBeLessThan(280)
     })
   })
 })
