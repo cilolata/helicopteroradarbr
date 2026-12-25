@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effectiveAltFt, HELIPAD_ALT_FT, metersToPixels, noiseRadiusM } from '../utils/noiseUtils'
+import { effectiveAltFt, HELIPAD_ALT_FT, metersToPixels, noiseBandColor, noiseRadiusM } from '../utils/noiseUtils'
 
 describe('metersToPixels', () => {
   it('0 metros → 0 pixels em qualquer zoom', () => {
@@ -165,3 +165,22 @@ describe('noiseRadiusM', () => {
     })
   })
 })
+
+describe('noiseBandColor', () => {
+  it('retorna vermelho quando há moradores na banda ≥80 dB', () => {
+    expect(noiseBandColor({ maxResidents80: 1, maxResidents70: 500 })).toBe('#FF3D00')
+  })
+
+  it('retorna laranja quando só há moradores na banda ≥70 dB (nenhum em ≥80 dB)', () => {
+    expect(noiseBandColor({ maxResidents80: 0, maxResidents70: 200 })).toBe('#FF9800')
+  })
+
+  it('retorna amarelo quando não há moradores em nenhuma das bandas', () => {
+    expect(noiseBandColor({ maxResidents80: 0, maxResidents70: 0 })).toBe('#FFEB3B')
+  })
+
+  it('banda ≥80 dB tem precedência sobre ≥70 dB', () => {
+    expect(noiseBandColor({ maxResidents80: 50, maxResidents70: 0 })).toBe('#FF3D00')
+  })
+})
+
