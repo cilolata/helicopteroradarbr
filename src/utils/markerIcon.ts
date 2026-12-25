@@ -1,5 +1,5 @@
 const UNTRACKED = '#9D00FF'
-const TRACKED   = '#6479fd'
+const TRACKED = '#6479fd'
 
 // Legibilidade em 26 px: o nariz precisa vencer a cauda. A fuselagem em gota
 // (cabine larga na frente, cauda fina atrás) lê-se invertida em tamanho pequeno

@@ -45,7 +45,7 @@ interface Positioned {
  * Itens sem entrada no registro mantêm a posição do servidor.
  */
 export function withAnimatedPositions<T extends Positioned>(items: T[]): T[] {
-  return items.map(item => {
+  return items.map((item) => {
     const p = positions.get(item.icao_hex)
     return p ? { ...item, lat: p[0], lon: p[1] } : item
   })
@@ -56,7 +56,5 @@ export function withAnimatedPositions<T extends Positioned>(items: T[]): T[] {
  * se moveu — ex.: a janela ociosa entre polls quando todos os lerps acabaram.
  */
 export function positionsSignature(items: readonly Positioned[]): string {
-  return items
-    .map(i => `${i.icao_hex}:${i.lat.toFixed(5)},${i.lon.toFixed(5)},${i.altitude ?? ''}`)
-    .join('|')
+  return items.map((i) => `${i.icao_hex}:${i.lat.toFixed(5)},${i.lon.toFixed(5)},${i.altitude ?? ''}`).join('|')
 }

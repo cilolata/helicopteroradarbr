@@ -13,10 +13,18 @@ import { useHistoryAircrafts } from '../queries/useHistoryAircrafts'
 import { useTrackingStore } from '../stores/trackingStore'
 
 const makeAircraft = (overrides: Partial<Aircraft> = {}): Aircraft => ({
-  icao_hex: 'E48832', callsign: 'PPAIS',
-  altitude: 800, ground_speed: 60, track: 90,
-  vert_rate: 0, lat: -23.55, lon: -46.63, on_ground: 0,
-  captured_at: new Date().toISOString(), type: 'helicopter', city: 'SP',
+  icao_hex: 'E48832',
+  callsign: 'PPAIS',
+  altitude: 800,
+  ground_speed: 60,
+  track: 90,
+  vert_rate: 0,
+  lat: -23.55,
+  lon: -46.63,
+  on_ground: 0,
+  captured_at: new Date().toISOString(),
+  type: 'helicopter',
+  city: 'SP',
   ...overrides,
 })
 
@@ -68,9 +76,7 @@ describe('LiveTab — renderização', () => {
   })
 
   it('renderiza TODAS as aeronaves sem filtragem silenciosa', () => {
-    const list = Array.from({ length: 8 }, (_, i) =>
-      makeAircraft({ icao_hex: `HEX00${i}`, callsign: `PP-X${i}` })
-    )
+    const list = Array.from({ length: 8 }, (_, i) => makeAircraft({ icao_hex: `HEX00${i}`, callsign: `PP-X${i}` }))
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: list, error: undefined } as any)
     render(<LiveTab />)
     list.forEach((ac) => {
@@ -88,7 +94,9 @@ describe('LiveTab — clique e estado de tracking', () => {
   it('clique em aeronave chama toggle com o icao_hex correto', () => {
     const toggleFn = vi.fn()
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: null, toggle: toggleFn, clear: vi.fn()
+      trackedIcao: null,
+      toggle: toggleFn,
+      clear: vi.fn(),
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
@@ -103,7 +111,9 @@ describe('LiveTab — clique e estado de tracking', () => {
   it('clique em aeronave diferente da rastreada chama toggle com o icao correto', () => {
     const toggleFn = vi.fn()
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: 'AAA111', toggle: toggleFn, clear: vi.fn()
+      trackedIcao: 'AAA111',
+      toggle: toggleFn,
+      clear: vi.fn(),
     })
     const list = [
       makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-AAA' }),
@@ -120,7 +130,9 @@ describe('LiveTab — clique e estado de tracking', () => {
   it('clique na aeronave já rastreada também chama toggle (para deselecionar)', () => {
     const toggleFn = vi.fn()
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: 'E48832', toggle: toggleFn, clear: vi.fn()
+      trackedIcao: 'E48832',
+      toggle: toggleFn,
+      clear: vi.fn(),
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
@@ -133,7 +145,9 @@ describe('LiveTab — clique e estado de tracking', () => {
 
   it('aeronave rastreada tem destaque de fundo', () => {
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: 'E48832', toggle: vi.fn(), clear: vi.fn()
+      trackedIcao: 'E48832',
+      toggle: vi.fn(),
+      clear: vi.fn(),
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
@@ -145,7 +159,9 @@ describe('LiveTab — clique e estado de tracking', () => {
 
   it('aeronave não rastreada NÃO tem destaque de fundo', () => {
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: null, toggle: vi.fn(), clear: vi.fn()
+      trackedIcao: null,
+      toggle: vi.fn(),
+      clear: vi.fn(),
     })
     const ac = makeAircraft({ icao_hex: 'E48832', callsign: 'PP-AIS' })
     vi.mocked(useLiveAircrafts).mockReturnValue({ data: [ac], error: undefined } as any)
@@ -157,7 +173,9 @@ describe('LiveTab — clique e estado de tracking', () => {
 
   it('somente a aeronave rastreada tem destaque — as demais ficam sem', () => {
     vi.mocked(useTrackingStore).mockReturnValue({
-      trackedIcao: 'AAA111', toggle: vi.fn(), clear: vi.fn()
+      trackedIcao: 'AAA111',
+      toggle: vi.fn(),
+      clear: vi.fn(),
     })
     const list = [
       makeAircraft({ icao_hex: 'AAA111', callsign: 'PP-AAA' }),
@@ -182,7 +200,7 @@ describe('LiveTab — clique e estado de tracking', () => {
     render(<LiveTab />)
 
     // header row has no cursor-pointer; only aircraft rows do
-    const clickable = screen.getAllByRole('listitem').filter(r => r.className.includes('cursor-pointer'))
+    const clickable = screen.getAllByRole('listitem').filter((r) => r.className.includes('cursor-pointer'))
     expect(clickable).toHaveLength(list.length)
   })
 })

@@ -23,15 +23,15 @@ const ICAO_TYPE: Record<string, string> = {
   EC25: 'Airbus AS355',
   EC20: 'Airbus EC120',
   AS50: 'Airbus AS350',
-  B06:  'Bell 206',
-  B07:  'Bell 407',
+  B06: 'Bell 206',
+  B07: 'Bell 407',
   B427: 'Bell 427',
   B429: 'Bell 429',
   B505: 'Bell 505',
-  R44:  'Robinson R44',
-  R66:  'Robinson R66',
-  S76:  'Sikorsky S-76',
-  H60:  'Sikorsky S-70',
+  R44: 'Robinson R44',
+  R66: 'Robinson R66',
+  S76: 'Sikorsky S-76',
+  H60: 'Sikorsky S-70',
   MD52: 'MD 520N',
   MD50: 'MD 500',
 }
@@ -43,7 +43,7 @@ function modelName(code: string): string {
 function fmtPop(n: number): string {
   if (n === 0) return '0'
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} M`
-  if (n >= 1_000)     return `${Math.round(n / 1_000)} mil`
+  if (n >= 1_000) return `${Math.round(n / 1_000)} mil`
   return String(n)
 }
 
@@ -54,9 +54,9 @@ const BANDS = [
 ]
 
 function AircraftExposure({ ac }: { ac: Aircraft }) {
-  const exposure:   ExposureResult    = useExposure([ac])
-  const districts                     = useAffectedDistricts(ac)
-  const visible = BANDS.filter(b => exposure[b.key] > 0)
+  const exposure: ExposureResult = useExposure([ac])
+  const districts = useAffectedDistricts(ac)
+  const visible = BANDS.filter((b) => exposure[b.key] > 0)
 
   return (
     <div className="rounded-xl px-3 py-2 col-span-2" style={{ background: 'rgba(255,255,255,0.6)' }}>
@@ -78,7 +78,7 @@ function AircraftExposure({ ac }: { ac: Aircraft }) {
             <div className="pt-1 mt-0.5 border-t border-gray-100">
               <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-0.5">Distritos (≥70 dB)</p>
               <p className="text-[11px] text-gray-700 leading-snug">
-                {districts.map(d => d.name.charAt(0).toUpperCase() + d.name.slice(1).toLowerCase()).join(', ')}
+                {districts.map((d) => d.name.charAt(0).toUpperCase() + d.name.slice(1).toLowerCase()).join(', ')}
               </p>
             </div>
           )}
@@ -92,8 +92,8 @@ function AircraftExposure({ ac }: { ac: Aircraft }) {
 
 export function LiveTab() {
   const { data: aircrafts = [] } = useLiveAircrafts()
-  const { trackedIcao, toggle }  = useTrackingStore()
-  const { data: todayList = [] }  = useHistoryAircrafts(todayBRT())
+  const { trackedIcao, toggle } = useTrackingStore()
+  const { data: todayList = [] } = useHistoryAircrafts(todayBRT())
 
   return (
     <>
@@ -105,9 +105,7 @@ export function LiveTab() {
         </span>
       </li>
       {aircrafts.length === 0 && (
-        <li className="px-4 py-10 text-center text-base text-gray-400">
-          Aguardando dados...
-        </li>
+        <li className="px-4 py-10 text-center text-base text-gray-400">Aguardando dados...</li>
       )}
       {aircrafts.map((ac, index) => {
         const isTracked = trackedIcao === ac.icao_hex
@@ -122,9 +120,11 @@ export function LiveTab() {
             <div className="flex items-center gap-3 px-4 py-3">
               <div
                 className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                style={isTracked
-                  ? { background: '#a5affe', boxShadow: '0 0 0 1px #6479fd' }
-                  : { background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }}
+                style={
+                  isTracked
+                    ? { background: '#a5affe', boxShadow: '0 0 0 1px #6479fd' }
+                    : { background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }
+                }
               >
                 <FaHelicopter size={12} style={{ color: '#3d53cf' }} />
               </div>
@@ -149,15 +149,19 @@ export function LiveTab() {
             {/* Expanded detail — só quando rastreado */}
             {isTracked && (
               <div className="px-4 pb-3 pt-0.5 grid grid-cols-2 gap-1.5 border-t border-[#E0E0E0]/60">
-                {([
-                  ['Altitude',   fmt(ac.altitude,    'ft'),     '#3d53cf'],
-                  ['Velocidade', fmt(ac.ground_speed, 'kt'),    '#6479fd'],
-                  ['Heading',    fmt(ac.track,        '°'),     '#9236b1'],
-                  ['Vert. Rate', fmt(ac.vert_rate,    'ft/min'),'#cc64eb'],
-                ] as [string, string, string][]).map(([label, value, color]) => (
+                {(
+                  [
+                    ['Altitude', fmt(ac.altitude, 'ft'), '#3d53cf'],
+                    ['Velocidade', fmt(ac.ground_speed, 'kt'), '#6479fd'],
+                    ['Heading', fmt(ac.track, '°'), '#9236b1'],
+                    ['Vert. Rate', fmt(ac.vert_rate, 'ft/min'), '#cc64eb'],
+                  ] as [string, string, string][]
+                ).map(([label, value, color]) => (
                   <div key={label} className="rounded-xl px-3 py-2" style={{ background: 'rgba(255,255,255,0.6)' }}>
                     <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-0.5">{label}</p>
-                    <p className="text-sm font-mono font-semibold" style={{ color }}>{value}</p>
+                    <p className="text-sm font-mono font-semibold" style={{ color }}>
+                      {value}
+                    </p>
                   </div>
                 ))}
                 <AircraftExposure ac={ac} />

@@ -8,9 +8,13 @@ import { useHelipadsQuery } from '../queries/useHelipadsQuery'
 
 function makeWrapper() {
   return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(SWRConfig, {
-      value: { dedupingInterval: 0, provider: () => new Map() },
-    }, children)
+    React.createElement(
+      SWRConfig,
+      {
+        value: { dedupingInterval: 0, provider: () => new Map() },
+      },
+      children,
+    )
 }
 
 const mockFetch = vi.fn()

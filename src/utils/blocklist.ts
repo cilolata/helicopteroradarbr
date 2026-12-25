@@ -14,5 +14,5 @@ function normalize(value: string | null | undefined): string {
 export function isBlockedCallsign(callsign: string | null | undefined): boolean {
   const normalized = normalize(callsign)
   if (!normalized) return false
-  return BLOCKED_CALLSIGNS.some(blocked => normalized.includes(blocked))
+  return BLOCKED_CALLSIGNS.some((blocked) => normalized.includes(blocked))
 }

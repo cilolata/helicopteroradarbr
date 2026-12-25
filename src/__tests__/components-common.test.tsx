@@ -79,7 +79,9 @@ describe('ExternalLink', () => {
   it('renderiza nó filho complexo (ReactNode)', () => {
     render(
       <ExternalLink href="https://example.com">
-        <span>Texto <strong>negrito</strong></span>
+        <span>
+          Texto <strong>negrito</strong>
+        </span>
       </ExternalLink>,
     )
     expect(screen.getByText('negrito')).toBeInTheDocument()
@@ -109,9 +111,7 @@ describe('PermitSection', () => {
   })
 
   it('renderiza sem children sem erro', () => {
-    expect(() =>
-      render(<PermitSection label="CTLU" badge={<span />} />),
-    ).not.toThrow()
+    expect(() => render(<PermitSection label="CTLU" badge={<span />} />)).not.toThrow()
   })
 
   it('label usa letras maiúsculas (uppercase via CSS é visual, label no DOM está igual)', () => {

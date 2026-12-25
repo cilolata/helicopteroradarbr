@@ -10,14 +10,30 @@ vi.mock('../stores/helipadUiStore')
 import { useHelipadsQuery } from '../queries/useHelipadsQuery'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
 
-const baseCtlu = { status: 'Não encontrado' as const, referencia: null, ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '' }
-const baseEiv  = { status: 'Não encontrada' as const, ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '', parecer: '' }
+const baseCtlu = {
+  status: 'Não encontrado' as const,
+  referencia: null,
+  ciclo_diurno: null,
+  ciclo_vespertino: null,
+  link: '',
+  processo: '',
+}
+const baseEiv = {
+  status: 'Não encontrada' as const,
+  ciclo_diurno: null,
+  ciclo_vespertino: null,
+  link: '',
+  processo: '',
+  parecer: '',
+}
 
 const makeHelipad = (overrides: Partial<Helipad> = {}): Helipad => ({
   name: 'Heliponto Teste ABC',
   address: 'Rua Exemplo, 123',
-  lat: -23.55, lon: -46.63,
-  ctlu: baseCtlu, eiv: baseEiv,
+  lat: -23.55,
+  lon: -46.63,
+  ctlu: baseCtlu,
+  eiv: baseEiv,
   ...overrides,
 })
 

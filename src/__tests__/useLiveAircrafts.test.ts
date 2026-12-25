@@ -8,18 +8,33 @@ import type { Aircraft } from '../interfaces/aircraft'
 
 function makeWrapper() {
   return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(SWRConfig, {
-      value: { dedupingInterval: 0, provider: () => new Map() },
-    }, children)
+    React.createElement(
+      SWRConfig,
+      {
+        value: { dedupingInterval: 0, provider: () => new Map() },
+      },
+      children,
+    )
 }
 
 // ─── fixtures ─────────────────────────────────────────────────────────────
 
 const baseAircraft: Aircraft = {
-  icao_hex: 'E48832', callsign: 'PPAIS', owner: 'LUCAS MARTINS',
-  model: 'R44', operator: null, altitude: 800, ground_speed: 60,
-  track: 90, vert_rate: 0, lat: -23.55, lon: -46.63, on_ground: 0,
-  captured_at: new Date().toISOString(), type: 'helicopter', city: 'SP',
+  icao_hex: 'E48832',
+  callsign: 'PPAIS',
+  owner: 'LUCAS MARTINS',
+  model: 'R44',
+  operator: null,
+  altitude: 800,
+  ground_speed: 60,
+  track: 90,
+  vert_rate: 0,
+  lat: -23.55,
+  lon: -46.63,
+  on_ground: 0,
+  captured_at: new Date().toISOString(),
+  type: 'helicopter',
+  city: 'SP',
 }
 
 // ─── setup / teardown ────────────────────────────────────────────────────
@@ -45,7 +60,8 @@ async function importHook() {
 describe('useLiveAircrafts — fetch', () => {
   it('fetches o endpoint /aircrafts correto', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true, json: async () => [baseAircraft],
+      ok: true,
+      json: async () => [baseAircraft],
     } as Response)
 
     const useLiveAircrafts = await importHook()
@@ -59,7 +75,8 @@ describe('useLiveAircrafts — fetch', () => {
 
   it('retorna os dados ao sucesso', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true, json: async () => [baseAircraft],
+      ok: true,
+      json: async () => [baseAircraft],
     } as Response)
 
     const useLiveAircrafts = await importHook()
@@ -73,7 +90,8 @@ describe('useLiveAircrafts — fetch', () => {
 
   it('retorna array vazio quando backend retorna lista vazia', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true, json: async () => [],
+      ok: true,
+      json: async () => [],
     } as Response)
 
     const useLiveAircrafts = await importHook()
@@ -101,7 +119,8 @@ describe('useLiveAircrafts — fetch', () => {
 describe('useLiveAircrafts — erros', () => {
   it('expõe error quando HTTP != 2xx', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
-      ok: false, status: 500,
+      ok: false,
+      status: 500,
     } as Response)
 
     const useLiveAircrafts = await importHook()
@@ -152,9 +171,7 @@ describe('useLiveAircrafts — filtro de blocklist', () => {
   })
 
   it('mantém aeronave com callsign null (null não é bloqueado)', async () => {
-    const data: Aircraft[] = [
-      { ...baseAircraft, icao_hex: 'AAA111', callsign: null },
-    ]
+    const data: Aircraft[] = [{ ...baseAircraft, icao_hex: 'AAA111', callsign: null }]
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => data } as Response)
 
     const useLiveAircrafts = await importHook()

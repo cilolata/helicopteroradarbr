@@ -1,27 +1,27 @@
-import React, { useState } from "react";
-import { FaHelicopter, FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { useLiveAircrafts } from "../../queries/useLiveAircrafts";
-import { LiveTab } from "./LiveTab";
-import { NoiseTab } from "./NoiseTab";
-import { Tab, FOOTERS } from "../../constants/Sidebar";
+import React, { useState } from 'react'
+import { FaHelicopter, FaChevronDown, FaChevronUp } from 'react-icons/fa'
+import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
+import { LiveTab } from './LiveTab'
+import { NoiseTab } from './NoiseTab'
+import { Tab, FOOTERS } from '../../constants/Sidebar'
 
 export function Sidebar() {
-  const [tab, setTab] = useState<Tab>("live");
-  const [collapsed, setCollapsed] = useState(false);
-  const { data: aircrafts = [] } = useLiveAircrafts();
+  const [tab, setTab] = useState<Tab>('live')
+  const [collapsed, setCollapsed] = useState(false)
+  const { data: aircrafts = [] } = useLiveAircrafts()
 
   const tabDefs: { id: Tab; label: string; title: string }[] = [
     {
-      id: "live",
-      label: `Ao Vivo${aircrafts.length > 0 ? ` · ${aircrafts.length}` : ""}`,
-      title: "Helicópteros voando agora no município de SP (atualiza a cada 5s)",
+      id: 'live',
+      label: `Ao Vivo${aircrafts.length > 0 ? ` · ${aircrafts.length}` : ''}`,
+      title: 'Helicópteros voando agora no município de SP (atualiza a cada 5s)',
     },
     {
-      id: "noise",
-      label: "Ruído",
-      title: "Distritos mais afetados por ruído de helicópteros no dia",
+      id: 'noise',
+      label: 'Ruído',
+      title: 'Distritos mais afetados por ruído de helicópteros no dia',
     },
-  ];
+  ]
 
   return (
     <aside
@@ -37,15 +37,16 @@ export function Sidebar() {
       {/* Header — always visible */}
       <header className="px-4 pt-2 md:pt-4 pb-0 shrink-0">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#b4e6ef' }}>
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+            style={{ background: '#b4e6ef' }}
+          >
             <FaHelicopter size={12} style={{ color: '#3d53cf' }} />
           </div>
-          <span className="font-bold text-base tracking-wide text-gray-900">
-            Radar SP
-          </span>
+          <span className="font-bold text-base tracking-wide text-gray-900">Radar SP</span>
           <button
             onClick={() => setCollapsed((c) => !c)}
-            title={collapsed ? "Expandir painel" : "Minimizar painel"}
+            title={collapsed ? 'Expandir painel' : 'Minimizar painel'}
             className="ml-auto hidden md:flex w-7 h-7 items-center justify-center rounded-lg
                        text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-all"
           >
@@ -55,7 +56,7 @@ export function Sidebar() {
 
         <div
           className={`overflow-hidden transition-[max-height] duration-300 ease-in-out
-                      ${collapsed ? "max-h-0" : "max-h-[48px]"}`}
+                      ${collapsed ? 'max-h-0' : 'max-h-[48px]'}`}
         >
           <div className="flex gap-1 pb-3">
             {tabDefs.map((t) => (
@@ -64,9 +65,7 @@ export function Sidebar() {
                 onClick={() => setTab(t.id)}
                 title={t.title}
                 className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-all ${
-                  tab === t.id
-                    ? "text-white"
-                    : "text-gray-500 hover:text-gray-800"
+                  tab === t.id ? 'text-white' : 'text-gray-500 hover:text-gray-800'
                 }`}
                 style={tab === t.id ? { background: '#3d53cf' } : { background: 'transparent' }}
               >
@@ -79,21 +78,20 @@ export function Sidebar() {
 
       <div
         className={`overflow-hidden transition-[max-height] duration-300 ease-in-out flex flex-col flex-1
-                    ${collapsed ? "max-h-0" : "max-h-[2000px]"}`}
+                    ${collapsed ? 'max-h-0' : 'max-h-[2000px]'}`}
       >
         <ul className="overflow-y-auto flex-1 divide-y divide-gray-100 md:max-h-[calc(100vh-14rem)]">
-          {tab === "live"  && <LiveTab />}
-          {tab === "noise" && <NoiseTab />}
+          {tab === 'live' && <LiveTab />}
+          {tab === 'noise' && <NoiseTab />}
         </ul>
 
         <footer className="px-4 pt-2 pb-2.5 border-t border-gray-100 text-center shrink-0 space-y-0.5">
           <p className="text-xs text-gray-500">{FOOTERS[tab]}</p>
           <p className="text-[10px] text-gray-400 leading-relaxed">
-            Captação via ADS-B aberto — helicópteros sem transponder ADS-B
-            ou rastreados por MLAT podem não aparecer.
+            Captação via ADS-B aberto — helicópteros sem transponder ADS-B ou rastreados por MLAT podem não aparecer.
           </p>
         </footer>
       </div>
     </aside>
-  );
+  )
 }

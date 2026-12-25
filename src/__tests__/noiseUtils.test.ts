@@ -55,11 +55,11 @@ describe('effectiveAltFt', () => {
 // Altitude ADS-B é em pés barométricos MSL; SP ≈ 760 m MSL → subtrai para obter AGL.
 
 function slantLp(slantM: number): number {
-  return 86 + 20 * Math.log10(100 / slantM) - 3.5 * (slantM - 100) / 1000
+  return 86 + 20 * Math.log10(100 / slantM) - (3.5 * (slantM - 100)) / 1000
 }
 
 function lpAtRadius(altitudeFt: number, radiusM: number): number {
-  const aglM  = altitudeFt * 0.3048 - 760
+  const aglM = altitudeFt * 0.3048 - 760
   const slant = Math.sqrt(aglM * aglM + radiusM * radiusM)
   return slantLp(slant)
 }

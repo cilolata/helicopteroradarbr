@@ -33,12 +33,12 @@ export function TrackLayer({ trackPath, trackedIcao }: Props) {
   const { current: mapRef } = useMap()
 
   // Written by the trackPath effect; read by the RAF loop — no setState needed.
-  const stableRef    = useRef<Point[]>([])
-  const fromRef      = useRef<Point | null>(null)
-  const toRef        = useRef<Point | null>(null)
-  const startRef     = useRef<number>(0)
-  const lerpDoneRef  = useRef<boolean>(false)
-  const rafRef       = useRef<number>()
+  const stableRef = useRef<Point[]>([])
+  const fromRef = useRef<Point | null>(null)
+  const toRef = useRef<Point | null>(null)
+  const startRef = useRef<number>(0)
+  const lerpDoneRef = useRef<boolean>(false)
+  const rafRef = useRef<number>()
 
   // Update lerp refs whenever the path gains a new point (new poll).
   useEffect(() => {
@@ -47,10 +47,10 @@ export function TrackLayer({ trackPath, trackedIcao }: Props) {
     const animatedFrom: Point | undefined = p ? [p[0], p[1]] : undefined
 
     const { stable, from, to } = computeTrackRefs(trackPath, animatedFrom)
-    stableRef.current   = stable
-    fromRef.current     = from
-    toRef.current       = to
-    startRef.current    = performance.now()
+    stableRef.current = stable
+    fromRef.current = from
+    toRef.current = to
+    startRef.current = performance.now()
     lerpDoneRef.current = from === null
   }, [trackPath, trackedIcao])
 
@@ -67,19 +67,21 @@ export function TrackLayer({ trackPath, trackedIcao }: Props) {
       if (lerpDoneRef.current) return
 
       const source = map.getSource('track') as maplibregl.GeoJSONSource | undefined
-      const from   = fromRef.current
-      const to     = toRef.current
+      const from = fromRef.current
+      const to = toRef.current
       const stable = stableRef.current
       if (!source || !from || !to || stable.length < 1) return
 
       const elapsed = performance.now() - startRef.current
-      const tip     = computeTip(from, to, elapsed, POLL_MS)
+      const tip = computeTip(from, to, elapsed, POLL_MS)
       source.setData(toLineGeoJson([...stable, tip]))
       if (elapsed >= POLL_MS) lerpDoneRef.current = true
     }
 
     rafRef.current = requestAnimationFrame(tick)
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
   }, [mapRef])
 
   if (trackPath.length < 2) return null

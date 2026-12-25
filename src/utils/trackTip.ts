@@ -12,8 +12,8 @@ export type Point = [number, number]
 
 export interface TrackRefs {
   stable: Point[]
-  from:   Point | null
-  to:     Point | null
+  from: Point | null
+  to: Point | null
 }
 
 /**
@@ -29,8 +29,8 @@ export function computeTrackRefs(path: Point[], animatedFrom?: Point): TrackRefs
   if (path.length < 2) return { stable: [], from: null, to: null }
   return {
     stable: path.slice(0, -1),
-    from:   animatedFrom ?? path[path.length - 2],
-    to:     path[path.length - 1],
+    from: animatedFrom ?? path[path.length - 2],
+    to: path[path.length - 1],
   }
 }
 

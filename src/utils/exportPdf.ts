@@ -6,7 +6,8 @@ import { isBlockedCallsign } from './blocklist'
 function fmtTime(iso: string) {
   return new Date(iso).toLocaleString('pt-BR', {
     timeZone: 'America/Sao_Paulo',
-    hour: '2-digit', minute: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 
@@ -15,7 +16,7 @@ const CITY_LABELS: Record<string, string> = {
 }
 
 export function exportToPdf(rows: ExportRow[], date: string, city = 'SP') {
-  rows = rows.filter(r => !isBlockedCallsign(r.last_callsign))
+  rows = rows.filter((r) => !isBlockedCallsign(r.last_callsign))
 
   const cityLabel = CITY_LABELS[city] ?? city
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
@@ -37,23 +38,33 @@ export function exportToPdf(rows: ExportRow[], date: string, city = 'SP') {
 
   autoTable(doc, {
     startY: 43,
-    styles:       { fontSize: 7, cellPadding: 2 },
-    headStyles:   { fillColor: [30, 30, 30], textColor: 255, fontStyle: 'bold' },
+    styles: { fontSize: 7, cellPadding: 2 },
+    headStyles: { fillColor: [30, 30, 30], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [245, 245, 245] },
-    head: [[
-      'ICAO', 'Matrícula', 'Modelo', 'Owner', 'Operador',
-      `Entrada em ${cityLabel}`, `Saída de ${cityLabel}`, 'Lat', 'Lon', 'Alt (ft)',
-    ]],
-    body: rows.map(r => [
+    head: [
+      [
+        'ICAO',
+        'Matrícula',
+        'Modelo',
+        'Owner',
+        'Operador',
+        `Entrada em ${cityLabel}`,
+        `Saída de ${cityLabel}`,
+        'Lat',
+        'Lon',
+        'Alt (ft)',
+      ],
+    ],
+    body: rows.map((r) => [
       r.icao_hex,
       r.last_callsign ?? '—',
-      r.model         ?? '—',
-      r.owner         ?? '—',
-      r.operator      ?? '—',
+      r.model ?? '—',
+      r.owner ?? '—',
+      r.operator ?? '—',
       fmtTime(r.first_seen),
       fmtTime(r.last_seen),
-      r.lat      != null ? r.lat.toFixed(4)  : '—',
-      r.lon      != null ? r.lon.toFixed(4)  : '—',
+      r.lat != null ? r.lat.toFixed(4) : '—',
+      r.lon != null ? r.lon.toFixed(4) : '—',
       r.altitude != null ? String(r.altitude) : '—',
     ]),
   })

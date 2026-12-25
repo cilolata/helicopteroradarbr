@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   font-size: 16px;
 }
 
@@ -15,7 +18,7 @@ body {
 
 .overflow-y-auto {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0,0,0,0.18) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
   scrollbar-gutter: stable;
 }
 
@@ -28,11 +31,10 @@ body {
 }
 
 .overflow-y-auto::-webkit-scrollbar-thumb {
-  background-color: rgba(0,0,0,0.18);
+  background-color: rgba(0, 0, 0, 0.18);
   border-radius: 9999px;
 }
 
 .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0,0,0,0.35);
+  background-color: rgba(0, 0, 0, 0.35);
 }
-

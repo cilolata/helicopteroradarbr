@@ -6,11 +6,11 @@ import { PermitSection } from '../helipad/PermitSection'
 import { EIV_BADGE } from '../../constants/HelipadPopup'
 
 interface Props {
-  hp:             Helipad
-  nearest:        NearestHelipad[]
+  hp: Helipad
+  nearest: NearestHelipad[]
   activeLineKeys: Set<string>
-  onClose:        () => void
-  onToggleLine:   (line: [[number, number], [number, number]]) => void
+  onClose: () => void
+  onToggleLine: (line: [[number, number], [number, number]]) => void
 }
 
 export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLine }: Props) {
@@ -24,34 +24,43 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
     e.stopPropagation()
     e.nativeEvent.stopPropagation()
     e.nativeEvent.stopImmediatePropagation()
-    onToggleLine([[hp.lat, hp.lon], [n.lat, n.lon]])
+    onToggleLine([
+      [hp.lat, hp.lon],
+      [n.lat, n.lon],
+    ])
   }
 
   return (
-    <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-9999 w-64
+    <div
+      className="absolute bottom-7 left-1/2 -translate-x-1/2 z-9999 w-64
                     bg-gray-900/95 backdrop-blur-sm border border-white/10
-                    rounded-xl shadow-2xl p-3 text-sm pointer-events-auto">
-
+                    rounded-xl shadow-2xl p-3 text-sm pointer-events-auto"
+    >
       <div className="flex justify-between items-start gap-2 mb-2">
         <span className="font-semibold text-white leading-tight text-sm">{hp.name}</span>
         <button
-          onClick={(e) => { e.stopPropagation(); onClose() }}
+          onClick={(e) => {
+            e.stopPropagation()
+            onClose()
+          }}
           title="Fechar"
           className="text-gray-500 hover:text-white shrink-0 leading-none text-base"
-        >✕</button>
+        >
+          ✕
+        </button>
       </div>
 
-      {hp.address && (
-        <p className="text-gray-400 leading-snug mb-2 text-sm">{hp.address}</p>
-      )}
+      {hp.address && <p className="text-gray-400 leading-snug mb-2 text-sm">{hp.address}</p>}
 
       <div className="space-y-1.5">
         <PermitSection
           label="CTLU"
           badge={
-            ctlu.status === 'Deferido'
-              ? <span className="text-green-400 text-[11px] font-semibold">{ctlu.referencia}</span>
-              : <span className="text-gray-400 text-[11px]">Não encontrado</span>
+            ctlu.status === 'Deferido' ? (
+              <span className="text-green-400 text-[11px] font-semibold">{ctlu.referencia}</span>
+            ) : (
+              <span className="text-gray-400 text-[11px]">Não encontrado</span>
+            )
           }
         >
           {ctlu.status === 'Deferido' ? (
@@ -67,19 +76,13 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
               {ctlu.link && <ExternalLink href={ctlu.link}>Pronunciamento ↗</ExternalLink>}
             </div>
           ) : (
-            <p className="text-gray-400 text-[11px] leading-snug">
-              Sem pronunciamento — Decreto 58.094/2018
-            </p>
+            <p className="text-gray-400 text-[11px] leading-snug">Sem pronunciamento — Decreto 58.094/2018</p>
           )}
         </PermitSection>
 
         <PermitSection
           label="EIV/RIV CADES"
-          badge={
-            <span className={`text-[11px] ${EIV_BADGE[eiv.status] ?? 'text-gray-400'}`}>
-              {eiv.status}
-            </span>
-          }
+          badge={<span className={`text-[11px] ${EIV_BADGE[eiv.status] ?? 'text-gray-400'}`}>{eiv.status}</span>}
         >
           {eiv.status === 'Deferido' && (
             <div className="flex items-center justify-between">
@@ -87,16 +90,12 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
                 <strong className="text-cyan-400 text-base">
                   {(eiv.ciclo_diurno ?? 0) + (eiv.ciclo_vespertino ?? 0)}
                 </strong>
-                <span className="text-gray-500 text-[11px]">
-                  {cycleLabel(eiv.ciclo_diurno, eiv.ciclo_vespertino)}
-                </span>
+                <span className="text-gray-500 text-[11px]">{cycleLabel(eiv.ciclo_diurno, eiv.ciclo_vespertino)}</span>
               </div>
               {eiv.link && <ExternalLink href={eiv.link}>DO ↗</ExternalLink>}
             </div>
           )}
-          {eiv.status === 'Indeferido' && eiv.link && (
-            <ExternalLink href={eiv.link}>Publicação DO ↗</ExternalLink>
-          )}
+          {eiv.status === 'Indeferido' && eiv.link && <ExternalLink href={eiv.link}>Publicação DO ↗</ExternalLink>}
           {eiv.status !== 'Não encontrada' && eiv.processo && (
             <p className="text-gray-400 text-[11px] font-mono leading-snug truncate" title={eiv.processo}>
               {eiv.processo}
@@ -107,14 +106,14 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
         {hp.indeferimento?.link && (
           <div className="border border-red-500/20 rounded-lg p-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] uppercase tracking-wider text-red-400/80 font-semibold">
-                Indeferimento
-              </span>
+              <span className="text-[11px] uppercase tracking-wider text-red-400/80 font-semibold">Indeferimento</span>
               <ExternalLink href={hp.indeferimento.link}>Documento ↗</ExternalLink>
             </div>
             {hp.indeferimento.processo && (
-              <p className="text-gray-400 text-[11px] font-mono leading-snug truncate mt-1"
-                 title={hp.indeferimento.processo}>
+              <p
+                className="text-gray-400 text-[11px] font-mono leading-snug truncate mt-1"
+                title={hp.indeferimento.processo}
+              >
                 {hp.indeferimento.processo}
               </p>
             )}
@@ -124,10 +123,11 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
         {hp.portaria_anac && (
           <div className="flex items-center gap-1.5">
             <span className="text-gray-500 text-[11px] uppercase tracking-wider">ANAC:</span>
-            {hp.portaria_anac_url
-              ? <ExternalLink href={hp.portaria_anac_url}>{hp.portaria_anac} ↗</ExternalLink>
-              : <span className="text-gray-500 text-[11px]">{hp.portaria_anac}</span>
-            }
+            {hp.portaria_anac_url ? (
+              <ExternalLink href={hp.portaria_anac_url}>{hp.portaria_anac} ↗</ExternalLink>
+            ) : (
+              <span className="text-gray-500 text-[11px]">{hp.portaria_anac}</span>
+            )}
           </div>
         )}
 
@@ -160,9 +160,7 @@ export function HelipadPopup({ hp, nearest, activeLineKeys, onClose, onToggleLin
                 <span className="text-white text-[11px] leading-snug truncate text-left" title={n.name}>
                   {n.name}
                 </span>
-                <span className="text-yellow-400 text-[11px] font-semibold shrink-0">
-                  {fmtDist(n.dist)}
-                </span>
+                <span className="text-yellow-400 text-[11px] font-semibold shrink-0">{fmtDist(n.dist)}</span>
               </button>
             )
           })}

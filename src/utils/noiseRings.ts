@@ -27,14 +27,14 @@ const M_PER_DEG = 111_320
 /** Polígono circular de VERTICES vértices centrado em (lat, lon), raio em metros. */
 function ringPolygon(lat: number, lon: number, radiusM: number, band: NoiseBand): Feature<Polygon> {
   // cos da latitude da própria aeronave — correção local de longitude
-  const cosLat = Math.cos(lat * Math.PI / 180)
+  const cosLat = Math.cos((lat * Math.PI) / 180)
   const coords: [number, number][] = []
 
   // i % VERTICES fecha o anel repetindo o primeiro vértice exatamente
   for (let i = 0; i <= VERTICES; i++) {
     const theta = ((i % VERTICES) * 2 * Math.PI) / VERTICES
-    const dLat  = (radiusM * Math.cos(theta)) / M_PER_DEG
-    const dLon  = (radiusM * Math.sin(theta)) / (M_PER_DEG * cosLat)
+    const dLat = (radiusM * Math.cos(theta)) / M_PER_DEG
+    const dLon = (radiusM * Math.sin(theta)) / (M_PER_DEG * cosLat)
     coords.push([lon + dLon, lat + dLat]) // GeoJSON é [lon, lat]
   }
 

@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 
 interface HelipadUiStore {
-  visibleIndices:    Set<number>
-  landingCounts:     number[]
-  toggle:            (idx: number) => void
-  toggleAll:         (total: number) => void
-  setLandingCounts:  (counts: number[]) => void
+  visibleIndices: Set<number>
+  landingCounts: number[]
+  toggle: (idx: number) => void
+  toggleAll: (total: number) => void
+  setLandingCounts: (counts: number[]) => void
 }
 
 export const useHelipadUiStore = create<HelipadUiStore>((set) => ({
@@ -21,10 +21,7 @@ export const useHelipadUiStore = create<HelipadUiStore>((set) => ({
 
   toggleAll: (total) =>
     set((s) => ({
-      visibleIndices:
-        s.visibleIndices.size === total
-          ? new Set()
-          : new Set(Array.from({ length: total }, (_, i) => i)),
+      visibleIndices: s.visibleIndices.size === total ? new Set() : new Set(Array.from({ length: total }, (_, i) => i)),
     })),
 
   setLandingCounts: (counts) => set({ landingCounts: counts }),

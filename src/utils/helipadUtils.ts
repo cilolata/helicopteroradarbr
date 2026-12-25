@@ -1,29 +1,31 @@
 import { Helipad } from '../interfaces/helipad'
 
 export function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R  = 6371000
+  const R = 6371000
   const dL = ((lat2 - lat1) * Math.PI) / 180
   const dl = ((lon2 - lon1) * Math.PI) / 180
-  const a  =
-    Math.sin(dL / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dl / 2) ** 2
+  const a =
+    Math.sin(dL / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dl / 2) ** 2
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
 export interface NearestHelipad {
   name: string
   dist: number
-  lat:  number
-  lon:  number
+  lat: number
+  lon: number
 }
 
 export function nearestHelipads(hp: Helipad, all: Helipad[], n = 2): NearestHelipad[] {
   const results: NearestHelipad[] = []
   for (const other of all) {
     if (other === hp) continue
-    results.push({ name: other.name, dist: distanceM(hp.lat, hp.lon, other.lat, other.lon), lat: other.lat, lon: other.lon })
+    results.push({
+      name: other.name,
+      dist: distanceM(hp.lat, hp.lon, other.lat, other.lon),
+      lat: other.lat,
+      lon: other.lon,
+    })
   }
   return results.sort((a, b) => a.dist - b.dist).slice(0, n)
 }

@@ -9,20 +9,39 @@ import type { Aircraft } from '../types/aircraft'
 
 function makeHelipad(lat: number, lon: number, name = 'HP'): Helipad {
   return {
-    name, lat, lon,
+    name,
+    lat,
+    lon,
     address: '',
     landings: 0,
-    ctlu: { status: 'Não encontrado', referencia: null, ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '' },
-    eiv:  { status: 'Não encontrada', ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '', parecer: '' },
+    ctlu: {
+      status: 'Não encontrado',
+      referencia: null,
+      ciclo_diurno: null,
+      ciclo_vespertino: null,
+      link: '',
+      processo: '',
+    },
+    eiv: { status: 'Não encontrada', ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '', parecer: '' },
   }
 }
 
 function makeAircraft(icao: string, lat: number, lon: number, altitude: number | null = 100): Aircraft {
   return {
-    icao_hex: icao, callsign: icao, owner: null, model: null, operator: null,
-    altitude, ground_speed: 0, track: 0, vert_rate: 0,
-    lat, lon, on_ground: 0,
-    captured_at: new Date().toISOString(), type: 'helicopter',
+    icao_hex: icao,
+    callsign: icao,
+    owner: null,
+    model: null,
+    operator: null,
+    altitude,
+    ground_speed: 0,
+    track: 0,
+    vert_rate: 0,
+    lat,
+    lon,
+    on_ground: 0,
+    captured_at: new Date().toISOString(),
+    type: 'helicopter',
   }
 }
 
@@ -38,7 +57,7 @@ beforeEach(() => {
 
 describe('useLandings — detecção de pousada', () => {
   it('conta aeronave que está dentro do raio (350 m)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     const aircraft = makeAircraft('AAA', HP_LAT, HP_LON) // 0 m do heliponto
 
     renderHook(() => useLandings([helipad], [aircraft]))
@@ -47,7 +66,7 @@ describe('useLandings — detecção de pousada', () => {
   })
 
   it('não conta aeronave fora do raio (>350 m)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     // Sírio-Libanês: ~6.7 km do Einstein
     const aircraft = makeAircraft('BBB', -23.5567, -46.6611)
 
@@ -57,13 +76,10 @@ describe('useLandings — detecção de pousada', () => {
   })
 
   it('não conta a mesma aeronave duas vezes (deduplicação por icao_hex)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     const aircraft = makeAircraft('AAA', HP_LAT, HP_LON)
 
-    const { rerender } = renderHook(
-      ({ acs }) => useLandings([helipad], acs),
-      { initialProps: { acs: [aircraft] } },
-    )
+    const { rerender } = renderHook(({ acs }) => useLandings([helipad], acs), { initialProps: { acs: [aircraft] } })
 
     // segundo poll com mesma aeronave
     rerender({ acs: [aircraft] })
@@ -87,7 +103,7 @@ describe('useLandings — detecção de pousada', () => {
 
 describe('useLandings — filtro de altitude (MAX_ALT_M = 300 m)', () => {
   it('não conta aeronave acima de 300 m (984 ft ≈ 300 m)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     // 1000 ft × 0.3048 = 304.8 m > 300 m
     const aircraft = makeAircraft('AAA', HP_LAT, HP_LON, 1000)
 
@@ -97,7 +113,7 @@ describe('useLandings — filtro de altitude (MAX_ALT_M = 300 m)', () => {
   })
 
   it('conta aeronave exatamente abaixo do limite (983 ft ≈ 299.6 m)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     // 983 ft × 0.3048 = 299.6 m < 300 m → deve contar
     const aircraft = makeAircraft('AAA', HP_LAT, HP_LON, 983)
 
@@ -107,7 +123,7 @@ describe('useLandings — filtro de altitude (MAX_ALT_M = 300 m)', () => {
   })
 
   it('conta aeronave com altitude null (sem informação de altitude)', () => {
-    const helipad  = makeHelipad(HP_LAT, HP_LON)
+    const helipad = makeHelipad(HP_LAT, HP_LON)
     const aircraft = makeAircraft('AAA', HP_LAT, HP_LON, null)
 
     renderHook(() => useLandings([helipad], [aircraft]))
@@ -121,9 +137,9 @@ describe('useLandings — filtro de altitude (MAX_ALT_M = 300 m)', () => {
 
 describe('useLandings — múltiplos helipontos', () => {
   it('incrementa somente o heliponto correto', () => {
-    const hp0 = makeHelipad(HP_LAT, HP_LON, 'HP0')               // Einstein
-    const hp1 = makeHelipad(-23.5567, -46.6611, 'HP1')           // Sírio
-    const aircraft = makeAircraft('AAA', HP_LAT, HP_LON)         // perto do Einstein
+    const hp0 = makeHelipad(HP_LAT, HP_LON, 'HP0') // Einstein
+    const hp1 = makeHelipad(-23.5567, -46.6611, 'HP1') // Sírio
+    const aircraft = makeAircraft('AAA', HP_LAT, HP_LON) // perto do Einstein
 
     renderHook(() => useLandings([hp0, hp1], [aircraft]))
 

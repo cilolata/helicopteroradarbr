@@ -8,9 +8,13 @@ import type { DailyAircraft } from '../interfaces/aircraft'
 
 function makeWrapper() {
   return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(SWRConfig, {
-      value: { dedupingInterval: 0, provider: () => new Map() },
-    }, children)
+    React.createElement(
+      SWRConfig,
+      {
+        value: { dedupingInterval: 0, provider: () => new Map() },
+      },
+      children,
+    )
 }
 
 // ─── fixtures ─────────────────────────────────────────────────────────────
@@ -55,10 +59,7 @@ describe('useHistoryAircrafts — URL', () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => [] } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15', 'SP'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15', 'SP'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     const url: string = vi.mocked(fetch).mock.calls[0][0] as string
@@ -71,10 +72,7 @@ describe('useHistoryAircrafts — URL', () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => [] } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     const url: string = vi.mocked(fetch).mock.calls[0][0] as string
@@ -87,14 +85,12 @@ describe('useHistoryAircrafts — URL', () => {
 describe('useHistoryAircrafts — fetch', () => {
   it('retorna dados ao sucesso', async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true, json: async () => [baseFlight],
+      ok: true,
+      json: async () => [baseFlight],
     } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     expect(result.current.data).toHaveLength(1)
@@ -106,10 +102,7 @@ describe('useHistoryAircrafts — fetch', () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => [] } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     expect(result.current.data).toEqual([])
@@ -123,10 +116,7 @@ describe('useHistoryAircrafts — erros', () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 500 } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.error).toBeDefined())
 
     expect(result.current.error?.message).toContain('500')
@@ -155,10 +145,7 @@ describe('useHistoryAircrafts — filtro de blocklist', () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => data } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     expect(result.current.data).toHaveLength(1)
@@ -166,16 +153,11 @@ describe('useHistoryAircrafts — filtro de blocklist', () => {
   })
 
   it('mantém aeronave com last_callsign null (null não é bloqueado)', async () => {
-    const data: DailyAircraft[] = [
-      { ...baseFlight, icao_hex: 'AAA111', last_callsign: null },
-    ]
+    const data: DailyAircraft[] = [{ ...baseFlight, icao_hex: 'AAA111', last_callsign: null }]
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => data } as Response)
 
     const useHistoryAircrafts = await importHook()
-    const { result } = renderHook(
-      () => useHistoryAircrafts('2025-07-15'),
-      { wrapper: makeWrapper() },
-    )
+    const { result } = renderHook(() => useHistoryAircrafts('2025-07-15'), { wrapper: makeWrapper() })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     expect(result.current.data).toHaveLength(1)

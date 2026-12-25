@@ -54,14 +54,30 @@ Os tempos acumulados por banda são salvos a cada poll pelo backend (`sector-gri
 
 **Referência OMS**: distritos sob rotas frequentes tipicamente atingem Leq ≥ 55 dB(A) — acima do limiar de efeitos adversos à saúde definido pela WHO Environmental Noise Guidelines (2018).
 
+## Anéis de isólinha — `utils/noiseRings.ts`
+
+`noiseRingsGeoJson(aircrafts)` gera uma `FeatureCollection<Polygon>` com os círculos geográficos exatos R60/R70/R80 de cada aeronave (64 vértices, `band` como propriedade). Usa `noiseRadiusM` + `effectiveAltFt` do mesmo modelo ISO 9613-2. Bands mais fortes vêm por último no array para renderizarem por cima.
+
+Paleta dos anéis (fill + line):
+
+| Banda | Cor | Fill opacity | Line opacity |
+|---|---|---|---|
+| 60 dB | `#FFEB3B` amarelo | 0.10 | 0.8 |
+| 70 dB | `#FF9800` âmbar | 0.14 | 0.8 |
+| 80 dB | `#FF3D00` vermelho | 0.18 | 0.8 |
+
 ## Visualização — `NoiseHeatmap`
 
-Camada `circle` com raio geográfico fixo de `SECTOR_R` (interpolação exponencial base 2 no zoom), cor e opacidade interpoladas na propriedade `db`:
+Duas layers renderizadas em sincronia com o lerp do ícone (ver [map-animation.md](./map-animation.md)):
 
-| Banda | `db` | Cor |
-|---|---|---|
-| ≥ 60 dB (audível) | 65 | `#FFEB3B` amarelo, opacidade 0.35 |
-| ≥ 70 dB (incômodo) | 75 | `#FF9800` âmbar, 0.55 |
-| ≥ 80 dB (severo) | 85 | `#FF3D00` vermelho, 0.75 |
+**1. Anéis** (`noise-rings`, 66 ms) — `noiseRingsGeoJson` → fill + line. Camada primária: comunica a extensão real do ruído, incluindo parques e rios.
 
-A posição usada é a **animada** (registro), não a do poll — ver a regra em [map-animation.md](./map-animation.md).
+**2. Dots** (`noise-heatmap`, 200 ms) — `computeNoisyBlocks → noisyBlocksToGeoJson` → camada `circle` com raio geográfico fixo de `SECTOR_R` (interpolação exponencial base 2 no zoom). Camada secundária: textura de onde moram as pessoas.
+
+Paleta dos dots, interpolada na propriedade `db`:
+
+| Banda | `db` | Cor | Opacidade |
+|---|---|---|---|
+| ≥ 60 dB (audível) | 65 | `#FFEB3B` amarelo | 0.25 |
+| ≥ 70 dB (incômodo) | 75 | `#FF9800` âmbar | 0.40 |
+| ≥ 80 dB (severo) | 85 | `#FF3D00` vermelho | 0.55 |

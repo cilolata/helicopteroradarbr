@@ -16,24 +16,28 @@ const POLL_MS = 5000
 
 describe('computeTrackRefs — extração de stablePath e refs de lerp', () => {
   it('stablePath tem todos os pontos exceto o último', () => {
-    const path: Point[] = [[-23.55, -46.63], [-23.56, -46.64], [-23.57, -46.65]]
+    const path: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+      [-23.57, -46.65],
+    ]
     const { stable } = computeTrackRefs(path)
     expect(stable).toHaveLength(2)
     expect(stable[stable.length - 1]).toEqual([-23.56, -46.64])
   })
 
   it('from = penúltimo, to = último', () => {
-    const path: Point[] = [[-23.55, -46.63], [-23.56, -46.64]]
+    const path: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+    ]
     const { from, to } = computeTrackRefs(path)
     expect(from).toEqual([-23.55, -46.63])
     expect(to).toEqual([-23.56, -46.64])
   })
 
   it('path com 2000 pontos: stable tem 1999', () => {
-    const path: Point[] = Array.from({ length: 2000 }, (_, i) => [
-      -23.55 - i * 0.0001,
-      -46.63 - i * 0.0001,
-    ])
+    const path: Point[] = Array.from({ length: 2000 }, (_, i) => [-23.55 - i * 0.0001, -46.63 - i * 0.0001])
     const { stable } = computeTrackRefs(path)
     expect(stable).toHaveLength(1999)
   })
@@ -48,37 +52,43 @@ describe('computeTrackRefs — sincronia com a posição animada do ícone', () 
   it('animatedFrom substitui o penúltimo ponto do servidor como origem', () => {
     // Poll chegou no meio do lerp anterior: o ícone está em animatedFrom,
     // não no penúltimo ponto do servidor.
-    const path: Point[] = [[-23.55, -46.63], [-23.56, -46.64], [-23.57, -46.65]]
+    const path: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+      [-23.57, -46.65],
+    ]
     const animatedFrom: Point = [-23.565, -46.645]
 
     const { from, to } = computeTrackRefs(path, animatedFrom)
-    expect(from).toEqual(animatedFrom)      // ponta parte de onde o ícone está
-    expect(to).toEqual([-23.57, -46.65])    // e chega no novo ponto do servidor
+    expect(from).toEqual(animatedFrom) // ponta parte de onde o ícone está
+    expect(to).toEqual([-23.57, -46.65]) // e chega no novo ponto do servidor
   })
 
   it('sem animatedFrom, cai no comportamento clássico (penúltimo ponto)', () => {
-    const path: Point[] = [[-23.55, -46.63], [-23.56, -46.64]]
+    const path: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+    ]
     const { from } = computeTrackRefs(path, undefined)
     expect(from).toEqual([-23.55, -46.63])
   })
 
   it('path curto continua retornando refs limpas mesmo com animatedFrom', () => {
-    expect(computeTrackRefs([[-23.55, -46.63]], [-23.56, -46.64]))
-      .toEqual({ stable: [], from: null, to: null })
+    expect(computeTrackRefs([[-23.55, -46.63]], [-23.56, -46.64])).toEqual({ stable: [], from: null, to: null })
   })
 
   it('ponta e ícone convergem para o mesmo destino no mesmo instante', () => {
     // Marcador lerpa de animatedFrom → to; a ponta também. Em qualquer t,
     // ambos ocupam o mesmo ponto — é o invariante de sincronia visual.
     const animatedFrom: Point = [-23.565, -46.645]
-    const to: Point           = [-23.57, -46.65]
-    const path: Point[]       = [[-23.55, -46.63], [-23.56, -46.64], to]
+    const to: Point = [-23.57, -46.65]
+    const path: Point[] = [[-23.55, -46.63], [-23.56, -46.64], to]
     const { from } = computeTrackRefs(path, animatedFrom)
 
     for (const elapsed of [0, 1000, 2500, 4000, POLL_MS]) {
-      const t         = Math.min(elapsed / POLL_MS, 1)
-      const iconPos   = lerpPoint(animatedFrom, to, t)          // AircraftMarker
-      const tipPos    = computeTip(from!, to, elapsed, POLL_MS) // TrackLayer
+      const t = Math.min(elapsed / POLL_MS, 1)
+      const iconPos = lerpPoint(animatedFrom, to, t) // AircraftMarker
+      const tipPos = computeTip(from!, to, elapsed, POLL_MS) // TrackLayer
       expect(tipPos).toEqual(iconPos)
     }
   })
@@ -86,7 +96,7 @@ describe('computeTrackRefs — sincronia com a posição animada do ícone', () 
 
 describe('computeTip — lerp da ponta da rota', () => {
   const from: Point = [-23.55, -46.63]
-  const to:   Point = [-23.56, -46.64]
+  const to: Point = [-23.56, -46.64]
 
   it('t=0 → ponta igual a from (início do intervalo)', () => {
     expect(computeTip(from, to, 0, POLL_MS)).toEqual(from)
@@ -116,17 +126,23 @@ describe('computeTip — lerp da ponta da rota', () => {
 
 describe('continuidade entre polls', () => {
   it('o to do poll N vira o from do poll N+1 (sem posição animada)', () => {
-    const path1: Point[] = [[-23.55, -46.63], [-23.56, -46.64]]
+    const path1: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+    ]
     const path2: Point[] = [...path1, [-23.57, -46.65]]
 
-    const { to: to1 }     = computeTrackRefs(path1)
+    const { to: to1 } = computeTrackRefs(path1)
     const { from: from2 } = computeTrackRefs(path2)
 
     expect(from2).toEqual(to1)
   })
 
   it('com lerp interrompido, o from do poll N+1 é a posição animada (não o to do poll N)', () => {
-    const path1: Point[] = [[-23.55, -46.63], [-23.56, -46.64]]
+    const path1: Point[] = [
+      [-23.55, -46.63],
+      [-23.56, -46.64],
+    ]
     const path2: Point[] = [...path1, [-23.57, -46.65]]
 
     // Ícone congelado na metade do trajeto do poll N

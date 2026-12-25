@@ -11,7 +11,7 @@ export function useMapTracker(aircrafts: Aircraft[], trackedIcao: string | null)
       prevIcao.current = null
       return
     }
-    const ac = aircrafts.find(a => a.icao_hex === trackedIcao)
+    const ac = aircrafts.find((a) => a.icao_hex === trackedIcao)
     if (!ac) return
     const justSelected = prevIcao.current !== trackedIcao
     prevIcao.current = trackedIcao

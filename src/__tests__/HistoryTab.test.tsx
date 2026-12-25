@@ -17,7 +17,7 @@ function makeFlight(overrides: Partial<DailyAircraft> = {}): DailyAircraft {
     icao_hex: 'E48832',
     last_callsign: 'PP-AIS',
     first_seen: '2025-07-15T13:00:00Z',
-    last_seen:  '2025-07-15T14:30:00Z',
+    last_seen: '2025-07-15T14:30:00Z',
     ...overrides,
   }
 }

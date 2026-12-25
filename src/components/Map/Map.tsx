@@ -1,40 +1,44 @@
-import { useCallback, useMemo, useState } from "react";
-import MapGL, { Source, Layer, NavigationControl } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { setWorkerUrl } from "maplibre-gl";
+import { useCallback, useMemo, useState } from 'react'
+import MapGL, { Source, Layer, NavigationControl } from 'react-map-gl/maplibre'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { setWorkerUrl } from 'maplibre-gl'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore – ?worker&url bundles the worker and returns its asset URL
-import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 // Must run before any map instance is created.
 // Vite won't rewrite the internal worker URL inside the maplibre chunk,
 // so we override it explicitly with the bundled asset URL.
-setWorkerUrl(maplibreWorkerUrl);
+setWorkerUrl(maplibreWorkerUrl)
 
-import { Aircraft } from "../../interfaces/aircraft";
-import { Helipad } from "../../interfaces/helipad";
-import { helipadLineKey, removeLinesTouching, toggleLineKey } from "../../utils/helipadUtils";
-import { AircraftMarker } from "./AircraftMarker";
-import { HelipadMarker } from "./HelipadMarker";
-import { MapBehaviors } from "./MapBehaviors";
-import { NoiseHeatmap } from "./NoiseHeatmap";
-import { TrackLayer } from "./TrackLayer";
-import { useDeceaRoutes } from "../../queries/useDeceaRoutes";
+import { Aircraft } from '../../interfaces/aircraft'
+import { Helipad } from '../../interfaces/helipad'
+import { helipadLineKey, removeLinesTouching, toggleLineKey } from '../../utils/helipadUtils'
+import { AircraftMarker } from './AircraftMarker'
+import { HelipadMarker } from './HelipadMarker'
+import { MapBehaviors } from './MapBehaviors'
+import { NoiseHeatmap } from './NoiseHeatmap'
+import { TrackLayer } from './TrackLayer'
+import { useDeceaRoutes } from '../../queries/useDeceaRoutes'
 import {
-  MAP_STYLE, helipadLineL,
-  routeObrig, routeObrigCasing,
-  routeRecom, routeRecomCasing, routeLabel,
-} from "../../constants/Map";
+  MAP_STYLE,
+  helipadLineL,
+  routeObrig,
+  routeObrigCasing,
+  routeRecom,
+  routeRecomCasing,
+  routeLabel,
+} from '../../constants/Map'
 
 interface Props {
-  aircrafts: Aircraft[];
-  helipads: Helipad[];
-  visibleHelipadIndices: Set<number>;
-  trackedIcao: string | null;
-  trackPath: [number, number][];
-  onSelect: (icao: string) => void;
-  onDeselect: () => void;
-  onToggleHelipad: (idx: number) => void;
+  aircrafts: Aircraft[]
+  helipads: Helipad[]
+  visibleHelipadIndices: Set<number>
+  trackedIcao: string | null
+  trackPath: [number, number][]
+  onSelect: (icao: string) => void
+  onDeselect: () => void
+  onToggleHelipad: (idx: number) => void
 }
 
 export function Map({
@@ -47,57 +51,59 @@ export function Map({
   onDeselect,
   onToggleHelipad,
 }: Props) {
-  const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(new Set());
-  const { data: routesGeoJson } = useDeceaRoutes();
+  const [helipadLineKeys, setHelipadLineKeys] = useState<Set<string>>(new Set())
+  const { data: routesGeoJson } = useDeceaRoutes()
 
   const handleDeselect = useCallback(() => {
-    onDeselect();
-    setHelipadLineKeys(new Set());
-  }, [onDeselect]);
+    onDeselect()
+    setHelipadLineKeys(new Set())
+  }, [onDeselect])
 
   // Cleans up line keys for a helipad being hidden, then toggles its visibility.
   // Replaces the old useEffect-based sync that derived state from state.
-  const handleToggleHelipad = useCallback((idx: number) => {
-    if (visibleHelipadIndices.has(idx)) {
-      const hp = helipads[idx];
-      if (hp) setHelipadLineKeys(prev => removeLinesTouching(prev, hp.lat, hp.lon));
-    }
-    onToggleHelipad(idx);
-  }, [helipads, onToggleHelipad, visibleHelipadIndices]);
+  const handleToggleHelipad = useCallback(
+    (idx: number) => {
+      if (visibleHelipadIndices.has(idx)) {
+        const hp = helipads[idx]
+        if (hp) setHelipadLineKeys((prev) => removeLinesTouching(prev, hp.lat, hp.lon))
+      }
+      onToggleHelipad(idx)
+    },
+    [helipads, onToggleHelipad, visibleHelipadIndices],
+  )
 
   const toggleLine = useCallback((line: [[number, number], [number, number]]) => {
-    const k = helipadLineKey(line[0][0], line[0][1], line[1][0], line[1][1]);
-    setHelipadLineKeys(prev => toggleLineKey(prev, k));
-  }, []);
+    const k = helipadLineKey(line[0][0], line[0][1], line[1][0], line[1][1])
+    setHelipadLineKeys((prev) => toggleLineKey(prev, k))
+  }, [])
 
   const helipadLinesJson = useMemo(() => {
-    if (helipadLineKeys.size === 0) return null;
+    if (helipadLineKeys.size === 0) return null
     const features = Array.from(helipadLineKeys).map((k) => {
-      const [lat1, lon1, lat2, lon2] = k.split(",").map(Number);
+      const [lat1, lon1, lat2, lon2] = k.split(',').map(Number)
       return {
-        type: "Feature" as const,
+        type: 'Feature' as const,
         geometry: {
-          type: "LineString" as const,
-          coordinates: [[lon1, lat1], [lon2, lat2]],
+          type: 'LineString' as const,
+          coordinates: [
+            [lon1, lat1],
+            [lon2, lat2],
+          ],
         },
         properties: {},
-      };
-    });
-    return { type: "FeatureCollection" as const, features };
-  }, [helipadLineKeys]);
+      }
+    })
+    return { type: 'FeatureCollection' as const, features }
+  }, [helipadLineKeys])
 
   return (
     <MapGL
       initialViewState={{ longitude: -46.6333, latitude: -23.5505, zoom: 10 }}
       mapStyle={MAP_STYLE}
-      style={{ width: "100%", height: "100%" }}
+      style={{ width: '100%', height: '100%' }}
     >
       <NavigationControl position="bottom-right" />
-      <MapBehaviors
-        aircrafts={aircrafts}
-        trackedIcao={trackedIcao}
-        onDeselect={handleDeselect}
-      />
+      <MapBehaviors aircrafts={aircrafts} trackedIcao={trackedIcao} onDeselect={handleDeselect} />
       <NoiseHeatmap aircrafts={aircrafts} />
       <TrackLayer trackPath={trackPath} trackedIcao={trackedIcao} />
 
@@ -139,5 +145,5 @@ export function Map({
         />
       ))}
     </MapGL>
-  );
+  )
 }

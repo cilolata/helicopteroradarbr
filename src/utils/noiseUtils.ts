@@ -2,7 +2,7 @@
 // espelhadas em backend/src/lib/noise-model.ts — mantenha ambos em sincronia.
 
 // São Paulo latitude used for the metres→pixels projection
-export const SP_LAT_COS = Math.cos(-23.55 * Math.PI / 180)
+export const SP_LAT_COS = Math.cos((-23.55 * Math.PI) / 180)
 
 // --- Noise propagation model (ISO 9613-2, free-field, point source) ---
 //
@@ -17,11 +17,11 @@ export const SP_LAT_COS = Math.cos(-23.55 * Math.PI / 180)
 //
 // Altitude input is barometric feet MSL (as reported by ADS-B). The model subtracts
 // SP's mean terrain elevation to obtain AGL before propagation.
-const L_REF_DB  = 86    // dB(A) at D_REF_M slant distance
-const D_REF_M   = 100   // reference slant distance (m)
-const ALPHA_DBK = 3.5   // atmospheric absorption (dB/km)
+const L_REF_DB = 86 // dB(A) at D_REF_M slant distance
+const D_REF_M = 100 // reference slant distance (m)
+const ALPHA_DBK = 3.5 // atmospheric absorption (dB/km)
 const FEET_TO_M = 0.3048
-const SP_MSL_M  = 760   // mean SP terrain elevation above MSL (m)
+const SP_MSL_M = 760 // mean SP terrain elevation above MSL (m)
 
 // Altitude usada quando não há dado (pousado/heliporto): 30 m acima do terreno de SP.
 // Representa operação em rooftop típico do centro — quanto mais baixo, maior o impacto.
@@ -33,13 +33,11 @@ export const HELIPAD_ALT_FT = Math.round((SP_MSL_M + 30) / FEET_TO_M) // ≈ 259
  * HELIPAD_ALT_FT (operação baixa/rooftop — pior caso de ruído).
  */
 export function effectiveAltFt(altitude?: number | null): number {
-  return (altitude && altitude > HELIPAD_ALT_FT) ? altitude : HELIPAD_ALT_FT
+  return altitude && altitude > HELIPAD_ALT_FT ? altitude : HELIPAD_ALT_FT
 }
 
 function slantLp(slantM: number): number {
-  return L_REF_DB
-    + 20 * Math.log10(D_REF_M / slantM)
-    - ALPHA_DBK * (slantM - D_REF_M) / 1000
+  return L_REF_DB + 20 * Math.log10(D_REF_M / slantM) - (ALPHA_DBK * (slantM - D_REF_M)) / 1000
 }
 
 /**
@@ -54,9 +52,10 @@ export function noiseRadiusM(altitudeFt: number, targetDb: number): number {
   if (aglM <= 0) return 0
   // If noise directly below (slant = aglM) is already below target, no isoline.
   if (slantLp(aglM) < targetDb) return 0
-  let lo = 0, hi = 8000
+  let lo = 0,
+    hi = 8000
   for (let i = 0; i < 50; i++) {
-    const mid   = (lo + hi) / 2
+    const mid = (lo + hi) / 2
     const slant = Math.sqrt(aglM * aglM + mid * mid)
     if (slantLp(slant) > targetDb) lo = mid
     else hi = mid

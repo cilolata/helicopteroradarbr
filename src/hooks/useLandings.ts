@@ -5,21 +5,18 @@ import { RADIUS_M, MAX_ALT_M } from '../constants/useHelipads'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
 
 function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R  = 6_371_000
+  const R = 6_371_000
   const dL = ((lat2 - lat1) * Math.PI) / 180
   const dl = ((lon2 - lon1) * Math.PI) / 180
-  const a  =
-    Math.sin(dL / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-    Math.cos((lat2 * Math.PI) / 180) *
-    Math.sin(dl / 2) ** 2
+  const a =
+    Math.sin(dL / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dl / 2) ** 2
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
 export function useLandings(helipads: Helipad[], aircrafts: Aircraft[]) {
   const setLandingCounts = useHelipadUiStore((s) => s.setLandingCounts)
-  const landedRef  = useRef<Map<number, Set<string>>>(new Map())
-  const countsRef  = useRef<number[]>([])
+  const landedRef = useRef<Map<number, Set<string>>>(new Map())
+  const countsRef = useRef<number[]>([])
 
   // Reset when helipad list first loads (count only changes if length does)
   useEffect(() => {

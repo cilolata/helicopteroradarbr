@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
-  distanceM, helipadsWithinRadius, fmtDist, nearestHelipads, cycleLabel,
-  helipadLineKey, removeLinesTouching, toggleLineKey,
+  distanceM,
+  helipadsWithinRadius,
+  fmtDist,
+  nearestHelipads,
+  cycleLabel,
+  helipadLineKey,
+  removeLinesTouching,
+  toggleLineKey,
 } from '../utils/helipadUtils'
 import type { Helipad } from '../types/helipad'
 import * as fs from 'fs'
@@ -11,11 +17,20 @@ import * as path from 'path'
 
 function makeHelipad(name: string, lat: number, lon: number): Helipad {
   return {
-    name, lat, lon,
+    name,
+    lat,
+    lon,
     address: '',
     landings: 0,
-    ctlu: { status: 'Não encontrado', referencia: null, ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '' },
-    eiv:  { status: 'Não encontrada', ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '', parecer: '' },
+    ctlu: {
+      status: 'Não encontrado',
+      referencia: null,
+      ciclo_diurno: null,
+      ciclo_vespertino: null,
+      link: '',
+      processo: '',
+    },
+    eiv: { status: 'Não encontrada', ciclo_diurno: null, ciclo_vespertino: null, link: '', processo: '', parecer: '' },
   }
 }
 
@@ -23,10 +38,10 @@ function makeHelipad(name: string, lat: number, lon: number): Helipad {
 // Hospital Albert Einstein (lat -23.5989, lon -46.7196)
 // Hospital Sírio-Libanês  (lat -23.5567, lon -46.6611)
 // Distância real ~6,7 km
-const EINSTEIN  = makeHelipad('Einstein',      -23.5989, -46.7196)
-const SIRIO     = makeHelipad('Sírio-Libanês', -23.5567, -46.6611)
-const INCOR     = makeHelipad('InCor',         -23.5567, -46.6680)
-const SAME_SPOT = makeHelipad('Cópia',         -23.5989, -46.7196) // mesmas coords do Einstein
+const EINSTEIN = makeHelipad('Einstein', -23.5989, -46.7196)
+const SIRIO = makeHelipad('Sírio-Libanês', -23.5567, -46.6611)
+const INCOR = makeHelipad('InCor', -23.5567, -46.668)
+const SAME_SPOT = makeHelipad('Cópia', -23.5989, -46.7196) // mesmas coords do Einstein
 
 // ─── distanceM ───────────────────────────────────────────────────────────────
 
@@ -74,7 +89,7 @@ describe('helipadsWithinRadius', () => {
 
   it('não inclui o próprio heliponto', () => {
     const result = helipadsWithinRadius(EINSTEIN, [EINSTEIN, SAME_SPOT], 1)
-    expect(result.every(r => r.name !== 'Einstein')).toBe(true)
+    expect(result.every((r) => r.name !== 'Einstein')).toBe(true)
   })
 
   it('inclui helipontos exatamente no raio (dist === radius)', () => {
@@ -92,7 +107,7 @@ describe('helipadsWithinRadius', () => {
 
   it('retorna múltiplos helipontos quando vários estão no raio', () => {
     // InCor e Sírio estão a poucos metros um do outro (~50 m)
-    const perto1 = makeHelipad('Perto1', -23.5567, -46.6680)
+    const perto1 = makeHelipad('Perto1', -23.5567, -46.668)
     const perto2 = makeHelipad('Perto2', -23.5568, -46.6681)
     const result = helipadsWithinRadius(perto1, [perto1, perto2, EINSTEIN], 200)
     expect(result.length).toBeGreaterThanOrEqual(1)
@@ -100,9 +115,9 @@ describe('helipadsWithinRadius', () => {
   })
 
   it('ordena por distância crescente', () => {
-    const a = makeHelipad('A', -23.5567, -46.6680)
+    const a = makeHelipad('A', -23.5567, -46.668)
     const b = makeHelipad('B', -23.5568, -46.6681) // mais perto
-    const c = makeHelipad('C', -23.5570, -46.6682) // mais longe
+    const c = makeHelipad('C', -23.557, -46.6682) // mais longe
     const result = helipadsWithinRadius(INCOR, [a, b, c, INCOR], 500)
     for (let i = 1; i < result.length; i++) {
       expect(result[i].dist).toBeGreaterThanOrEqual(result[i - 1].dist)
@@ -156,7 +171,7 @@ describe('nearestHelipads', () => {
 
   it('exclui o próprio heliponto da lista', () => {
     const result = nearestHelipads(EINSTEIN, [EINSTEIN, SIRIO, INCOR])
-    expect(result.every(r => r.name !== 'Einstein')).toBe(true)
+    expect(result.every((r) => r.name !== 'Einstein')).toBe(true)
   })
 
   it('ordena por distância crescente', () => {
@@ -233,8 +248,8 @@ describe('cycleLabel', () => {
 describe('segurança — dados sensíveis não vazam para o build', () => {
   it('helipads.json não contém tokens, senhas ou chaves de API', () => {
     const filePath = path.resolve(__dirname, '../../public/helipads.json')
-    const content  = fs.readFileSync(filePath, 'utf-8')
-    const lower    = content.toLowerCase()
+    const content = fs.readFileSync(filePath, 'utf-8')
+    const lower = content.toLowerCase()
 
     expect(lower).not.toContain('password')
     expect(lower).not.toContain('passwd')
@@ -247,9 +262,7 @@ describe('segurança — dados sensíveis não vazam para o build', () => {
   })
 
   it('helipads.json não contém CPF, CNPJ ou dados pessoais', () => {
-    const content = fs.readFileSync(
-      path.resolve(__dirname, '../../public/helipads.json'), 'utf-8'
-    )
+    const content = fs.readFileSync(path.resolve(__dirname, '../../public/helipads.json'), 'utf-8')
     // padrão CPF (xxx.xxx.xxx-xx) ou CNPJ (xx.xxx.xxx/xxxx-xx)
     expect(content).not.toMatch(/\d{3}\.\d{3}\.\d{3}-\d{2}/)
     expect(content).not.toMatch(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/)
@@ -257,7 +270,7 @@ describe('segurança — dados sensíveis não vazam para o build', () => {
 
   it('config.ts usa VITE_API_URL sem fallback para localhost', () => {
     const configPath = path.resolve(__dirname, '../config.ts')
-    const content    = fs.readFileSync(configPath, 'utf-8')
+    const content = fs.readFileSync(configPath, 'utf-8')
     // O fallback deve ser '' (vazio), nunca um endereço hardcoded
     expect(content).not.toMatch(/localhost:\d+/)
     expect(content).not.toMatch(/127\.0\.0\.1/)
@@ -269,12 +282,15 @@ describe('segurança — dados sensíveis não vazam para o build', () => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         if (entry.name === 'node_modules' || entry.name === '__tests__') continue
         const full = path.join(dir, entry.name)
-        if (entry.isDirectory()) { scanDir(full); continue }
+        if (entry.isDirectory()) {
+          scanDir(full)
+          continue
+        }
         if (!/\.(ts|tsx|js|jsx|json)$/.test(entry.name)) continue
         const text = fs.readFileSync(full, 'utf-8')
         // Padrão token FR24: uuid|segredo
         expect(text, `token FR24 encontrado em ${full}`).not.toMatch(
-          /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\|[A-Za-z\d]{20,}/
+          /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\|[A-Za-z\d]{20,}/,
         )
       }
     }
@@ -287,12 +303,13 @@ describe('segurança — dados sensíveis não vazam para o build', () => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         if (entry.name === 'node_modules' || entry.name === '__tests__') continue
         const full = path.join(dir, entry.name)
-        if (entry.isDirectory()) { scanDir(full); continue }
+        if (entry.isDirectory()) {
+          scanDir(full)
+          continue
+        }
         if (!/\.(ts|tsx|js|jsx)$/.test(entry.name)) continue
         const text = fs.readFileSync(full, 'utf-8')
-        expect(text, `DATABASE_URL hardcoded em ${full}`).not.toMatch(
-          /postgresql:\/\/[^"'\s]+:[^"'\s]+@/
-        )
+        expect(text, `DATABASE_URL hardcoded em ${full}`).not.toMatch(/postgresql:\/\/[^"'\s]+:[^"'\s]+@/)
       }
     }
     scanDir(srcDir)

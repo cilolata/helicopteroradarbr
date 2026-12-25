@@ -7,9 +7,9 @@ function todayStr() {
 }
 
 function fmtPop(n: number) {
-  if (n === 0)        return '0'
+  if (n === 0) return '0'
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} M`
-  if (n >= 1_000)     return `${Math.round(n / 1_000)} mil`
+  if (n >= 1_000) return `${Math.round(n / 1_000)} mil`
   return String(n)
 }
 
@@ -21,9 +21,9 @@ function bandColor(d: NoiseDistrict): string {
 }
 
 interface RowProps {
-  d:    NoiseDistrict
+  d: NoiseDistrict
   rank: number
-  max:  number
+  max: number
 }
 
 function DistrictRow({ d, rank, max }: RowProps) {
@@ -34,13 +34,11 @@ function DistrictRow({ d, rank, max }: RowProps) {
   return (
     <li className="border-b border-gray-100 last:border-b-0">
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         className="w-full text-left pl-4 pr-6 py-2.5 hover:bg-gray-50 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-gray-400 w-4 shrink-0 tabular-nums">
-            {rank}
-          </span>
+          <span className="text-[10px] font-mono text-gray-400 w-4 shrink-0 tabular-nums">{rank}</span>
           <span className="text-sm font-semibold text-gray-900 flex-1 min-w-0 truncate capitalize">
             {d.name.charAt(0).toUpperCase() + d.name.slice(1).toLowerCase()}
           </span>
@@ -60,16 +58,31 @@ function DistrictRow({ d, rank, max }: RowProps) {
 
       {/* Detalhe expandido */}
       {open && (
-        <div className="ml-6 mr-6 mb-2.5 rounded-xl px-3 py-2 space-y-1" style={{ background: 'rgba(255,255,255,0.7)' }}>
-          {([
-            { label: 'Moradores ≥60 dB', value: fmtPop(d.maxResidents60) },
-            { label: 'Moradores ≥70 dB', value: fmtPop(d.maxResidents70) },
-            { label: 'Moradores ≥80 dB', value: fmtPop(d.maxResidents80) },
-            { label: 'Leq helicópteros (24h)', value: d.leq > 0 ? `${d.leq.toFixed(1)} dB(A)` : '—' },
-          ]).map(({ label, value }) => (
+        <div
+          className="ml-6 mr-6 mb-2.5 rounded-xl px-3 py-2 space-y-1"
+          style={{ background: 'rgba(255,255,255,0.7)' }}
+        >
+          {(
+            [
+              { label: 'Moradores ≥60 dB', value: fmtPop(d.maxResidents60) },
+              { label: 'Moradores ≥70 dB', value: fmtPop(d.maxResidents70) },
+              { label: 'Moradores ≥80 dB', value: fmtPop(d.maxResidents80) },
+              {
+                label: 'Leq helicópteros (24h)',
+                value: d.leq > 0 ? `${d.leq.toFixed(1)} dB(A)` : '—',
+                tooltip:
+                  'Nível equivalente contínuo: toda a energia sonora dos helicópteros no dia, redistribuída uniformemente pelas 24 h. Referência OMS: ≥ 53 dB(A) associado a efeitos adversos à saúde.',
+              },
+            ] as { label: string; value: string; tooltip?: string }[]
+          ).map(({ label, value, tooltip }) => (
             <div key={label} className="flex items-center justify-between">
-              <span className="text-[10px] text-gray-400 uppercase tracking-widest">{label}</span>
-              <span className="text-xs font-mono font-semibold tabular-nums text-gray-800 whitespace-nowrap">{value}</span>
+              <span className="text-[10px] text-gray-400 uppercase tracking-widest" title={tooltip}>
+                {label}
+                {tooltip && <span className="ml-0.5 text-gray-300">ⓘ</span>}
+              </span>
+              <span className="text-xs font-mono font-semibold tabular-nums text-gray-800 whitespace-nowrap">
+                {value}
+              </span>
             </div>
           ))}
         </div>
@@ -79,7 +92,7 @@ function DistrictRow({ d, rank, max }: RowProps) {
 }
 
 export function NoiseTab() {
-  const [date, setDate]     = useState(todayStr)
+  const [date, setDate] = useState(todayStr)
   const [infoOpen, setInfoOpen] = useState(false)
   const { data, isLoading } = useNoiseDistricts(date)
   const districts = data?.districts ?? []
@@ -93,29 +106,42 @@ export function NoiseTab() {
       {/* Cabeçalho informativo */}
       <div className="pl-4 pr-6 py-2 flex items-center gap-1.5 border-b border-gray-100 bg-gray-50">
         <button
-          onClick={() => setInfoOpen(o => !o)}
+          onClick={() => setInfoOpen((o) => !o)}
           className="text-gray-400 hover:text-gray-600 text-xs shrink-0 transition-colors"
           title="O que significam estes números?"
         >
           ℹ
         </button>
-        <p className="text-xs text-gray-500 leading-snug">
-          Moradores atingidos por ruído de helicópteros no dia
-        </p>
+        <p className="text-xs text-gray-500 leading-snug">Moradores atingidos por ruído de helicópteros no dia</p>
       </div>
 
       {/* Painel explicativo */}
       {infoOpen && (
         <div className="pl-4 pr-6 py-3 border-b border-gray-100 bg-blue-50 space-y-2">
           <p className="text-xs text-gray-700 leading-relaxed">
-            Estimativa do <strong>número de moradores</strong> simultaneamente expostos ao nível de ruído indicado — calculado no instante de maior impacto do dia.
+            Estimativa do <strong>número de moradores</strong> simultaneamente expostos ao nível de ruído indicado —
+            calculado no instante de maior impacto do dia.
           </p>
           <div className="space-y-1">
-            {([
-              { color: '#FFEB3B', label: '≥ 60 dB', desc: 'equivale a tráfego intenso; claramente audível ao ar livre' },
-              { color: '#FF9800', label: '≥ 70 dB', desc: 'incômodo significativo; acima da recomendação da OMS para áreas urbanas diurnas' },
-              { color: '#FF3D00', label: '≥ 80 dB', desc: 'ruído severo; próximo ao limite de risco auditivo (NR-15)' },
-            ] as { color: string; label: string; desc: string }[]).map(({ color, label, desc }) => (
+            {(
+              [
+                {
+                  color: '#FFEB3B',
+                  label: '≥ 60 dB',
+                  desc: 'equivale a tráfego intenso; claramente audível ao ar livre',
+                },
+                {
+                  color: '#FF9800',
+                  label: '≥ 70 dB',
+                  desc: 'incômodo significativo; acima da recomendação da OMS para áreas urbanas diurnas',
+                },
+                {
+                  color: '#FF3D00',
+                  label: '≥ 80 dB',
+                  desc: 'ruído severo; próximo ao limite de risco auditivo (NR-15)',
+                },
+              ] as { color: string; label: string; desc: string }[]
+            ).map(({ color, label, desc }) => (
               <div key={label} className="flex gap-2">
                 <span className="w-2 h-2 rounded-full shrink-0 mt-0.5" style={{ background: color }} />
                 <p className="text-[11px] text-gray-600 leading-snug">
@@ -136,7 +162,10 @@ export function NoiseTab() {
           type="date"
           value={date}
           max={todayStr()}
-          onChange={e => { setDate(e.target.value); setShowAll(false) }}
+          onChange={(e) => {
+            setDate(e.target.value)
+            setShowAll(false)
+          }}
           className="flex-1 bg-white text-gray-900 text-sm rounded-lg px-2 py-1.5
                      border border-gray-300 focus:outline-none focus:border-yellow-400 cursor-pointer"
         />
@@ -147,9 +176,7 @@ export function NoiseTab() {
 
       {/* Lista */}
       {!isLoading && districts.length === 0 && (
-        <li className="pl-4 pr-6 py-10 text-center text-base text-gray-400">
-          Nenhum dado para esta data.
-        </li>
+        <li className="pl-4 pr-6 py-10 text-center text-base text-gray-400">Nenhum dado para esta data.</li>
       )}
 
       {visible.map((d, i) => (
@@ -160,7 +187,7 @@ export function NoiseTab() {
       {districts.length > 10 && (
         <li className="pl-4 pr-6 py-2 text-center border-t border-gray-100">
           <button
-            onClick={() => setShowAll(v => !v)}
+            onClick={() => setShowAll((v) => !v)}
             className="text-xs text-gray-400 hover:text-gray-700 transition-colors"
           >
             {showAll ? 'Ver menos ▴' : `Ver todos (${districts.length}) ▾`}
@@ -170,8 +197,12 @@ export function NoiseTab() {
 
       {districts.length > 0 && (
         <li className="pl-4 pr-6 pt-1 pb-2">
-          <p className="text-[9px] text-amber-600 font-medium">⚠ apenas uma estimativa · campo livre · sem efeito cânion urbano</p>
-          <p className="text-[9px] text-gray-400">ISO 9613-2 · L<sub>ref</sub>=86 dB · α=3,5 dB/km · IBGE Censo 2022</p>
+          <p className="text-[9px] text-amber-600 font-medium">
+            ⚠ apenas uma estimativa · campo livre · sem efeito cânion urbano
+          </p>
+          <p className="text-[9px] text-gray-400">
+            ISO 9613-2 · L<sub>ref</sub>=86 dB · α=3,5 dB/km · IBGE Censo 2022
+          </p>
         </li>
       )}
     </>

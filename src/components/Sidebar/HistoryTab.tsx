@@ -1,20 +1,22 @@
-import { useState } from "react";
-import { FaHelicopter } from "react-icons/fa";
-import { useHistoryAircrafts } from "../../queries/useHistoryAircrafts";
+import { useState } from 'react'
+import { FaHelicopter } from 'react-icons/fa'
+import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
 
 function todayStr() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo",
-  });
+  return new Date(iso).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  })
 }
 
 export function HistoryTab() {
-  const [date, setDate] = useState(todayStr);
-  const { data: dateList = [], isValidating: loading } = useHistoryAircrafts(date, "SP");
+  const [date, setDate] = useState(todayStr)
+  const { data: dateList = [], isValidating: loading } = useHistoryAircrafts(date, 'SP')
 
   return (
     <>
@@ -34,32 +36,28 @@ export function HistoryTab() {
           className="flex-1 bg-white text-gray-900 text-sm rounded-lg px-2 py-1.5
                      border border-gray-300 focus:outline-none focus:border-yellow-400 cursor-pointer"
         />
-        <span className="text-sm text-gray-400 shrink-0 tabular-nums">
-          {loading ? "…" : `${dateList.length} voos`}
-        </span>
+        <span className="text-sm text-gray-400 shrink-0 tabular-nums">{loading ? '…' : `${dateList.length} voos`}</span>
       </div>
 
       {/* List */}
       {!loading && dateList.length === 0 && (
-        <li className="px-4 py-10 text-center text-base text-gray-400">
-          Nenhum registro nesta data.
-        </li>
+        <li className="px-4 py-10 text-center text-base text-gray-400">Nenhum registro nesta data.</li>
       )}
       {dateList.map((ac, index) => (
         <li
           key={`hist-${ac.icao_hex}-${ac.first_seen}-${index}`}
           className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
         >
-          <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-               style={{ background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }}>
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: '#b4e6ef', boxShadow: '0 0 0 1px #92d9e5' }}
+          >
             <FaHelicopter size={12} style={{ color: '#3d53cf' }} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-base text-gray-900 truncate leading-tight">
               {ac.last_callsign ?? ac.icao_hex}
-              {ac.last_callsign && (
-                <span className="ml-1.5 text-sm text-gray-400 font-normal">{ac.icao_hex}</span>
-              )}
+              {ac.last_callsign && <span className="ml-1.5 text-sm text-gray-400 font-normal">{ac.icao_hex}</span>}
             </p>
             <p className="text-sm text-gray-400 leading-tight mt-0.5">
               {fmtTime(ac.first_seen)} → {fmtTime(ac.last_seen)}
@@ -68,5 +66,5 @@ export function HistoryTab() {
         </li>
       ))}
     </>
-  );
+  )
 }

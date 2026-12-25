@@ -17,10 +17,10 @@ export default function App() {
 
 function AppLayout() {
   const { data: aircrafts = [], error, mutate: refetchAircrafts } = useLiveAircrafts()
-  const { data: helipads = [] }         = useHelipadsQuery()
+  const { data: helipads = [] } = useHelipadsQuery()
 
   const { trackedIcao, toggle: trackToggle, clear: trackClear } = useTrackingStore()
-  const { visibleIndices, toggle: helipadToggle }                = useHelipadUiStore()
+  const { visibleIndices, toggle: helipadToggle } = useHelipadUiStore()
 
   const trackPath = useTrackPath(aircrafts, trackedIcao)
   useLandings(helipads, aircrafts)
@@ -51,16 +51,10 @@ function AppLayout() {
 
       <HelipadPanel />
 
-      <HamburgerButton
-        open={sidebarOpen}
-        onClick={() => setSidebarOpen((o) => !o)}
-      />
+      <HamburgerButton open={sidebarOpen} onClick={() => setSidebarOpen((o) => !o)} />
 
       {sidebarOpen && (
-        <div
-          className="md:hidden fixed inset-0 bg-black/40 z-20"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="md:hidden fixed inset-0 bg-black/40 z-20" onClick={() => setSidebarOpen(false)} />
       )}
 
       <div
@@ -78,7 +72,6 @@ function AppLayout() {
       >
         <Sidebar />
       </div>
-
     </div>
   )
 }

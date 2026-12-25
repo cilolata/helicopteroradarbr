@@ -4,12 +4,7 @@ import { useMap, Source, Layer } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
 import type { Aircraft } from '../../interfaces/aircraft'
 import { useBlocksQuery } from '../../queries/useBlocksQuery'
-import {
-  buildBlockIndex,
-  computeNoisyBlocks,
-  noisyBlocksToGeoJson,
-  SECTOR_R,
-} from '../../utils/exposureUtils'
+import { buildBlockIndex, computeNoisyBlocks, noisyBlocksToGeoJson, SECTOR_R } from '../../utils/exposureUtils'
 import type { BlockIndex } from '../../utils/exposureUtils'
 import { metersToPixels } from '../../utils/noiseUtils'
 import { noiseRingsGeoJson } from '../../utils/noiseRings'
@@ -39,46 +34,48 @@ const RINGS_UPDATE_MS = 66
 // outermost stops, so they must span the full zoom range (0–22) — exponential
 // base 2 then gives the exact geographic scale at every zoom in between.
 const CIRCLE_RADIUS = [
-  'interpolate', ['exponential', 2], ['zoom'],
-  0, metersToPixels(SECTOR_R, 0),
-  22, metersToPixels(SECTOR_R, 22),
+  'interpolate',
+  ['exponential', 2],
+  ['zoom'],
+  0,
+  metersToPixels(SECTOR_R, 0),
+  22,
+  metersToPixels(SECTOR_R, 22),
 ] as unknown as number
 
 const PAINT = {
   'circle-radius': CIRCLE_RADIUS,
   'circle-blur': 0.6,
   'circle-color': [
-    'interpolate', ['linear'], ['get', 'db'],
-    65, '#FFEB3B',   // ≥60 dB band
-    75, '#FF9800',   // ≥70 dB band
-    85, '#FF3D00',   // ≥80 dB band
+    'interpolate',
+    ['linear'],
+    ['get', 'db'],
+    65,
+    '#FFEB3B', // ≥60 dB band
+    75,
+    '#FF9800', // ≥70 dB band
+    85,
+    '#FF3D00', // ≥80 dB band
   ] as unknown as string,
   // Subtle: the isoline rings now communicate extent; dots only add texture
   // where people actually live.
-  'circle-opacity': [
-    'interpolate', ['linear'], ['get', 'db'],
-    65, 0.25,
-    75, 0.40,
-    85, 0.55,
-  ] as unknown as number,
+  'circle-opacity': ['interpolate', ['linear'], ['get', 'db'], 65, 0.25, 75, 0.4, 85, 0.55] as unknown as number,
 }
 
 // Isoline ring paint — same band palette as the sector dots.
 const RING_COLOR = [
-  'match', ['get', 'band'],
-  80, '#FF3D00',
-  70, '#FF9800',
-  '#FFEB3B',   // 60 dB (default)
+  'match',
+  ['get', 'band'],
+  80,
+  '#FF3D00',
+  70,
+  '#FF9800',
+  '#FFEB3B', // 60 dB (default)
 ] as unknown as string
 
 const RING_FILL_PAINT = {
   'fill-color': RING_COLOR,
-  'fill-opacity': [
-    'match', ['get', 'band'],
-    80, 0.18,
-    70, 0.14,
-    0.10,
-  ] as unknown as number,
+  'fill-opacity': ['match', ['get', 'band'], 80, 0.18, 70, 0.14, 0.1] as unknown as number,
 }
 
 const RING_LINE_PAINT = {
@@ -109,9 +106,9 @@ const RING_LINE_PAINT = {
 export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
   const { current: mapRef } = useMap()
   const { data: blocks } = useBlocksQuery()
-  const idxRef        = useRef<BlockIndex | null>(null)
-  const idxDirtyRef   = useRef(false)           // force dot redraw when idx first builds
-  const aircraftsRef  = useRef<Aircraft[]>(aircrafts)
+  const idxRef = useRef<BlockIndex | null>(null)
+  const idxDirtyRef = useRef(false) // force dot redraw when idx first builds
+  const aircraftsRef = useRef<Aircraft[]>(aircrafts)
 
   useEffect(() => {
     aircraftsRef.current = aircrafts
@@ -119,7 +116,7 @@ export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
 
   useEffect(() => {
     if (blocks && !idxRef.current) {
-      idxRef.current  = buildBlockIndex(blocks)
+      idxRef.current = buildBlockIndex(blocks)
       idxDirtyRef.current = true
     }
   }, [blocks])
@@ -169,10 +166,8 @@ export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
       if (dotsDue && dotsSource && idxRef.current && (sig !== dotsSig || idxDirtyRef.current)) {
         // Cap altitude so the 60 dB isoline always reaches the ground for
         // normal SP helicopter operations (above ~FL90 it wouldn't).
-        const cappedAcs = animated.map(ac =>
-          ac.altitude && ac.altitude > MAX_DOT_ALT_FT
-            ? { ...ac, altitude: MAX_DOT_ALT_FT }
-            : ac
+        const cappedAcs = animated.map((ac) =>
+          ac.altitude && ac.altitude > MAX_DOT_ALT_FT ? { ...ac, altitude: MAX_DOT_ALT_FT } : ac,
         )
         dotsSource.setData(noisyBlocksToGeoJson(computeNoisyBlocks(cappedAcs, idxRef.current)))
         dotsSig = sig

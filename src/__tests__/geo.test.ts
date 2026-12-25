@@ -3,7 +3,7 @@ import { isInsideSP } from '../utils/geo'
 
 describe('isInsideSP — ray-casting no polígono do município de SP', () => {
   it('Paulista (centro de SP) é dentro', () => {
-    expect(isInsideSP(-23.5614, -46.6560)).toBe(true)
+    expect(isInsideSP(-23.5614, -46.656)).toBe(true)
   })
 
   it('Aeroporto de Congonhas (sul de SP) é dentro', () => {

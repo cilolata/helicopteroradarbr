@@ -21,12 +21,16 @@ import type { Aircraft } from '../interfaces/aircraft'
 
 // Grade 3×3 de setores ao redor do centro de SP, espaçados ~550 m
 function makeBlocks(): Blocks {
-  const lat0 = -23.56, lon0 = -46.64, scale = 100000
-  const lat: number[] = [], lon: number[] = [], pop: number[] = []
+  const lat0 = -23.56,
+    lon0 = -46.64,
+    scale = 100000
+  const lat: number[] = [],
+    lon: number[] = [],
+    pop: number[] = []
   for (let i = -1; i <= 1; i++) {
     for (let j = -1; j <= 1; j++) {
-      lat.push(Math.round((i * 0.005) * scale))
-      lon.push(Math.round((j * 0.005) * scale))
+      lat.push(Math.round(i * 0.005 * scale))
+      lon.push(Math.round(j * 0.005 * scale))
       pop.push(100)
     }
   }
@@ -37,11 +41,15 @@ function makeBlocks(): Blocks {
 //   d0: setores 0 (pop=1000, no centro) e 1 (pop=200, deslocado ~100 m a leste)
 //   d1: setor 2 (pop=800, longe ~11 km a sul)
 function makeBlocksWithDistricts(): Blocks {
-  const lat0 = -23.56, lon0 = -46.64, scale = 100000
+  const lat0 = -23.56,
+    lon0 = -46.64,
+    scale = 100000
   const dLon100m = Math.round((100 / (111_320 * SP_LAT_COS)) * scale)
   return {
-    lat0, lon0, scale,
-    lat: [0, 0, Math.round(-0.10 * scale)],
+    lat0,
+    lon0,
+    scale,
+    lat: [0, 0, Math.round(-0.1 * scale)],
     lon: [0, dLon100m, 0],
     pop: [1000, 200, 800],
     dist: [0, 0, 1],
@@ -54,10 +62,20 @@ function makeBlocksWithDistricts(): Blocks {
 
 function makeAircraft(overrides: Partial<Aircraft> = {}): Aircraft {
   return {
-    icao_hex: 'E48832', callsign: 'PPAIS', owner: null, model: null, operator: null,
-    altitude: 3000, ground_speed: 60, track: 90, vert_rate: 0,
-    lat: -23.56, lon: -46.64, on_ground: 0,
-    captured_at: new Date().toISOString(), type: 'helicopter',
+    icao_hex: 'E48832',
+    callsign: 'PPAIS',
+    owner: null,
+    model: null,
+    operator: null,
+    altitude: 3000,
+    ground_speed: 60,
+    track: 90,
+    vert_rate: 0,
+    lat: -23.56,
+    lon: -46.64,
+    on_ground: 0,
+    captured_at: new Date().toISOString(),
+    type: 'helicopter',
     ...overrides,
   }
 }
@@ -69,9 +87,7 @@ describe('buildBlockIndex', () => {
     const idx = buildBlockIndex(makeBlocks())
     expect(idx.lat).toHaveLength(9)
     // bloco central (i=0, j=0) está exatamente em (lat0, lon0)
-    const center = Array.from(idx.lat).findIndex(
-      (la, k) => la === -23.56 && idx.lon[k] === -46.64,
-    )
+    const center = Array.from(idx.lat).findIndex((la, k) => la === -23.56 && idx.lon[k] === -46.64)
     expect(center).toBeGreaterThanOrEqual(0)
   })
 
@@ -90,7 +106,7 @@ describe('computeNoisyBlocks', () => {
   it('helicóptero baixo sobre o centro marca o setor central na banda mais severa', () => {
     const noisy = computeNoisyBlocks([makeAircraft({ altitude: 3000 })], idx)
     expect(noisy.length).toBeGreaterThan(0)
-    const center = noisy.find(b => b.lat === -23.56 && b.lon === -46.64)
+    const center = noisy.find((b) => b.lat === -23.56 && b.lon === -46.64)
     expect(center).toBeDefined()
     expect(center!.db).toBe(85)
   })
@@ -105,19 +121,16 @@ describe('computeNoisyBlocks', () => {
   })
 
   it('dois helicópteros sobre o mesmo setor: prevalece a banda mais severa', () => {
-    const low  = makeAircraft({ icao_hex: 'AAA111', altitude: 3000 })
+    const low = makeAircraft({ icao_hex: 'AAA111', altitude: 3000 })
     const high = makeAircraft({ icao_hex: 'BBB222', altitude: 6000 })
     const noisy = computeNoisyBlocks([high, low], idx)
-    const center = noisy.find(b => b.lat === -23.56 && b.lon === -46.64)
+    const center = noisy.find((b) => b.lat === -23.56 && b.lon === -46.64)
     expect(center!.db).toBe(85) // banda do mais baixo (mais ruidoso) vence
   })
 
   it('cada setor aparece no máximo uma vez', () => {
-    const noisy = computeNoisyBlocks(
-      [makeAircraft({ icao_hex: 'AAA111' }), makeAircraft({ icao_hex: 'BBB222' })],
-      idx,
-    )
-    const keys = noisy.map(b => `${b.lat},${b.lon}`)
+    const noisy = computeNoisyBlocks([makeAircraft({ icao_hex: 'AAA111' }), makeAircraft({ icao_hex: 'BBB222' })], idx)
+    const keys = noisy.map((b) => `${b.lat},${b.lon}`)
     expect(new Set(keys).size).toBe(keys.length)
   })
 })
@@ -135,15 +148,18 @@ describe('computeNoisyBlocks — banda por centróide dentro da isólinha', () =
   const R70 = noiseRadiusM(ALT, 70)
   const R80 = noiseRadiusM(ALT, 80)
 
-  const lat0 = -23.56, lon0 = -46.64
+  const lat0 = -23.56,
+    lon0 = -46.64
 
   // Um único setor a exatamente distM a leste da aeronave (mesma latitude).
   // Usa o mesmo LON_SCALE (SP_LAT_COS) do cálculo interno de distância.
   function dbAtDistance(distM: number): number | undefined {
     const scale = 100000
-    const dLon  = distM / (111_320 * SP_LAT_COS)
-    const idx   = buildBlockIndex({
-      lat0, lon0, scale,
+    const dLon = distM / (111_320 * SP_LAT_COS)
+    const idx = buildBlockIndex({
+      lat0,
+      lon0,
+      scale,
       lat: [0],
       lon: [Math.round(dLon * scale)],
       pop: [100],
@@ -194,10 +210,7 @@ describe('computeExposure', () => {
 
   it('morador não é contado duas vezes com dois helicópteros sobrepostos', () => {
     const one = computeExposure([makeAircraft()], idx)
-    const two = computeExposure(
-      [makeAircraft({ icao_hex: 'AAA111' }), makeAircraft({ icao_hex: 'BBB222' })],
-      idx,
-    )
+    const two = computeExposure([makeAircraft({ icao_hex: 'AAA111' }), makeAircraft({ icao_hex: 'BBB222' })], idx)
     expect(two.db60).toBe(one.db60) // mesma posição/altitude → mesma contagem
   })
 })
@@ -269,7 +282,7 @@ describe('buildBlockIndex — campos de distrito', () => {
 
 describe('computeAffectedDistricts', () => {
   const idxWithDist = buildBlockIndex(makeBlocksWithDistricts())
-  const idxNoDist   = buildBlockIndex(makeBlocks())
+  const idxNoDist = buildBlockIndex(makeBlocks())
 
   it('retorna [] quando idx não tem dist (blocks.json sem dados de distrito)', () => {
     expect(computeAffectedDistricts(makeAircraft(), idxNoDist)).toEqual([])
@@ -292,7 +305,7 @@ describe('computeAffectedDistricts', () => {
   it('d1 (longe ~11 km) não aparece quando aeronave está sobre d0', () => {
     const ac = makeAircraft({ altitude: 3000, lat: -23.56, lon: -46.64 })
     const result = computeAffectedDistricts(ac, idxWithDist)
-    const names = result.map(d => d.name)
+    const names = result.map((d) => d.name)
     expect(names).not.toContain('JABAQUARA')
   })
 

@@ -49,10 +49,10 @@ describe('Sincronia marcador ↔ onda de som', () => {
 
   it('a cada frame do lerp, o leitor vê a mesma posição que o ícone', () => {
     const from: [number, number] = [-23.55, -46.63]
-    const to:   [number, number] = [-23.57, -46.65]
+    const to: [number, number] = [-23.57, -46.65]
 
     for (const elapsed of [0, 1250, 2500, 3750, 5000]) {
-      const t   = Math.min(elapsed / POLL_MS, 1)
+      const t = Math.min(elapsed / POLL_MS, 1)
       const lat = lerp(from[0], to[0], t)
       const lon = lerp(from[1], to[1], t)
       // AircraftMarker.startLerp escreve…
@@ -65,7 +65,7 @@ describe('Sincronia marcador ↔ onda de som', () => {
 
   it('um poll no meio da animação parte da posição animada, não da do servidor', () => {
     const from: [number, number] = [-23.55, -46.63]
-    const to:   [number, number] = [-23.57, -46.65]
+    const to: [number, number] = [-23.57, -46.65]
 
     // Lerp interrompido na metade (t=0.5)
     const midLat = lerp(from[0], to[0], 0.5)
@@ -79,7 +79,7 @@ describe('Sincronia marcador ↔ onda de som', () => {
     expect(nextFrom).toEqual([midLat, midLon])
 
     setAnimatedPosition(ICAO, -23.561, -46.641) // frame seguinte muta o registro
-    expect(nextFrom).toEqual([midLat, midLon])  // a cópia permanece íntegra
+    expect(nextFrom).toEqual([midLat, midLon]) // a cópia permanece íntegra
   })
 })
 
@@ -112,7 +112,7 @@ describe('withAnimatedPositions — composição com a lista do poll', () => {
 
 describe('positionsSignature — skip de trabalho ocioso', () => {
   const a = { icao_hex: 'AAA111', lat: -23.55, lon: -46.63, altitude: 800 }
-  const b = { icao_hex: 'BBB222', lat: -23.60, lon: -46.70, altitude: 1200 }
+  const b = { icao_hex: 'BBB222', lat: -23.6, lon: -46.7, altitude: 1200 }
 
   it('mesmas posições → mesma assinatura (tick é pulado)', () => {
     expect(positionsSignature([a, b])).toBe(positionsSignature([a, b]))

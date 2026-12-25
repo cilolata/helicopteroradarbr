@@ -7,11 +7,14 @@ export function useMapAutoFit(aircrafts: Aircraft[]) {
   const fitted = useRef(false)
   useEffect(() => {
     if (fitted.current || aircrafts.length === 0 || !map) return
-    const lons = aircrafts.map(a => a.lon)
-    const lats = aircrafts.map(a => a.lat)
+    const lons = aircrafts.map((a) => a.lon)
+    const lats = aircrafts.map((a) => a.lat)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(map as any).fitBounds(
-      [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+      [
+        [Math.min(...lons), Math.min(...lats)],
+        [Math.max(...lons), Math.max(...lats)],
+      ],
       { maxZoom: 11, padding: 60 },
     )
     fitted.current = true

@@ -22,9 +22,7 @@ export const NoiseLegend = memo(function NoiseLegend() {
             style={{ background: hex }}
           />
           <span className="text-xs font-semibold text-gray-800 leading-none">{label}</span>
-          {desc && (
-            <span className="text-[10px] text-gray-500 leading-none">{desc}</span>
-          )}
+          {desc && <span className="text-[10px] text-gray-500 leading-none">{desc}</span>}
         </div>
       ))}
       <p className="mt-2 text-[9px] text-amber-600 leading-tight font-medium">
