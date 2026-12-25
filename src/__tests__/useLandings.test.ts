@@ -1,9 +1,9 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useLandings } from '../hooks/useLandings'
+import type { Aircraft } from '../interfaces/aircraft'
+import type { Helipad } from '../interfaces/helipad'
 import { useHelipadUiStore } from '../stores/helipadUiStore'
-import type { Aircraft } from '../types/aircraft'
-import type { Helipad } from '../types/helipad'
 
 // ─── fixtures ─────────────────────────────────────────────────────────────────
 
@@ -13,7 +13,6 @@ function makeHelipad(lat: number, lon: number, name = 'HP'): Helipad {
     lat,
     lon,
     address: '',
-    landings: 0,
     ctlu: {
       status: 'Não encontrado',
       referencia: null,
@@ -30,9 +29,6 @@ function makeAircraft(icao: string, lat: number, lon: number, altitude: number |
   return {
     icao_hex: icao,
     callsign: icao,
-    owner: null,
-    model: null,
-    operator: null,
     altitude,
     ground_speed: 0,
     track: 0,

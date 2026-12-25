@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Detailed documentation lives in [`docs/`](./docs/README.md), split by context:
-[architecture](./docs/architecture.md) · [map-animation](./docs/map-animation.md) · [data-and-state](./docs/data-and-state.md) · [noise-model](./docs/noise-model.md) · [testing](./docs/testing.md). Read the matching doc before changing code in that area, and update it in the same PR when behaviour changes.
+[**patterns**](./docs/patterns.md) (folder map + rules — read first) · [architecture](./docs/architecture.md) · [map-animation](./docs/map-animation.md) · [data-and-state](./docs/data-and-state.md) · [noise-model](./docs/noise-model.md) · [testing](./docs/testing.md). Read the matching doc before changing code in that area, and update it in the same PR when behaviour changes.
 
 ## Commands
 
@@ -41,7 +41,7 @@ src/
                 map-behaviour hooks needing useMap() (useMapClickDeselect,
                 useMapAutoFit, useMapTracker — called by MapBehaviors)
   components/   Map/ (Map, AircraftMarker, HelipadMarker, NoiseHeatmap,
-                TrackLayer, MapBehaviors, HelipadPanel, HelipadPopup, AircraftPopup),
+                TrackLayer, MapBehaviors, HelipadPanel, HelipadPopup, AircraftCard),
                 Sidebar/ (Sidebar, LiveTab, NoiseTab), common/, helipad/
   utils/        Pure functions: geo, format (lerp/lerpPoint), noiseUtils,
                 noiseRings (noiseRingsGeoJson — R60/R70/R80 ring polygons),

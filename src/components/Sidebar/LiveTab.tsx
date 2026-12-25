@@ -5,47 +5,7 @@ import { useHistoryAircrafts } from '../../queries/useHistoryAircrafts'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
 import { useTrackingStore } from '../../stores/trackingStore'
 import type { ExposureResult } from '../../utils/exposureUtils'
-import { fmt } from '../../utils/format'
-
-function todayBRT() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
-}
-
-// ICAO aircraft type code → friendly name (most common types in Brazil)
-const ICAO_TYPE: Record<string, string> = {
-  A139: 'AgustaWestland AW139',
-  A109: 'AgustaWestland AW109',
-  AW19: 'Leonardo AW189',
-  AW16: 'Leonardo AW169',
-  EC35: 'Airbus H135',
-  EC45: 'Airbus H145',
-  EC30: 'Airbus AS350',
-  EC25: 'Airbus AS355',
-  EC20: 'Airbus EC120',
-  AS50: 'Airbus AS350',
-  B06: 'Bell 206',
-  B07: 'Bell 407',
-  B427: 'Bell 427',
-  B429: 'Bell 429',
-  B505: 'Bell 505',
-  R44: 'Robinson R44',
-  R66: 'Robinson R66',
-  S76: 'Sikorsky S-76',
-  H60: 'Sikorsky S-70',
-  MD52: 'MD 520N',
-  MD50: 'MD 500',
-}
-
-function modelName(code: string): string {
-  return ICAO_TYPE[code.toUpperCase()] ?? code
-}
-
-function fmtPop(n: number): string {
-  if (n === 0) return '0'
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} M`
-  if (n >= 1_000) return `${Math.round(n / 1_000)} mil`
-  return String(n)
-}
+import { fmt, fmtPop, modelName, todayBRT } from '../../utils/format'
 
 const BANDS = [
   { key: 'db80' as const, label: '≥80 dB', color: '#FF6500' },

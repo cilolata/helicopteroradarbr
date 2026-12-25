@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Aircraft } from '../types/aircraft'
+import type { Aircraft } from '../interfaces/aircraft'
 import { lerp } from '../utils/format'
 
 /**
@@ -11,9 +11,7 @@ import { lerp } from '../utils/format'
 const _baseAircraft: Aircraft = {
   icao_hex: 'E48832',
   callsign: 'PPAIS',
-  owner: 'LUCAS MARTINS CARDOSO',
   model: 'R44',
-  operator: null,
   altitude: 800,
   ground_speed: 60,
   track: 90,

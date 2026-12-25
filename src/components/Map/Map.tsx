@@ -2,8 +2,6 @@ import { useCallback, useMemo, useState } from 'react'
 import MapGL, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { setWorkerUrl } from 'maplibre-gl'
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-expect-error – ?worker&url bundles the worker and returns its asset URL
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 // Must run before any map instance is created.
@@ -23,7 +21,7 @@ import {
 import type { Aircraft } from '../../interfaces/aircraft'
 import type { Helipad } from '../../interfaces/helipad'
 import { useDeceaRoutes } from '../../queries/useDeceaRoutes'
-import { helipadLineKey, removeLinesTouching, toggleLineKey } from '../../utils/helipadUtils'
+import { helipadLineKey, helipadLineKeysToGeoJson, removeLinesTouching, toggleLineKey } from '../../utils/helipadUtils'
 import { AircraftMarker } from './AircraftMarker'
 import { HelipadMarker } from './HelipadMarker'
 import { MapBehaviors } from './MapBehaviors'
@@ -77,24 +75,7 @@ export function Map({
     setHelipadLineKeys((prev) => toggleLineKey(prev, k))
   }, [])
 
-  const helipadLinesJson = useMemo(() => {
-    if (helipadLineKeys.size === 0) return null
-    const features = Array.from(helipadLineKeys).map((k) => {
-      const [lat1, lon1, lat2, lon2] = k.split(',').map(Number)
-      return {
-        type: 'Feature' as const,
-        geometry: {
-          type: 'LineString' as const,
-          coordinates: [
-            [lon1, lat1],
-            [lon2, lat2],
-          ],
-        },
-        properties: {},
-      }
-    })
-    return { type: 'FeatureCollection' as const, features }
-  }, [helipadLineKeys])
+  const helipadLinesJson = useMemo(() => helipadLineKeysToGeoJson(helipadLineKeys), [helipadLineKeys])
 
   return (
     <MapGL

@@ -1,3 +1,4 @@
+import type { FeatureCollection } from 'geojson'
 import type { Helipad } from '../interfaces/helipad'
 
 export function distanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -77,4 +78,29 @@ export function cycleLabel(diurno: number | null, vesp: number | null): string {
   if (d === 0 && v === 0) return '0 ciclos'
   if (v === 0) return `${d} diurno${d !== 1 ? 's' : ''}`
   return `${d}d + ${v}n`
+}
+
+export function helipadMarkerColor(hp: Helipad): string {
+  if (hp.ctlu.status === 'Deferido') return 'bg-white border-emerald-500 text-emerald-700 shadow-emerald-500/40'
+  if (hp.eiv.status === 'Deferido') return 'bg-white border-sky-500     text-sky-700     shadow-sky-500/40'
+  return 'bg-white border-slate-400 text-slate-600 shadow-slate-400/30'
+}
+
+export function helipadLineKeysToGeoJson(keys: Set<string>): FeatureCollection | null {
+  if (keys.size === 0) return null
+  const features = Array.from(keys).map((k) => {
+    const [lat1, lon1, lat2, lon2] = k.split(',').map(Number)
+    return {
+      type: 'Feature' as const,
+      geometry: {
+        type: 'LineString' as const,
+        coordinates: [
+          [lon1, lat1],
+          [lon2, lat2],
+        ],
+      },
+      properties: {},
+    }
+  })
+  return { type: 'FeatureCollection' as const, features }
 }

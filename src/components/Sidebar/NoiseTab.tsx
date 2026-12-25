@@ -1,24 +1,8 @@
 import { useState } from 'react'
 import type { NoiseDistrict } from '../../queries/useNoiseDistricts'
 import { useNoiseDistricts } from '../../queries/useNoiseDistricts'
-
-function todayStr() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
-}
-
-function fmtPop(n: number) {
-  if (n === 0) return '0'
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} M`
-  if (n >= 1_000) return `${Math.round(n / 1_000)} mil`
-  return String(n)
-}
-
-// Cor da banda mais severa atingida pelo distrito
-function bandColor(d: NoiseDistrict): string {
-  if (d.maxResidents80 > 0) return '#FF3D00'
-  if (d.maxResidents70 > 0) return '#FF9800'
-  return '#FFEB3B'
-}
+import { fmtPop, todayBRT } from '../../utils/format'
+import { noiseBandColor } from '../../utils/noiseUtils'
 
 interface RowProps {
   d: NoiseDistrict
@@ -29,7 +13,7 @@ interface RowProps {
 function DistrictRow({ d, rank, max }: RowProps) {
   const [open, setOpen] = useState(false)
   const barW = max > 0 ? (d.maxResidents70 / max) * 100 : 0
-  const color = bandColor(d)
+  const color = noiseBandColor(d)
 
   return (
     <li className="border-b border-gray-100 last:border-b-0">
@@ -93,7 +77,7 @@ function DistrictRow({ d, rank, max }: RowProps) {
 }
 
 export function NoiseTab() {
-  const [date, setDate] = useState(todayStr)
+  const [date, setDate] = useState(todayBRT)
   const [infoOpen, setInfoOpen] = useState(false)
   const { data, isLoading } = useNoiseDistricts(date)
   const districts = data?.districts ?? []
@@ -163,7 +147,7 @@ export function NoiseTab() {
         <input
           type="date"
           value={date}
-          max={todayStr()}
+          max={todayBRT()}
           onChange={(e) => {
             setDate(e.target.value)
             setShowAll(false)

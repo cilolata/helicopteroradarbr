@@ -70,3 +70,9 @@ export function noiseRadiusM(altitudeFt: number, targetDb: number): number {
 export function metersToPixels(meters: number, zoom: number): number {
   return (meters * 2 ** zoom * 512) / (2 * Math.PI * 6378137 * SP_LAT_COS)
 }
+
+export function noiseBandColor(d: { maxResidents80: number; maxResidents70: number }): string {
+  if (d.maxResidents80 > 0) return '#FF3D00'
+  if (d.maxResidents70 > 0) return '#FF9800'
+  return '#FFEB3B'
+}

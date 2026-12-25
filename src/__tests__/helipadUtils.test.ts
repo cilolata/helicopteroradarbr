@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { Helipad } from '../types/helipad'
+import type { Helipad } from '../interfaces/helipad'
 import {
   cycleLabel,
   distanceM,
@@ -21,7 +21,6 @@ function makeHelipad(name: string, lat: number, lon: number): Helipad {
     lat,
     lon,
     address: '',
-    landings: 0,
     ctlu: {
       status: 'Não encontrado',
       referencia: null,

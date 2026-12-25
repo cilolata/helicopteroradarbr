@@ -1,38 +1,22 @@
-import type { FeatureCollection } from 'geojson'
 import type * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { Layer, Source, useMap } from 'react-map-gl/maplibre'
 import { POLL_MS } from '../../constants/AircraftMarker'
 import { trackDark, trackLine } from '../../constants/Map'
+import { EMPTY } from '../../constants/TrackLayer'
 import { getAnimatedPosition } from '../../utils/animatedPositions'
 import { toLineGeoJson } from '../../utils/geo'
 import type { Point } from '../../utils/trackTip'
 import { computeTip, computeTrackRefs } from '../../utils/trackTip'
-
-// Stable empty seed — react-map-gl only calls setData when this reference
-// changes, so the RAF loop has exclusive write control after Source mount.
-const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 interface Props {
   trackPath: Point[]
   trackedIcao: string | null
 }
 
-/**
- * Renders the track polyline with its leading tip animated in sync with the
- * AircraftMarker lerp. The tip's lerp starts from the animated-position
- * registry — the exact on-screen position of the icon — so tip and helicopter
- * move as one even when a poll arrives mid-animation (the old server-point
- * origin made the tip jump back behind the icon in that case).
- *
- * The animation bypasses React state: refs are updated on each path change and
- * a RAF loop writes directly to the native MapLibre GeoJSONSource via
- * `source.setData()`, keeping renders at zero per frame.
- */
 export function TrackLayer({ trackPath, trackedIcao }: Props) {
   const { current: mapRef } = useMap()
 
-  // Written by the trackPath effect; read by the RAF loop — no setState needed.
   const stableRef = useRef<Point[]>([])
   const fromRef = useRef<Point | null>(null)
   const toRef = useRef<Point | null>(null)
@@ -42,7 +26,7 @@ export function TrackLayer({ trackPath, trackedIcao }: Props) {
 
   // Update lerp refs whenever the path gains a new point (new poll).
   useEffect(() => {
-    // Copy: the registry array is mutated in place by each marker frame.
+    // Copy: the registry array is mutated in place by each lerp frame.
     const p = trackedIcao ? getAnimatedPosition(trackedIcao) : undefined
     const animatedFrom: Point | undefined = p ? [p[0], p[1]] : undefined
 
@@ -54,12 +38,9 @@ export function TrackLayer({ trackPath, trackedIcao }: Props) {
     lerpDoneRef.current = from === null
   }, [trackPath, trackedIcao])
 
-  // RAF loop — writes directly to the native MapLibre source, zero React renders.
-  // Stops updating after t reaches 1 (lerpDoneRef) to avoid redundant setData
-  // calls during the idle window between polls.
+  // RAF loop — stops after t=1 to avoid redundant setData between polls.
   useEffect(() => {
     if (!mapRef) return
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const map = (mapRef as any).getMap() as maplibregl.Map
 
     function tick() {
