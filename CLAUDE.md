@@ -33,7 +33,8 @@ Pure logic lives in `src/utils/` as small composable functions; components and h
 src/
   interfaces/   Aircraft, Helipad, ExportRow
   queries/      SWR hooks only — useLiveAircrafts (poll 5 s), useHelipadsQuery,
-                useBlocksQuery, useDeceaRoutes (immutable), useHistoryAircrafts
+                useBlocksQuery, useDeceaRoutes (immutable), useHistoryAircrafts,
+                useNoiseDistricts (poll 30 s hoje / one-shot datas passadas)
   stores/       Zustand only — trackingStore, helipadUiStore, routesUiStore
   hooks/        Domain logic (useTrackPath, useLandings, useExposure) and
                 map-behaviour hooks needing useMap() (useMapClickDeselect,
@@ -59,7 +60,7 @@ The stored array is mutated in place; readers keeping a value across frames must
 
 ### Noise model
 
-ISO 9613-2, L_REF = 90 dB(A) @ 100 m, α = 1.9 dB/km (intentionally conservative). Census-sector exposure pipeline in `utils/exposureUtils.ts`. Details: [docs/noise-model.md](./docs/noise-model.md).
+ISO 9613-2, L_REF = 86 dB(A) @ 100 m (média AW109/AW139/AS350), α = 3.5 dB/km (ISO 9613-1, condições SP). Census-sector exposure pipeline in `utils/exposureUtils.ts`. Details: [docs/noise-model.md](./docs/noise-model.md).
 
 ### API connection
 

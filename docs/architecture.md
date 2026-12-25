@@ -53,7 +53,7 @@ src/
 - Estado compartilhado entre componentes sem relação pai-filho → `stores/` (Zustand). Nunca Context.
 - Componentes que gerenciam ciclo de vida de objeto MapLibre (`AircraftMarker`, `HelipadMarker`, `TrackLayer`, `NoiseHeatmap`) ficam como componentes — o efeito é inseparável do JSX.
 - `MapBehaviors` é um componente nulo dentro de `<MapGL>` cujo único papel é dar contexto `useMap()` aos hooks de comportamento (`useMapClickDeselect`, `useMapAutoFit`, `useMapTracker`).
-- Cada aba do Sidebar é autocontida: `LiveTab`, `HistoryTab` (com seu próprio `useHistoryAircrafts` para não vazar estado), `HelipadTab`.
+- O Sidebar tem duas abas: `LiveTab` e `NoiseTab`. `useHistoryAircrafts` é chamado dentro do `LiveTab` apenas para o contador "Voos hoje" — não existe mais uma aba de histórico separada.
 
 ## Fluxo de dados (visão geral)
 
