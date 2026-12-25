@@ -47,15 +47,9 @@ function AppLayout() {
         onToggleHelipad={helipadToggle}
       />
 
-      <div className="hidden md:block">
-        <HelipadPanel.Root>
-          <div className="flex items-start gap-2">
-            <HelipadPanel.Trigger />
-            <HelipadPanel.RouteLegend />
-          </div>
-          <HelipadPanel.Panel />
-        </HelipadPanel.Root>
-      </div>
+      <HelipadPanel.Root>
+        <HelipadPanel.RouteLegend />
+      </HelipadPanel.Root>
 
       <HamburgerButton open={sidebarOpen} onClick={() => setSidebarOpen((o) => !o)} />
 

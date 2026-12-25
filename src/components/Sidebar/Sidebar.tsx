@@ -125,19 +125,6 @@ function Content() {
         {tab === 'noise' && <NoiseTab />}
         {tab === 'helipontos' && (
           <>
-            <div className="px-3 py-2 border-b border-gray-100 bg-gray-50 flex gap-4 items-center shrink-0">
-              <div className="flex items-center gap-1.5">
-                <span className="w-4 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
-                <span className="text-[11px] text-gray-500">Rota obrigatória</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <svg width="16" height="3" className="shrink-0">
-                  <line x1="0" y1="1.5" x2="16" y2="1.5" stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
-                </svg>
-                <span className="text-[11px] text-gray-500">Rota recomendada</span>
-              </div>
-              <span className="text-[10px] text-gray-400 ml-auto">DECEA</span>
-            </div>
             <HelipadTab />
           </>
         )}
