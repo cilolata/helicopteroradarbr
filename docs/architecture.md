@@ -28,6 +28,8 @@ Benefícios práticos: cada função é testável isolada (ver [testing.md](./te
 | Onda de som | `withAnimatedPositions` + `positionsSignature` + `computeNoisyBlocks` + `noisyBlocksToGeoJson` | [`NoiseHeatmap.tsx`](../src/components/Map/NoiseHeatmap.tsx) |
 | Ponta do rastro | `computeTrackRefs` + `computeTip` (+ `lerpPoint`) | [`TrackLayer.tsx`](../src/components/Map/TrackLayer.tsx) |
 | Posição do ícone | `lerpPoint` + `setAnimatedPosition` | [`AircraftMarker.tsx`](../src/components/Map/AircraftMarker.tsx) |
+| Exposição live (card) | `buildBlockIndex → computeExposure` | [`useExposure`](../src/hooks/useExposure.ts) → `LiveTab` |
+| Distritos afetados (card) | `buildBlockIndex → computeAffectedDistricts` | [`useAffectedDistricts`](../src/hooks/useExposure.ts) → `LiveTab` |
 | Linhas entre helipontos | `helipadLineKey` + `removeLinesTouching` + `toggleLineKey` | [`Map.tsx`](../src/components/Map/Map.tsx) |
 | Trail da rota | `appendPosition` + `fetchRoute` | [`useTrackPath.ts`](../src/hooks/useTrackPath.ts) |
 
@@ -63,7 +65,11 @@ backend GET /aircrafts (poll 5s)
                                    │              ├─ AircraftMarker (anima, escreve registro)
                                    │              ├─ TrackLayer    (lê registro p/ ponta)
                                    │              └─ NoiseHeatmap  (lê registro p/ onda)
-                                   └─ useTrackPath ──► trackPath (histórico + polls)
+                                   ├─ useTrackPath ──► trackPath (histórico + polls)
+                                   └─ Sidebar
+                                        ├─ LiveTab ──► useExposure / useAffectedDistricts
+                                        │              useHistoryAircrafts (contador "Voos hoje")
+                                        └─ NoiseTab ──► useNoiseDistricts (poll 30s / one-shot)
 ```
 
 A conexão com a API é via `src/config.ts` (`VITE_API_URL`; em dev o proxy do Vite mapeia `/aircrafts` → `localhost:3000`).
