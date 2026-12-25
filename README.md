@@ -1,6 +1,6 @@
 # Helicopters Radar SP — Frontend
 
-Aplicação React que exibe helicópteros em tempo real sobre São Paulo num mapa MapLibre GL, com trilha animada, heatmap de ruído por setores censitários e detecção de pousos em helipontos.
+Aplicação React que exibe helicópteros em tempo real sobre São Paulo num mapa MapLibre GL, com trilha animada, heatmap de ruído por setores censitários e exposição populacional por distrito.
 
 ---
 
@@ -19,8 +19,7 @@ GET /aircrafts (a cada 5 s)
 useLiveAircrafts (SWR) ──► AppLayout ──► <Map aircrafts=.../>
                                │              ├─ AircraftMarker (anima, escreve registro)
                                │              ├─ TrackLayer    (lê registro → ponta do rastro)
-                               │              └─ NoiseHeatmap  (lê registro → onda de som)
-                               └─ useTrackPath ──► trackPath (histórico + polls)
+                               └─ useTrackPath └─ NoiseHeatmap  (lê registro → onda de som)
 ```
 
 ---
@@ -30,10 +29,11 @@ useLiveAircrafts (SWR) ──► AppLayout ──► <Map aircrafts=.../>
 | Hook | Fonte | Política |
 |---|---|---|
 | `useLiveAircrafts` | `GET /aircrafts` | poll 5 s; filtra `BLOCKED_CALLSIGNS` client-side |
+| `useHistoryAircrafts` | `GET /aircrafts/history?date=` | one-shot; chamado em `LiveTab` para o contador "Voos hoje" |
 | `useHelipadsQuery` | `public/helipads.json` | `useSWRImmutable` — carrega uma vez |
-| `useBlocksQuery` | `public/blocks.json` | immutable — 26 889 setores censitários IBGE + distritos |
+| `useBlocksQuery` | `public/blocks.json` | immutable — 26 889 setores censitários IBGE + 96 distritos SP |
 | `useDeceaRoutes` | `public/decea_routes.json` | immutable — rotas DECEA |
-| `useHistoryAircrafts` | `GET /aircrafts/history?date=` | one-shot; vive dentro do `HistoryTab` |
+| `useNoiseDistricts` | `GET /aircrafts/noise/districts?date=` | poll 30 s para hoje; one-shot para datas passadas |
 
 ---
 
@@ -106,19 +106,18 @@ A cada poll, verifica cada heliponto: se uma aeronave estiver a ≤ 350 m e abai
 
 ## Sidebar
 
-| Aba | Dados | Hook |
-|---|---|---|
-| Ao vivo | Aeronaves do poll atual; card expandido com moradores expostos e distritos afetados | `aircrafts` prop + `useExposure` / `useAffectedDistricts` |
-| Histórico | Voos por data + export PDF | `useHistoryAircrafts` |
-| Helipontos | Lista de helipontos + contadores de pouso | `helipads` prop |
+Duas abas gerenciadas em `Sidebar`:
 
-O export PDF usa `jsPDF` + `jspdf-autotable`, chamando `GET /aircrafts/export?date=` antes de gerar o arquivo.
+| Aba | Conteúdo | Dados |
+|---|---|---|
+| Ao Vivo | Lista de aeronaves em voo + contador "Voos hoje"; ao selecionar: altitude, velocidade, heading, vert. rate e moradores expostos (60/70/80 dB) + distritos afetados ≥70 dB | `useLiveAircrafts` + `useHistoryAircrafts(hoje)` + `useExposure` / `useAffectedDistricts` |
+| Ruído | Distritos mais afetados no dia: maxResidents60/70/80 e Leq 24h; seletor de data; row expansível com detalhe | `useNoiseDistricts` |
 
 ---
 
 ## Estado de UI
 
-Zustand (`src/stores/`): `trackingStore` (ICAO rastreado), `helipadUiStore` (visibilidade + contadores), `routesUiStore` (rotas DECEA). Sem React Context.
+Zustand (`src/stores/`): `trackingStore` (ICAO rastreado), `helipadUiStore` (visibilidade de helipontos no mapa), `routesUiStore` (rotas DECEA). Sem React Context.
 
 ---
 

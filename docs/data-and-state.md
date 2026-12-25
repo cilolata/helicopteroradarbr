@@ -10,7 +10,8 @@
 | [`useHelipadsQuery`](../src/queries/useHelipadsQuery.ts) | `public/helipads.json` | `useSWRImmutable` — carrega uma vez |
 | [`useBlocksQuery`](../src/queries/useBlocksQuery.ts) | `public/blocks.json` | immutable — setores censitários IBGE |
 | [`useDeceaRoutes`](../src/queries/useDeceaRoutes.ts) | `public/decea_routes.json` | immutable — rotas DECEA |
-| [`useHistoryAircrafts`](../src/queries/useHistoryAircrafts.ts) | `GET /aircrafts/history?date=` | one-shot; vive **dentro** do `HistoryTab` para não vazar estado |
+| [`useNoiseDistricts`](../src/queries/useNoiseDistricts.ts) | `GET /aircrafts/noise/districts?date=` | poll 30 s para o dia de hoje (BRT); one-shot para datas passadas |
+| [`useHistoryAircrafts`](../src/queries/useHistoryAircrafts.ts) | `GET /aircrafts/history?date=` | one-shot; chamado em `LiveTab` apenas para o contador "Voos hoje" |
 
 Regra: hook novo que faz fetch entra aqui. Arquivo estático → `useSWRImmutable`.
 
@@ -30,8 +31,8 @@ Sem React Context para dados ou UI state — a migração de 2026 removeu os pro
 |---|---|
 | [`useTrackPath`](../src/hooks/useTrackPath.ts) | Trail da aeronave selecionada: busca rota histórica (`GET /aircrafts/:icao/route`), appenda a posição live imediatamente e a cada poll (`appendPosition`, exportada e pura), deduplica, cap de 2 000 pontos, cancela fetch em troca/deselect (AbortController + `loadingIcaoRef`) |
 | [`useLandings`](../src/hooks/useLandings.ts) | Conta pousos: aeronave a < 350 m e < 300 m de altitude; `landedRef` garante 1 contagem por aeronave/heliponto. Chamado SÓ no `AppLayout` (nunca desmonta) |
-| [`useExposure`](../src/hooks/useExposure.ts) | `computeExposure` para lista de aeronaves — moradores expostos agora (ver [noise-model.md](./noise-model.md)) |
-| [`useAffectedDistricts`](../src/hooks/useExposure.ts) | `computeAffectedDistricts` para uma aeronave — top distritos dentro de R70 (card expandido do LiveTab) |
+| [`useExposure`](../src/hooks/useExposure.ts) | `computeExposure` para lista de aeronaves — moradores expostos agora por isófona (ver [noise-model.md](./noise-model.md)) |
+| [`useAffectedDistricts`](../src/hooks/useExposure.ts) | `computeAffectedDistricts` para uma aeronave — top distritos dentro de R70; exibido no card expandido do LiveTab; requer `idx.dist` e `idx.districts` do `blocks.json` |
 | [`useMapClickDeselect`](../src/hooks/useMapClickDeselect.ts) | Clique no mapa → deselect |
 | [`useMapAutoFit`](../src/hooks/useMapAutoFit.ts) | `fitBounds` uma única vez na primeira lista não-vazia |
 | [`useMapTracker`](../src/hooks/useMapTracker.ts) | `flyTo` na seleção, `easeTo` nos polls seguintes |
@@ -46,6 +47,13 @@ Os três últimos exigem `useMap()` e são chamados pelo componente nulo `MapBeh
 4. Cada poll appenda a nova posição (deduplicada); `TrackLayer` anima a ponta em sincronia com o ícone (ver [map-animation.md](./map-animation.md)).
 5. Deselect ou aeronave sumiu da lista → trail limpo (`AppLayout` tem um efeito que chama `trackClear`).
 
+## Sidebar — abas
+
+| Aba | Componente | Dados |
+|---|---|---|
+| Ao Vivo | `LiveTab` | `useLiveAircrafts` + `useHistoryAircrafts(hoje)` (contador) + `useExposure` / `useAffectedDistricts` (card expandido) |
+| Ruído | `NoiseTab` | `useNoiseDistricts` — `maxResidents60/70/80` e `Leq` 24h por distrito; seletor de data |
+
 ## Utilitários de formatação
 
-`fmt(val, unit)` — número nullable → `"1200 ft"` ou `"—"`. `exportToPdf(rows, date)` — jsPDF + autotable, chamado no `HistoryTab`.
+`fmt(val, unit)` — número nullable → `"1200 ft"` ou `"—"`. `exportToPdf` em `utils/exportPdf.ts` (jsPDF + autotable) — disponível mas não exposto na UI principal.
