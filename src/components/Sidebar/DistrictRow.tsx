@@ -11,6 +11,7 @@ interface Props {
 
 export function DistrictRow({ d, rank, max }: Props) {
   const [open, setOpen] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false)
   const barW = max > 0 ? (d.maxResidents70 / max) * 100 : 0
   const color = noiseBandColor(d)
 
@@ -59,14 +60,29 @@ export function DistrictRow({ d, rank, max }: Props) {
               },
             ] as { label: string; value: string; tooltip?: string }[]
           ).map(({ label, value, tooltip }) => (
-            <div key={label} className="flex items-center justify-between">
-              <span className="text-[10px] text-gray-400 uppercase tracking-widest" title={tooltip}>
-                {label}
-                {tooltip && <span className="ml-0.5 text-gray-300">ⓘ</span>}
-              </span>
-              <span className="text-xs font-mono font-semibold tabular-nums text-gray-800 whitespace-nowrap">
-                {value}
-              </span>
+            <div key={label} className="flex flex-col">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-gray-400 uppercase tracking-widest">
+                  {label}
+                  {tooltip && (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setTipOpen((v) => !v) }}
+                      className={`ml-0.5 cursor-help transition-colors ${tipOpen ? 'text-gray-500' : 'text-gray-300 hover:text-gray-500'}`}
+                    >
+                      ⓘ
+                    </button>
+                  )}
+                </span>
+                <span className="text-xs font-mono font-semibold tabular-nums text-gray-800 whitespace-nowrap">
+                  {value}
+                </span>
+              </div>
+              {tooltip && tipOpen && (
+                <p className="mt-1 text-[10px] text-gray-500 normal-case tracking-normal font-normal leading-relaxed">
+                  {tooltip}
+                </p>
+              )}
             </div>
           ))}
         </div>

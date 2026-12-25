@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useState } from 'react'
 import { FaChevronDown, FaChevronUp, FaHelicopter } from 'react-icons/fa'
 import { FOOTERS, type Tab } from '../../constants/Sidebar'
 import { useLiveAircrafts } from '../../queries/useLiveAircrafts'
+import { HelipadTab } from './HelipadTab'
 import { LiveTab } from './LiveTab'
 import { NoiseTab } from './NoiseTab'
 
@@ -79,6 +80,11 @@ function Tabs() {
       label: 'Ruído',
       title: 'Distritos mais afetados por ruído de helicópteros no dia',
     },
+    {
+      id: 'helipontos',
+      label: 'Helipontos',
+      title: 'Helipontos cadastrados na cidade de SP com licenças CTLU e EIV/RIV',
+    },
   ]
 
   return (
@@ -117,6 +123,24 @@ function Content() {
       <ul className="overflow-y-auto flex-1 divide-y divide-gray-100 md:max-h-[calc(100vh-14rem)]">
         {tab === 'live' && <LiveTab />}
         {tab === 'noise' && <NoiseTab />}
+        {tab === 'helipontos' && (
+          <>
+            <div className="px-3 py-2 border-b border-gray-100 bg-gray-50 flex gap-4 items-center shrink-0">
+              <div className="flex items-center gap-1.5">
+                <span className="w-4 h-[2.5px] rounded-full shrink-0" style={{ background: '#D20A2E' }} />
+                <span className="text-[11px] text-gray-500">Rota obrigatória</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <svg width="16" height="3" className="shrink-0">
+                  <line x1="0" y1="1.5" x2="16" y2="1.5" stroke="#0000CD" strokeWidth="2" strokeDasharray="5 2" />
+                </svg>
+                <span className="text-[11px] text-gray-500">Rota recomendada</span>
+              </div>
+              <span className="text-[10px] text-gray-400 ml-auto">DECEA</span>
+            </div>
+            <HelipadTab />
+          </>
+        )}
       </ul>
     </div>
   )
@@ -132,9 +156,11 @@ function Footer() {
     >
       <footer className="px-4 pt-2 pb-2.5 border-t border-gray-100 text-center space-y-0.5">
         <p className="text-xs text-gray-500">{FOOTERS[tab]}</p>
-        <p className="text-[10px] text-gray-400 leading-relaxed">
-          Captação via ADS-B aberto — helicópteros sem transponder ADS-B ou rastreados por MLAT podem não aparecer.
-        </p>
+        {tab !== 'helipontos' && (
+          <p className="text-[10px] text-gray-400 leading-relaxed">
+            Captação via ADS-B aberto — helicópteros sem transponder ADS-B ou rastreados por MLAT podem não aparecer.
+          </p>
+        )}
       </footer>
     </div>
   )
