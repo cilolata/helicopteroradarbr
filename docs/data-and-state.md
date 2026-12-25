@@ -6,7 +6,7 @@
 
 | Hook | Fonte | Política |
 |---|---|---|
-| [`useLiveAircrafts`](../src/queries/useLiveAircrafts.ts) | `GET /aircrafts` | poll 5 s, dedupe 4 s, sem retry/focus-revalidate; filtra `BLOCKED_CALLSIGNS` |
+| [`useLiveAircrafts`](../src/queries/useLiveAircrafts.ts) | `GET /aircrafts` | poll 5 s, dedupe 4 s, sem retry/focus-revalidate; filtra callsigns de `VITE_BLOCKED_CALLSIGNS` |
 | [`useHelipadsQuery`](../src/queries/useHelipadsQuery.ts) | `public/helipads.json` | `useSWRImmutable` — carrega uma vez |
 | [`useBlocksQuery`](../src/queries/useBlocksQuery.ts) | `public/blocks.json` | immutable — setores censitários IBGE |
 | [`useDeceaRoutes`](../src/queries/useDeceaRoutes.ts) | `public/decea_routes.json` | immutable — rotas DECEA |
