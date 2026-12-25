@@ -1,6 +1,12 @@
 # Helicopters Radar SP — Frontend
 
-Aplicação React que exibe helicópteros em tempo real sobre São Paulo num mapa Leaflet, com trilha de posições, histórico por data e detecção de pousos em helipontos.
+Aplicação React que exibe helicópteros em tempo real sobre São Paulo num mapa MapLibre GL, com trilha animada, heatmap de ruído por setores censitários e detecção de pousos em helipontos.
+
+---
+
+## Stack
+
+React + TypeScript + Vite · Tailwind CSS v4 (`@tailwindcss/vite`) · MapLibre GL via `react-map-gl/maplibre` · SWR para fetching · Zustand para estado de UI.
 
 ---
 
@@ -10,81 +16,121 @@ Aplicação React que exibe helicópteros em tempo real sobre São Paulo num map
 GET /aircrafts (a cada 5 s)
         │
         ▼
-useAircrafts → Aircraft[]
-        │
-        ├──► AircraftMarker (Leaflet)
-        │      ├─ posição animada via requestAnimationFrame lerp
-        │      └─ ícone recriado apenas ao mudar heading ou tracking
-        │
-        ├──► useTrackPath
-        │      ├─ ao selecionar ICAO: busca rota histórica do dia
-        │      └─ a cada poll: appenda posição atual (cap 2 000 pts)
-        │
-        └──► useHelipads
-               ├─ carrega public/helipads.json (uma vez)
-               └─ detecta pousos: ≤ 350 m de raio, altitude < 300 m
+useLiveAircrafts (SWR) ──► AppLayout ──► <Map aircrafts=.../>
+                               │              ├─ AircraftMarker (anima, escreve registro)
+                               │              ├─ TrackLayer    (lê registro → ponta do rastro)
+                               │              └─ NoiseHeatmap  (lê registro → onda de som)
+                               └─ useTrackPath ──► trackPath (histórico + polls)
 ```
 
 ---
 
-## Hooks
+## Queries — `src/queries/` (SWR)
 
-| Hook | Frequência | Responsabilidade |
+| Hook | Fonte | Política |
 |---|---|---|
-| `useAircrafts` | 5 s | Polling live; AbortController + timeout 8 s; expõe `error` |
-| `useTracking` | — | Qual ICAO está sendo seguido no mapa (toggle por clique) |
-| `useTrackPath` | por poll | Rota histórica na seleção + posições ao vivo no polling |
-| `useHistoryRoute` | one-shot | Rota de um ICAO via "mostrar histórico" na sidebar |
-| `useHelipads` | por poll | Carga de helipads.json + detecção de pousos por proximidade |
-| `useTodayAircrafts` | 30 s | Lista de voos do dia para a sidebar |
-| `useDateAircrafts` | one-shot | Voos de uma data escolhida no date picker |
+| `useLiveAircrafts` | `GET /aircrafts` | poll 5 s; filtra `BLOCKED_CALLSIGNS` client-side |
+| `useHelipadsQuery` | `public/helipads.json` | `useSWRImmutable` — carrega uma vez |
+| `useBlocksQuery` | `public/blocks.json` | immutable — 26 889 setores censitários IBGE + distritos |
+| `useDeceaRoutes` | `public/decea_routes.json` | immutable — rotas DECEA |
+| `useHistoryAircrafts` | `GET /aircrafts/history?date=` | one-shot; vive dentro do `HistoryTab` |
+
+---
+
+## Hooks de domínio — `src/hooks/`
+
+| Hook | Responsabilidade |
+|---|---|
+| `useTrackPath` | Trail da aeronave selecionada: busca `GET /aircrafts/:icao/route`, appenda posição live e polls (cap 2 000 pts, AbortController) |
+| `useLandings` | Conta pousos: aeronave a < 350 m e < 300 m de altitude; `landedRef` garante 1 contagem por aeronave/heliponto; chamado SÓ no `AppLayout` |
+| `useExposure` | Moradores expostos agora por isófona (60/70/80 dB), via posições animadas |
+| `useAffectedDistricts` | Top distritos dentro de R70 para a aeronave selecionada (card expandido do LiveTab) |
+| `useMapClickDeselect` | Clique fora de marcador → deselect |
+| `useMapAutoFit` | `fitBounds` na primeira lista não-vazia |
+| `useMapTracker` | `flyTo` na seleção, `easeTo` nos polls seguintes |
+
+Os três últimos exigem `useMap()` e são chamados pelo componente nulo `MapBehaviors` dentro de `<MapGL>`.
 
 ---
 
 ## Animação de posição
 
-`AircraftMarker` usa dois mecanismos paralelos para não conflitar com o react-leaflet:
+Todo movimento suave ignora estado React — refs e loops `requestAnimationFrame` escrevem direto nos objetos MapLibre (`marker.setLngLat`, `source.setData`).
 
-- **Posição**: `stablePos.current` é passado como prop fixa ao `<Marker>` e nunca muda após o mount. O movimento acontece via `marker.setLatLng()` dentro de um loop `requestAnimationFrame` que interpola linearmente (`lerp`) entre a posição anterior e a nova ao longo dos 5 s do poll.
-- **Heading / tracking**: o ícone é recriado via `marker.setIcon()` apenas quando `ac.track` ou `tracked` mudam — não a cada poll.
+**Registro de posições animadas** (`utils/animatedPositions.ts`): um `Map<icao, [lat, lon]>` com a posição *na tela* de cada aeronave.
+
+- **Escritor único:** `AircraftMarker`, uma vez por frame do lerp.
+- **Leitores:** `TrackLayer` (origem da ponta) e `NoiseHeatmap` (posição da onda).
+
+> **Regra crítica:** nunca derive uma camada visualmente sincronizada dos dados crus do poll. O poll é onde o helicóptero *vai estar* em até 5 s; o registro é onde está *desenhado agora*. Violar isso causa o bug "camada teleporta à frente do ícone" (ocorreu duas vezes: onda de som e ponta do rastro).
+
+### Três camadas animadas
+
+**AircraftMarker** — a cada poll, inicia lerp de `POLL_MS` a partir da posição animada atual (não da posição servidor anterior). Cada frame: `lerpPoint` → `setAnimatedPosition` → `marker.setLngLat`.
+
+**TrackLayer** — polyline com ponta animada. `computeTrackRefs` divide em corpo estável + segmento de ponta; `computeTip` calcula a posição no instante `t`. Loop RAF escreve em `source.setData`.
+
+**NoiseHeatmap** — loop RAF a 200 ms compondo: `withAnimatedPositions → positionsSignature → computeNoisyBlocks → noisyBlocksToGeoJson → source.setData`.
 
 ---
 
 ## Ícone SVG
 
-`makeHelicopterIcon` retorna um `L.DivIcon` com SVG inline. O rotor principal gira via `<animateTransform>` SMIL, independente do `rotate()` CSS do wrapper `.ac-body` que representa o heading ADS-B. Vermelho = não seguido, azul = seguido (com anel pontilhado animado).
+`utils/markerIcon.ts` → `makeHelicopterHtml(tracked, track)`: SVG inline aplicado via `element.innerHTML` num `maplibregl.Marker`. Rotor principal gira via `<animateTransform>` SMIL; heading via `rotate(${track}deg)` no wrapper `.ac-body`. Anel azul tracejado quando rastreado. O HTML só é regerado quando `tracked` ou `ac.track` mudam.
 
 ---
 
-## Detecção de pousos (`useHelipads`)
+## Modelo de ruído
 
-A cada atualização de `aircrafts`, o hook verifica cada heliponto: se uma aeronave estiver a ≤ 350 m de distância e abaixo de 300 m de altitude, o contador `landings` é incrementado. Um `Map` em `landedRef` garante que cada aeronave é contada uma única vez por heliponto durante a sessão.
+ISO 9613-2, `L_REF = 86 dB(A)` a 100 m (média AW109/AW139/AS350), `α = 3,5 dB/km`. Funções em `utils/noiseUtils.ts`:
+
+- `noiseRadiusM(altFt, targetDb)` — raio no solo para um nível alvo, por bisseção.
+- `metersToPixels(m, zoom)` — metros → pixels MapLibre na latitude de SP.
+
+Pipeline de exposição em `utils/exposureUtils.ts`:
+
+| Função | Resultado |
+|---|---|
+| `computeExposure` | Moradores por isófona (live, posição animada) |
+| `computeNoisyBlocks` | Setores para o heatmap (db representativo por banda) |
+| `computeAffectedDistricts` | Distritos com mais moradores dentro de R70 (card expandido) |
+| `noisyBlocksToGeoJson` | FeatureCollection para a source MapLibre |
+
+---
+
+## Detecção de pousos (`useLandings`)
+
+A cada poll, verifica cada heliponto: se uma aeronave estiver a ≤ 350 m e abaixo de 300 m de altitude, o contador `landings` é incrementado. `landedRef` garante que cada aeronave é contada uma única vez por heliponto na sessão.
 
 ---
 
 ## Sidebar
 
-Três abas gerenciadas em `HelicopterList`:
-
 | Aba | Dados | Hook |
 |---|---|---|
-| Ao vivo | Aeronaves do poll atual | `aircrafts` prop |
-| Histórico | Voos por data + export PDF | `useDateAircrafts` |
+| Ao vivo | Aeronaves do poll atual; card expandido com moradores expostos e distritos afetados | `aircrafts` prop + `useExposure` / `useAffectedDistricts` |
+| Histórico | Voos por data + export PDF | `useHistoryAircrafts` |
 | Helipontos | Lista de helipontos + contadores de pouso | `helipads` prop |
 
 O export PDF usa `jsPDF` + `jspdf-autotable`, chamando `GET /aircrafts/export?date=` antes de gerar o arquivo.
 
 ---
 
-## Polylines
+## Estado de UI
 
-Rotas e trilhas são renderizadas com duas `<Polyline>` sobrepostas: uma preta espessa (sombra) e uma colorida fina, para garantir visibilidade sobre o mapa claro do OpenStreetMap.
+Zustand (`src/stores/`): `trackingStore` (ICAO rastreado), `helipadUiStore` (visibilidade + contadores), `routesUiStore` (rotas DECEA). Sem React Context.
+
+---
+
+## Filtro geográfico
+
+`utils/geo.ts` → `isInsideSP(lat, lon)`: bounding-box rápido + ray-casting no polígono IBGE de 149 pontos do município de SP (cod. 3550308). `useLiveAircrafts` aplica filtro defensivo `city === 'SP'` em cima do backend.
 
 ---
 
 ## Conexão com a API
 
-`src/config.ts` exporta `API_BASE = import.meta.env.VITE_API_URL ?? ''`. Em dev, o proxy do Vite (`vite.config.ts`) encaminha `/aircrafts` para `localhost:3000`, então o valor vazio funciona sem configuração. Em produção, defina `VITE_API_URL` com a origem do backend.
+`src/config.ts` exporta `API_BASE = import.meta.env.VITE_API_URL ?? ''`. Em dev, o proxy do Vite (`vite.config.ts`) encaminha `/aircrafts` para `localhost:3000`. Em produção, defina `VITE_API_URL` com a origem do backend.
 
 ---
 
@@ -95,11 +141,11 @@ npm run dev        # Vite dev server em :5173
 npm run build      # tsc + vite build
 npm test           # vitest run (passagem única)
 npm run test:watch # vitest em modo watch
-npx vitest run src/__tests__/useAircrafts.test.ts  # arquivo específico
+npx vitest run src/__tests__/useTrackPath.test.ts  # arquivo específico
 ```
 
 ---
 
 ## Testes
 
-Os testes evitam montar o mapa Leaflet (pesado em DOM). `AircraftMarker.test.tsx` testa o algoritmo de lerp e o comportamento do RAF diretamente. `useAircrafts.test.ts` usa `vi.useFakeTimers()` e fetch stubado para cobrir polling, cancelamento e estados de erro.
+Nunca montar o mapa — testar as funções puras que os componentes compõem. `AircraftMarker.test.tsx` e `TrackLayer.test.ts` verificam sincronia de posição animada. Hooks via `renderHook` + fetch stubado. Nova função pura → teste no mesmo PR; bug fix → teste de regressão que falha antes do fix.
