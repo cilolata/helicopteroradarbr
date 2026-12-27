@@ -20,10 +20,9 @@ export function HelipadTab() {
 
   const sorted: SortedHelipad[] = helipads
     .map((hp, origIdx) => ({ ...hp, _origIdx: origIdx }))
-    .sort((a, b) => {
-      const diff = sortWeight(b) - sortWeight(a)
-      return diff !== 0 ? diff : bestCycles(b) - bestCycles(a)
-    })
+    .sort((a, b) =>
+      a.name.replace(/^Heliponto\s+/i, '').localeCompare(b.name.replace(/^Heliponto\s+/i, ''), 'pt-BR'),
+    )
 
   const filtered =
     search.trim() === ''
@@ -142,7 +141,7 @@ export function HelipadTab() {
                     setExpandedIdx(isExpanded ? null : hp._origIdx)
                   }}
                   title={isExpanded ? 'Recolher detalhes' : 'Ver CTLU, EIV/RIV e ANAC'}
-                  className="text-gray-400 hover:text-gray-700 transition-colors"
+                  className="p-2 -m-2 text-gray-400 hover:text-gray-700 transition-colors"
                 >
                   <svg
                     className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`}

@@ -1,17 +1,28 @@
 import { useState } from 'react'
 import { useNoiseDistricts } from '../../queries/useNoiseDistricts'
-import { todayBRT } from '../../utils/format'
+import { fmtPop, todayBRT } from '../../utils/format'
 import { DistrictRow } from './DistrictRow'
 
 export function NoiseTab() {
   const [date, setDate] = useState(todayBRT)
   const [infoOpen, setInfoOpen] = useState(false)
   const { data, isLoading } = useNoiseDistricts(date)
-  const districts = data?.districts ?? []
+  const districts = [...(data?.districts ?? [])].sort((a, b) => {
+    const tier = (d: typeof a) => d.maxResidents80 > 0 ? 2 : d.maxResidents70 > 0 ? 1 : 0
+    const tA = tier(a), tB = tier(b)
+    if (tB !== tA) return tB - tA
+    const val = (d: typeof a) => d.maxResidents80 > 0 ? d.maxResidents80 : d.maxResidents70 > 0 ? d.maxResidents70 : d.maxResidents60
+    return val(b) - val(a)
+  })
   const top = districts.slice(0, 10)
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? districts : top
-  const max70 = visible.length > 0 ? visible[0].maxResidents70 : 0
+  const maxDisplayed = visible.length > 0
+    ? (visible[0].maxResidents80 > 0 ? visible[0].maxResidents80 : visible[0].maxResidents70 > 0 ? visible[0].maxResidents70 : visible[0].maxResidents60)
+    : 0
+  const total80 = districts.reduce((s, d) => s + d.maxResidents80, 0)
+  const total70 = districts.reduce((s, d) => s + d.maxResidents70, 0)
+  const total60 = districts.reduce((s, d) => s + d.maxResidents60, 0)
 
   return (
     <>
@@ -87,13 +98,32 @@ export function NoiseTab() {
         </span>
       </div>
 
+      {/* Totais */}
+      {!isLoading && districts.length > 0 && (
+        <div className="pl-4 pr-6 py-2.5 border-b border-gray-100 bg-gray-50">
+          <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">Total de pessoas expostas</p>
+          <div className="flex gap-3">
+          {[
+            { label: '≥80 dB', value: total80, color: '#FF3D00' },
+            { label: '≥70 dB', value: total70, color: '#FF9800' },
+            { label: '≥60 dB', value: total60, color: '#FFEB3B' },
+          ].map(({ label, value, color }) => (
+            <div key={label} className="flex-1 flex flex-col items-center gap-0.5">
+              <span className="text-xs font-mono font-semibold tabular-nums" style={{ color }}>{fmtPop(value)}</span>
+              <span className="text-[9px] text-gray-400 uppercase tracking-widest">{label}</span>
+            </div>
+          ))}
+          </div>
+        </div>
+      )}
+
       {/* Lista */}
       {!isLoading && districts.length === 0 && (
         <li className="pl-4 pr-6 py-10 text-center text-base text-gray-400">Nenhum dado para esta data.</li>
       )}
 
       {visible.map((d, i) => (
-        <DistrictRow key={d.code} d={d} rank={i + 1} max={max70} />
+        <DistrictRow key={d.code} d={d} rank={i + 1} max={maxDisplayed} />
       ))}
 
       {/* Expandir/recolher */}

@@ -16,6 +16,10 @@ body {
   padding: 0;
 }
 
+button {
+  cursor: pointer;
+}
+
 .overflow-y-auto {
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.18) transparent;

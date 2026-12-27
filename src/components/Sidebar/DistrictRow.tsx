@@ -11,7 +11,8 @@ interface Props {
 
 export function DistrictRow({ d, rank, max }: Props) {
   const [open, setOpen] = useState(false)
-  const barW = max > 0 ? (d.maxResidents70 / max) * 100 : 0
+  const displayed = d.maxResidents80 > 0 ? d.maxResidents80 : d.maxResidents70 > 0 ? d.maxResidents70 : d.maxResidents60
+  const barW = max > 0 ? (displayed / max) * 100 : 0
   const color = noiseBandColor(d)
 
   return (
@@ -27,7 +28,7 @@ export function DistrictRow({ d, rank, max }: Props) {
             {d.name.charAt(0).toUpperCase() + d.name.slice(1).toLowerCase()}
           </span>
           <span className="text-xs font-mono font-semibold tabular-nums shrink-0 whitespace-nowrap" style={{ color }}>
-            {fmtPop(d.maxResidents70)}
+            {fmtPop(displayed)}
           </span>
         </div>
 
