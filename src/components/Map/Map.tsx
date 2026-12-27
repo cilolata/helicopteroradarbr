@@ -85,7 +85,11 @@ export function Map({
     >
       <NavigationControl position="bottom-right" />
       <MapBehaviors aircrafts={aircrafts} trackedIcao={trackedIcao} onDeselect={handleDeselect} />
-      <NoiseHeatmap aircrafts={aircrafts} />
+      <NoiseHeatmap
+        aircrafts={aircrafts}
+        trackPath={trackPath}
+        trackedAircraft={trackedIcao ? (aircrafts.find((a) => a.icao_hex === trackedIcao) ?? null) : null}
+      />
       <TrackLayer trackPath={trackPath} trackedIcao={trackedIcao} />
 
       {routesGeoJson && (

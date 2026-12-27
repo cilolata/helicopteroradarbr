@@ -1,39 +1,86 @@
 import type * as maplibregl from 'maplibre-gl'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { FeatureCollection } from 'geojson'
 import { Layer, Source, useMap } from 'react-map-gl/maplibre'
 import {
   EMPTY_GEO,
   MAX_DOT_ALT_FT,
-  PAINT,
+  PAINT_BUILDINGS,
+  PAINT_SECTORS,
   RING_FILL_PAINT,
   RING_LINE_PAINT,
   RINGS_UPDATE_MS,
+  TRACK_PAINT_BUILDINGS,
+  TRACK_PAINT_SECTORS,
   UPDATE_MS,
 } from '../../constants/NoiseHeatmap'
 import type { Aircraft } from '../../interfaces/aircraft'
 import { useBlocksQuery } from '../../queries/useBlocksQuery'
+import { useBuildingsQuery } from '../../queries/useBuildingsQuery'
 import { positionsSignature, withAnimatedPositions } from '../../utils/animatedPositions'
-import type { BlockIndex } from '../../utils/exposureUtils'
-import { buildBlockIndex, computeNoisyBlocks, noisyBlocksToGeoJson } from '../../utils/exposureUtils'
+import type { SpatialIndex } from '../../utils/exposureUtils'
+import {
+  buildBuildingIndex,
+  buildBlockIndex,
+  computeNoisyBlocks,
+  computeTrackNoisyBlocks,
+  noisyBlocksToGeoJson,
+} from '../../utils/exposureUtils'
 import { noiseRingsGeoJson } from '../../utils/noiseRings'
 
-export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
+interface Props {
+  aircrafts: Aircraft[]
+  trackPath: [number, number][]
+  trackedAircraft: Aircraft | null
+}
+
+export function NoiseHeatmap({ aircrafts, trackPath, trackedAircraft }: Props) {
   const { current: mapRef } = useMap()
+  // Prefer buildings.json (GeoSampa, ~300k points). Falls back to blocks.json
+  // (sector centroids) when buildings.json hasn't been generated yet.
+  const { data: buildings, error: buildingsError } = useBuildingsQuery()
   const { data: blocks } = useBlocksQuery()
-  const idxRef = useRef<BlockIndex | null>(null)
+  const idxRef = useRef<SpatialIndex | null>(null)
   const idxDirtyRef = useRef(false) // force dot redraw when idx first builds
   const aircraftsRef = useRef<Aircraft[]>(aircrafts)
+  // Track which paint to use: 40 m circles for dense buildings, 134 m for sparse sectors
+  const [dotPaint, setDotPaint] = useState(PAINT_SECTORS)
+  const [trackPaint, setTrackPaint] = useState(TRACK_PAINT_SECTORS)
+  // Track heatmap GeoJSON — recomputed on track changes (not RAF loop)
+  const [trackGeoJson, setTrackGeoJson] = useState<FeatureCollection>(EMPTY_GEO)
+  // Signal for index readiness (ref mutation alone doesn't trigger effects)
+  const [idxReady, setIdxReady] = useState(false)
 
   useEffect(() => {
     aircraftsRef.current = aircrafts
   }, [aircrafts])
 
   useEffect(() => {
-    if (blocks && !idxRef.current) {
+    if (idxRef.current) return
+    if (buildings) {
+      idxRef.current = buildBuildingIndex(buildings)
+      idxDirtyRef.current = true
+      setIdxReady(true)
+      setDotPaint(PAINT_BUILDINGS)
+      setTrackPaint(TRACK_PAINT_BUILDINGS)
+    } else if (buildingsError && blocks) {
+      // buildings.json not generated yet — fall back to sector centroids
       idxRef.current = buildBlockIndex(blocks)
       idxDirtyRef.current = true
+      setIdxReady(true)
+      // keep PAINT_SECTORS / TRACK_PAINT_SECTORS (defaults)
     }
-  }, [blocks])
+  }, [buildings, buildingsError, blocks])
+
+  // Recompute track heatmap whenever the path, altitude or index changes.
+  useEffect(() => {
+    if (!idxReady || trackPath.length < 2 || !trackedAircraft) {
+      setTrackGeoJson(EMPTY_GEO)
+      return
+    }
+    const blocks = computeTrackNoisyBlocks(trackPath, trackedAircraft.altitude, idxRef.current!)
+    setTrackGeoJson(noisyBlocksToGeoJson(blocks))
+  }, [trackPath, trackedAircraft, idxReady])
 
   // RAF loop — reads animated positions, writes directly to the native sources.
   useEffect(() => {
@@ -95,12 +142,16 @@ export function NoiseHeatmap({ aircrafts }: { aircrafts: Aircraft[] }) {
 
   return (
     <>
+      {/* Track heatmap — cumulative exposure along the flight path (below live heatmap) */}
+      <Source id="track-heatmap" type="geojson" data={trackGeoJson}>
+        <Layer id="track-heatmap-layer" type="circle" paint={trackPaint} />
+      </Source>
       <Source id="noise-rings" type="geojson" data={EMPTY_GEO}>
         <Layer id="noise-rings-fill" type="fill" paint={RING_FILL_PAINT} />
         <Layer id="noise-rings-line" type="line" paint={RING_LINE_PAINT} />
       </Source>
       <Source id="noise-heatmap" type="geojson" data={EMPTY_GEO}>
-        <Layer id="noise-heatmap-layer" type="circle" paint={PAINT} />
+        <Layer id="noise-heatmap-layer" type="circle" paint={dotPaint} />
       </Source>
     </>
   )

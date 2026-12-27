@@ -59,6 +59,38 @@ export interface BlockIndex {
   districts?: Array<{ code: string; name: string }>
 }
 
+/** Minimal spatial index — only lat/lon needed for the visual heatmap. */
+export interface SpatialIndex {
+  lat: Float64Array
+  lon: Float64Array
+  grid: Map<number, number[]>
+}
+
+/** Index built from buildings.json (GeoSampa edificações). */
+export interface BuildingIndex extends SpatialIndex {}
+
+/** Pre-processes buildings.json (lat/lon only, no population). */
+export function buildBuildingIndex(buildings: { lat0: number; lon0: number; scale: number; lat: number[]; lon: number[] }): BuildingIndex {
+  const n = buildings.lat.length
+  const lat = new Float64Array(n)
+  const lon = new Float64Array(n)
+
+  for (let i = 0; i < n; i++) {
+    lat[i] = buildings.lat0 + buildings.lat[i] / buildings.scale
+    lon[i] = buildings.lon0 + buildings.lon[i] / buildings.scale
+  }
+
+  const grid = new Map<number, number[]>()
+  for (let i = 0; i < n; i++) {
+    const key = cellKey(lat[i], lon[i])
+    const cell = grid.get(key)
+    if (cell) cell.push(i)
+    else grid.set(key, [i])
+  }
+
+  return { lat, lon, grid }
+}
+
 /** Pré-processa os blocks.json uma única vez para lookups rápidos. */
 export function buildBlockIndex(blocks: Blocks): BlockIndex {
   const n = blocks.pop.length
@@ -212,18 +244,25 @@ export interface NoisyBlock {
   db: number
 }
 
+/** Posição mínima necessária para cálculo de ruído (lat, lon, altitude opcional). */
+export interface AcPosition {
+  lat: number
+  lon: number
+  altitude?: number | null
+}
+
 /**
- * Retorna os setores censitários cujo centróide está dentro da isólinha de
- * 60 dB, cada um com um dB representativo para renderização como heatmap.
+ * Retorna as edificações cujo centróide está dentro da isólinha de 60 dB,
+ * cada uma com um dB representativo para renderização como heatmap.
  *
- * Um setor é incluído na banda X somente se seu centróide está dentro da
- * isólinha RX dB (groundM < RX) — a extensão geográfica exata é comunicada
- * pelos anéis de isólinha (noiseRings.ts); aqui os pontos são honestos quanto
- * à banda do próprio centróide, sem inflar a área pintada.
- * Quando dois helicópteros afetam o mesmo setor, prevalece a banda mais severa.
+ * Um ponto é incluído na banda X somente se seu centróide está dentro da
+ * isólinha RX dB (groundM < RX). Quando múltiplas aeronaves (ou posições de
+ * percurso) afetam o mesmo ponto, prevalece a banda mais severa.
+ *
+ * Aceita Aircraft[] ou qualquer array que satisfaça AcPosition.
  */
-export function computeNoisyBlocks(aircrafts: Aircraft[], idx: BlockIndex): NoisyBlock[] {
-  const n = idx.pop.length
+export function computeNoisyBlocks(aircrafts: AcPosition[], idx: SpatialIndex): NoisyBlock[] {
+  const n = idx.lat.length
   const maxBand = new Uint8Array(n) // 0=nenhum, 1=≥60dB, 2=≥70dB, 3=≥80dB
   const touched: number[] = []
 
@@ -270,6 +309,25 @@ export function computeNoisyBlocks(aircrafts: Aircraft[], idx: BlockIndex): Nois
     })
   }
   return result
+}
+
+/**
+ * Exposição acumulada ao longo de um percurso: calcula as edificações dentro
+ * da isólinha de ruído em CADA ponto do trajeto e retorna a união com a pior
+ * faixa observada em cada edificação.
+ *
+ * altFt: altitude da aeronave (barométrica MSL, ft). Se ausente usa HELIPAD_ALT_FT.
+ * Usa a mesma lógica de computeNoisyBlocks — cada ponto do percurso vira uma
+ * "aeronave fantasma" com aquela posição e altitude.
+ */
+export function computeTrackNoisyBlocks(
+  trackPath: [number, number][],
+  altFt: number | null | undefined,
+  idx: SpatialIndex,
+): NoisyBlock[] {
+  if (trackPath.length === 0) return []
+  const acs: AcPosition[] = trackPath.map(([lat, lon]) => ({ lat, lon, altitude: altFt }))
+  return computeNoisyBlocks(acs, idx)
 }
 
 // ---- Distritos afetados por aeronave ----------------------------------------
