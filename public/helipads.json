@@ -121,12 +121,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/004/2026",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 1,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/004/2026",
+      "processo": "53879-25-SP-HEL (SEI 1020.2025/0009537-0)"
     },
     "eiv": {
       "status": "Deferido",
@@ -401,12 +401,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/020/2025",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/020/2025",
+      "processo": "11807-22-SP-HEL (SEI 1020.2022/0005371-0)"
     },
     "eiv": {
       "status": "Deferido",
@@ -452,36 +452,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto Banco Bradesco",
-    "address": "Rua Itapeva, 782, Bela Vista",
-    "lat": -23.561863,
-    "lon": -46.654834,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "http://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2016%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f19%2fpag_0037_94F4GJR7T6TD0e6SH0N0OLGOEEV.pdf&pagina=37&data=19/03/2016&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2015-0.286.001-1",
-      "parecer": "007/CADES/2016"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "http://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2016%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f19%2fpag_0037_94F4GJR7T6TD0e6SH0N0OLGOEEV.pdf&pagina=37&data=19/03/2016&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
-    "landings": 0
-  },
-  {
     "name": "Heliponto Banco Industrial",
     "address": "Avenida Presidente Juscelino Kubitschek, 1703, Itaim Bibi",
     "lat": -23.591927,
@@ -508,64 +478,6 @@
     "portaria_anac_url": null,
     "indeferimento": {
       "link": "https://www.imprensaoficial.com.br/DO/BuscaDO2001Documento_11_4.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fsetembro%2f15%2fpag_0021_CM1HG19SJDE1Ue19R5IE19G0U8V.pdf&pagina=21&data=15/09/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo&paginaordenacao=100021"
-    },
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Banco Industrial",
-    "address": "Avenida Presidente Juscelino Kubitschek, 1703, Itaim Bibi",
-    "lat": -23.591927,
-    "lon": -46.685449,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Deferido",
-      "ciclo_diurno": 2,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2018%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fabril%2f07%2fpag_0038_1O4M3GO7TVM1MeA13FVUS7UGFF6.pdf&pagina=38&data=07/04/2018&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2016-0.132.703-6",
-      "parecer": "002/CADES/2018"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": null,
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Banco Industrial",
-    "address": "Avenida Presidente Juscelino Kubitschek, 1703, Itaim Bibi",
-    "lat": -23.591927,
-    "lon": -46.685449,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmaio%2f06%2fpag_0023_D3QH5N8V8M7PKeFQ2C6NRDJHBDM.pdf&pagina=23&data=06/05/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2016-0.132.703-6",
-      "parecer": "006/CADES/2017"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmaio%2f06%2fpag_0023_D3QH5N8V8M7PKeFQ2C6NRDJHBDM.pdf&pagina=23&data=06/05/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
     },
     "landings": 0
   },
@@ -977,12 +889,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/003/2026",
+      "ciclo_diurno": 5,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/003/2026",
+      "processo": "47199-24-SP-HEL (SEI 1020.2024/0024326-2)"
     },
     "eiv": {
       "status": "Deferido",
@@ -1025,64 +937,6 @@
     "indeferimento": {
       "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2016%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fjunho%2f14%2fpag_0030_3F4ED56SMIAJFe441RF9A9TUFBP.pdf&pagina=30&data=14/06/2016&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
     },
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Cidade Jardim",
-    "address": "Avenida Magalhães de Castro, 6070, Morumbi",
-    "lat": -23.606891,
-    "lon": -46.700192,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/DO/BuscaDO2001Documento_11_4.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fsetembro%2f15%2fpag_0021_CM1HG19SJDE1Ue19R5IE19G0U8V.pdf&pagina=21&data=15/09/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo&paginaordenacao=100021",
-      "processo": "2016-0.175.445-7",
-      "parecer": "015/CADES/2017"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/DO/BuscaDO2001Documento_11_4.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fsetembro%2f15%2fpag_0021_CM1HG19SJDE1Ue19R5IE19G0U8V.pdf&pagina=21&data=15/09/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo&paginaordenacao=100021"
-    },
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Cidade Jardim",
-    "address": "Avenida Magalhães de Castro, 6070, Morumbi",
-    "lat": -23.606891,
-    "lon": -46.700192,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Deferido",
-      "ciclo_diurno": 2,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2020%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fjulho%2f30%2fpag_0031_b970e2f1da464bb5b9033c5acac822b0.pdf&pagina=31&data=30/07/2020&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2018-0.097.242-0",
-      "parecer": "011/CADES/2020"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": null,
     "landings": 0
   },
   {
@@ -1151,12 +1005,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/014/2025",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/014/2025",
+      "processo": "33936-23-SP-HEL (SEI 1020.2023/0021565-8)"
     },
     "eiv": {
       "status": "Indeferido",
@@ -1181,12 +1035,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/031/2025",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/031/2025",
+      "processo": "43933-24-SP-HEL (1020.2024/0016859-7)"
     },
     "eiv": {
       "status": "Deferido",
@@ -1267,12 +1121,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/018/2025",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/018/2025",
+      "processo": "8069-21-SP-HEL (SEI 1020.2021/0017746-9)"
     },
     "eiv": {
       "status": "Deferido",
@@ -1838,36 +1692,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto DJY",
-    "address": "Rua Lourenço Marques, 158, Itaim Bibi",
-    "lat": -23.597448,
-    "lon": -46.685426,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmaio%2f06%2fpag_0023_D3QH5N8V8M7PKeFQ2C6NRDJHBDM.pdf&pagina=23&data=06/05/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2016-0.131.336-1",
-      "parecer": "005/CADES/2017"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmaio%2f06%2fpag_0023_D3QH5N8V8M7PKeFQ2C6NRDJHBDM.pdf&pagina=23&data=06/05/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
-    "landings": 0
-  },
-  {
     "name": "Heliponto DJY Yunes- SP 0327",
     "address": "Rua Lourenço Marques, 158, Itaim Bibi",
     "lat": -23.597448,
@@ -1924,34 +1748,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto DMR",
-    "address": "Rua Professor José Lourenço, 836, Pirituba",
-    "lat": -23.466898,
-    "lon": -46.712725,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Deferido",
-      "ciclo_diurno": 2,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2019%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f07%2fpag_0018_7d648f4849ca45366909fdee7c5ae889.pdf&pagina=18&data=07/03/2019&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2017-0.138.251-9",
-      "parecer": "002/CADES/2019"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": null,
-    "landings": 0
-  },
-  {
     "name": "Heliponto Dimep",
     "address": "Avenida Mofarrej, 840, Vila Leopoldina",
     "lat": -23.529364,
@@ -1987,12 +1783,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/004/2025",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/004/2025",
+      "processo": "AD 31639-23-SP-HEL (SEI 1020.2023/0016203-1)"
     },
     "eiv": {
       "status": "Deferido",
@@ -2266,36 +2062,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto Edifício Corporate Park",
-    "address": "Rua Dr. Renato Paes de Barros, 1017, Itaim Bibi",
-    "lat": -23.587461,
-    "lon": -46.672237,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2foutubro%2f01%2fpag_0031_88602F4Q2U9POe9PPVGJSKPVU3G.pdf&pagina=31&data=01/10/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2011-0.105.441-3",
-      "parecer": "032/CADES/2011"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2foutubro%2f01%2fpag_0031_88602F4Q2U9POe9PPVGJSKPVU3G.pdf&pagina=31&data=01/10/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
-    "landings": 0
-  },
-  {
     "name": "Heliponto Edifício Dacon",
     "address": "Avenida Cidade Jardim, 400, Pinheiros",
     "lat": -23.580582,
@@ -2359,12 +2125,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/008/2026",
+      "ciclo_diurno": 3,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/008/2026",
+      "processo": "32260-23-SP-HEL (SEI 1020.2023/0019956-3)"
     },
     "eiv": {
       "status": "Indeferido",
@@ -2583,34 +2349,6 @@
     "indeferimento": {
       "link": "http://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2016%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f19%2fpag_0037_94F4GJR7T6TD0e6SH0N0OLGOEEV.pdf&pagina=37&data=19/03/2016&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
     },
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Eldorado",
-    "address": "Avenida das Nações Unidas, 8501, Pinheiros",
-    "lat": -23.573436,
-    "lon": -46.697669,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Deferido",
-      "ciclo_diurno": 2,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2010%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fnovembro%2f23%2fpag_0029_86S8GNVTGSELMeDOA40399QHKQ0.pdf&pagina=29&data=23/11/2010&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2010-0.097.868-7",
-      "parecer": "005/CADES/2010"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": null,
     "landings": 0
   },
   {
@@ -2898,34 +2636,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto HSM - Morumbi",
-    "address": "Avenida Professor Francisco Morato, 1133, Morumbi",
-    "lat": -23.580449,
-    "lon": -46.710822,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Deferido",
-      "ciclo_diurno": 2,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/DO/BuscaDO2001Documento_11_4.aspx?link=%2f2017%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fdezembro%2f06%2fpag_0031_ACCIOVQ6S3F5IeBPL2LIPPNSP4E.pdf&pagina=31&data=06/12/2017&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo&paginaordenacao=100031",
-      "processo": "2017-0.027.515-8",
-      "parecer": "016/CADES/2017"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": null,
-    "landings": 0
-  },
-  {
     "name": "Heliponto HSM Itaim",
     "address": "Avenida Santo Amaro, 22, Itaim Bibi",
     "lat": -23.584219,
@@ -3178,36 +2888,6 @@
     "landings": 0
   },
   {
-    "name": "Heliponto Hotel Transamérica",
-    "address": "Avenida das Nações Unidas, 18591, Santo Amaro",
-    "lat": -23.650773,
-    "lon": -46.722803,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f12%2fpag_0023_B1UDFJMIUQ0B1e8GMJTO34MF93M.pdf&pagina=23&data=12/03/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2003-1.035.387-0",
-      "parecer": "007/CADES/2011"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f12%2fpag_0023_B1UDFJMIUQ0B1e8GMJTO34MF93M.pdf&pagina=23&data=12/03/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
-    "landings": 0
-  },
-  {
     "name": "Heliponto IBM Brasil",
     "address": "Rua Tutóia, 1157, Vila Mariana",
     "lat": -23.579961,
@@ -3331,12 +3011,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/003/2025",
+      "ciclo_diurno": 1,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/003/2025",
+      "processo": "AD 29661-23-SP-HEL (SEI 1020.2023/0011963-2)"
     },
     "eiv": {
       "status": "Indeferido",
@@ -3379,36 +3059,6 @@
     "portaria_anac": null,
     "portaria_anac_url": null,
     "indeferimento": null,
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Itaú- Unibanco",
-    "address": "Avenida Eusébio Matoso, 891, Pinheiros",
-    "lat": -23.572348,
-    "lon": -46.698674,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f12%2fpag_0023_B1UDFJMIUQ0B1e8GMJTO34MF93M.pdf&pagina=23&data=12/03/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2010-0.176.015-4",
-      "parecer": "007/CADES/2011"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2011%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fmarco%2f12%2fpag_0023_B1UDFJMIUQ0B1e8GMJTO34MF93M.pdf&pagina=23&data=12/03/2011&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
     "landings": 0
   },
   {
@@ -3761,12 +3411,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/015/2025",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 1,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/015/2025",
+      "processo": "49714-24-SP-HEL (SEI 1020.2025/0000350-6)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4015,12 +3665,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/013/2025",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/013/2025",
+      "processo": "16655-22-SP-HEL (SEI 1020.2022/0013626-8)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4269,12 +3919,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/013/2026",
+      "ciclo_diurno": 6,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/013/2026",
+      "processo": "64576-26-SP-HEL (1020.2026/0003108-0)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4353,12 +4003,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/016/2024",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/016/2024",
+      "processo": "2018-0.096.715-9"
     },
     "eiv": {
       "status": "Deferido",
@@ -4409,12 +4059,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/012/2026",
+      "ciclo_diurno": 5,
+      "ciclo_vespertino": 1,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/012/2026",
+      "processo": "58462-25-SP-HEL (1020.2025/0019488-3)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4691,12 +4341,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/011/2026",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/011/2026",
+      "processo": "67763-26-SP-HEL (1020.2026/0012404-6)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4803,12 +4453,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/007/2026",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/007/2026",
+      "processo": "29674-23-SP-HEL (SEI 1020.2023/0011831-8)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4887,12 +4537,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
+      "status": "Deferido",
+      "referencia": "CTLU/011/2024",
+      "ciclo_diurno": 2,
       "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/011/2024",
+      "processo": "AD 26392-23-SP-HEL (SEI:1020.2023/0004890-5)"
     },
     "eiv": {
       "status": "Deferido",
@@ -4915,12 +4565,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/029/2025",
+      "ciclo_diurno": 7,
+      "ciclo_vespertino": 1,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/029/2025",
+      "processo": "40972-24-SP-HEL (1020.2024/0010619-2)"
     },
     "eiv": {
       "status": "Deferido",
@@ -5143,12 +4793,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/014/2026",
+      "ciclo_diurno": 4,
+      "ciclo_vespertino": 1,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/014/2026",
+      "processo": "64067-26-SP-HEL (1020.2026/0001556-5)"
     },
     "eiv": {
       "status": "Deferido",
@@ -5332,36 +4982,6 @@
     "portaria_anac_url": null,
     "indeferimento": {
       "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2015%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fnovembro%2f11%2fpag_0028_8ENALP5F7S96He0OHNFEQ9N30DS.pdf&pagina=28&data=11/11/2015&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
-    },
-    "landings": 0
-  },
-  {
-    "name": "Heliponto Valério",
-    "address": "Rua Padre Eugenio Lopes, 361, Morumbi",
-    "lat": -23.586952,
-    "lon": -46.715914,
-    "oaci": null,
-    "ciad": null,
-    "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
-    },
-    "eiv": {
-      "status": "Indeferido",
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2015%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fabril%2f25%2fpag_0035_7RJ8QJKGGFP3Ae12A92B9BG4BRH.pdf&pagina=35&data=25/04/2015&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo",
-      "processo": "2014-0.047.615-8",
-      "parecer": "006/CADES/2015"
-    },
-    "portaria_anac": null,
-    "portaria_anac_url": null,
-    "indeferimento": {
-      "link": "https://www.imprensaoficial.com.br/Certificacao/Certificador.aspx?link=%2f2015%2fdiario%2520oficial%2520cidade%2520de%2520sao%2520paulo%2fabril%2f25%2fpag_0035_7RJ8QJKGGFP3Ae12A92B9BG4BRH.pdf&pagina=35&data=25/04/2015&caderno=Di%C3%A1rio%20Oficial%20Cidade%20de%20S%C3%A3o%20Paulo"
     },
     "landings": 0
   },
@@ -5653,12 +5273,12 @@
     "oaci": null,
     "ciad": null,
     "ctlu": {
-      "status": "Não encontrado",
-      "referencia": null,
-      "ciclo_diurno": null,
-      "ciclo_vespertino": null,
-      "link": "",
-      "processo": ""
+      "status": "Deferido",
+      "referencia": "CTLU/021/2024",
+      "ciclo_diurno": 2,
+      "ciclo_vespertino": 0,
+      "link": "https://prefeitura.sp.gov.br/web/licenciamento/w/pronunciamento-smul.atecc.ctlu/021/2024",
+      "processo": "9244-21-SP-HEL (SEI 1020.2021/0019369-3)"
     },
     "eiv": {
       "status": "Deferido",
